@@ -1,5 +1,7 @@
 # Pythia’s Veil
 
+**换电脑从这里开始** · [快速同步与运行](docs/workflows/computer-sync.md) · [PROJECT_HANDOFF 项目断点与 Codex 接管提示词](PROJECT_HANDOFF.md)
+
 沉浸式塔罗艺术、情绪音乐与私人收藏网页应用。艺术方向：**Oneiric Witchcraft**。工程原则：**Emotion as State, Not Decoration.**
 
 ## 当前状态
