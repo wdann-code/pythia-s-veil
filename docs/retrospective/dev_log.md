@@ -1,0 +1,103 @@
+## Lesson 001 — Visual Exploration Requires Visual Deliverables
+
+**Problem**
+
+设计 Agent 在收到多个视觉方向的探索需求后，仅返回文字创意方案，并要求用户选择方向。
+
+**Potential Cause**
+
+Prompt 没有充分区分文字概念探索、静态视觉设计与交互原型三个阶段。
+
+**Adjustment**
+
+明确要求生成具有相同产品内容的高保真静态设计稿，以便进行横向视觉比较。
+
+**Reusable Principle**
+
+对于视觉体验驱动的产品，不应仅根据文字描述确定最终艺术方向。
+
+应当遵循：
+
+Concept Exploration → Visual Mockups → Human Review → Interactive Prototype → Engineering Implementation
+
+**Resource Optimization**
+
+视觉探索阶段仅生成代表性页面，不提前制作完整应用、全部艺术资产或复杂交互动效。
+
+**Status**
+
+Draft — 等待实际生成结果验证。
+
+
+## Lesson 002 — Synthesize Principles, Not Elements
+
+### Problem
+
+When asked to merge two visual aesthetics, the design agent produced superficial visual combinations instead of a coherent new art direction.
+
+Its written design rationale was significantly stronger than its visual execution.
+
+### Suspected Cause
+
+The prompt described the desired fusion through lists of recognizable visual elements, allowing the agent to satisfy requirements through literal object placement and image compositing.
+
+### Corrective Strategy
+
+1. Separate aesthetic principles from visual symbols.
+2. Extract the emotional, spatial, and material qualities of each reference.
+3. Define a new, unified creative direction.
+4. Explicitly prohibit direct reuse and compositing of previous concepts.
+5. Encourage original visual metaphors.
+6. Validate the direction using one representative screen before scaling.
+
+### Reusable Principle
+
+When combining visual styles, specify how their underlying design principles should interact rather than simply listing elements from each style.
+
+Evaluate generated visual artifacts independently of the agent's written explanation.
+
+### Resource Optimization
+
+Resolve fundamental art-direction problems on a single representative screen before generating additional pages.
+
+### Status
+
+Draft — corrective strategy pending validation in the next design iteration.
+
+## 2026-12-11 — Pinterest 参考研究
+
+实际完成：MCP 读取 22 项并分批查看全部预览，对照 5 张本地 OJO 稿，新增逐图笔记并更新资产台账；未下载图片或编写业务代码。保留本文件原有 Lesson 001/002 修改。
+
+问题与预防：Board MCP 省略 Pin ID，公开页面只提供匿名 e1_ 标识；已用原图 URL 对应并明确数字 ID 缺失，后续同步不得把资源哈希或 Board ID 冒充 Pin ID。静图只支持空间意象分析，不能声称动态交互已验证。首次只读文档检查受 PowerShell 管道编码影响，改用 ASCII 检查表达式重新执行，避免中文正则经管道变形。
+
+遗留：稳定数字 Pin 去重、作者/许可核验、独立审查 pending；研究参考不升级为生产资产，M1/M1-A 未实施。
+
+
+## 2026-12-11 — M1-A 实施复盘
+
+实际完成：初始化静态 Next 工程、独立材质/装饰层、Entrance 转场与最小选择页；lint/typecheck/build 通过，6 个单元/集成测试与 13 个生产 Chromium 测试通过，保存并实际查看桌面/移动截图。核心文本独立审查问题已修复；人工视觉验收 pending，未进入 M1-B。证据及审查边界见 [verification](../verification/m1-a/verification.md)。
+
+实际问题与预防：AnimatePresence 中快速反向导航不保证重新 mount，焦点必须绑定 presence 而非仅 mount；真实竞态测试先失败后修复。Motion 的减少动态读取未覆盖本次运行中切换，改为媒体查询订阅并增加真实浏览器回归。最新 ESLint 主版本可执行不代表 peer 兼容，恢复 9.39.5 并核验完整依赖树；记录其停止支持风险，后续一起升级插件。PowerShell 默认管道编码使中文匹配失败，改为显式 UTF-8 后成功，避免静默损坏文档。
+
+视觉经验：矢量花瓣、程序珠母与 CSS 球体能验证构图和交互，但仍弱于 OJO 的自然复杂度。保留 prototype 标签和来源清单，真实截图揭示差异，不能用实现说明替代艺术验收。全部已有用户修改保留，未 commit/push/部署。
+
+
+## 2026-12-11 — ImageGen 花朵单候选实验
+
+实际使用三张 Pinterest MCP 图像预览作为会话视觉输入，仅一次内置生成，保存原始透明 PNG 与来源/Prompt/alpha 检查。未修改网页或替换 SVG。图像脉络与卷曲优于矢量替身，但留白不足、弱 alpha 杂点触边；近不透明主体仍以明暗模拟透光，未把有效 alpha 等同于完美半透明材质。Pillow 不存在，改用项目已有 sharp 读取和合成诊断，不安装依赖。停止于人工艺术验收，未自动重试。
+
+## 2026-12-12 — M1-A Art 01
+
+复用四类候选和五份 WebP，保留原图及旧截图。Playwright trace 显示 locator.click 等待禁用控件可用，改用球心鼠标点击并核对两个 radio 状态。高屏前景按比例定位会让白字落在亮底，限制阴影起点，补查平板与高屏。以后按候选版本隔离截图，保留高屏检查。[验证记录](../verification/m1-a/art-01/README.md)含 6 项单元/集成与 17 项浏览器检查、帧间隔波动和人工待验项。
+
+## 2026-12-12 — 首页刺绣字标
+
+两项新浏览器测试在旧页面因无字标图失败。接入透明字标、笔画遮罩和紫色调后，补测细碎闪光自然结束及清理。按时间点复查起笔、连笔和收尾，可发现静态完稿截图遗漏的时序偏差。保留 Art 01 基线与[本轮录屏和检查](../verification/m1-a/wordmark-01/README.md)。移动端细纤维受像素密度限制，待人工与真机验收。
+
+## 2026-12-12 — 仪式标题开场与球内卡牌
+
+新双语标题与牌面候选已接入。320×568 从入口底部切页时，旧滚动位置使标题回位到视口外。用浏览器断言复现后，在显式导航时回到页首，新增开场和完成态的位置检查。全页截图会掩盖这个问题，后续应同时检查视口坐标。[24 项浏览器检查与录屏](../verification/m1-a/ritual-title-01/README.md)。系统手写字体的跨设备差异与独立审查待验。
+
+## 2026-12-12 — The Veil 正面 02
+
+保留获认可的 01 牌背，入口正面换成抽象帷幕与海浪。早期特写仅有牌框，浏览器已读到图片尺寸仍不代表绘制完成。等待 decode 并留出绘制时间后重新截图，确认[球内效果](../verification/m1-a/veil-card-02/orb.png)及桌面、手机布局。仅换静态图，未加行为测试。build、typecheck、lint 与 11 项相关 Chromium 检查通过；正面人工确认与独立审查 pending。

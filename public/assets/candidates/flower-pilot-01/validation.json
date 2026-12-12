@@ -1,0 +1,25 @@
+{
+  "format": "png",
+  "width": 1020,
+  "height": 1542,
+  "space": "srgb",
+  "channels": 4,
+  "hasAlpha": true,
+  "bytes": 1236870,
+  "transparentPixels": 1034991,
+  "partialAlphaPixels": 537599,
+  "opaquePixels": 250,
+  "nonzeroBoundingBox": [
+    0,
+    0,
+    1010,
+    1529
+  ],
+  "edgeNonzero": {
+    "top": 14,
+    "bottom": 0,
+    "left": 61,
+    "right": 0
+  },
+  "sha256": "abf925462623d5216368e9a478b5385f4737d2ebe26905582c66ed6b5fde9b8c"
+}

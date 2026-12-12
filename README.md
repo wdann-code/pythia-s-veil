@@ -4,9 +4,9 @@
 
 ## 当前状态
 
-截至 2026-12-10，项目仍处于设计与技术架构阶段。已有产品需求、五张视觉参考、设计交付和工程计划；**尚未初始化应用，没有 package.json、已安装依赖、可运行页面或已通过的应用测试**。本文不宣称抽牌、收藏或音乐已经实现。
+2026-12-12：M1-A 工程基础、响应式 Entrance 与最小 Ritual Selection 已实现，等待人工视觉验收。尚未实现抽牌、Archive、音频或持久化；不自动进入 M1-B。详见 [实际验证与截图](docs/verification/m1-a/ritual-title-01/README.md)。
 
-第一版规划为本地优先、无账户的客户端体验，不引入后端、数据库、LLM API 或付费服务。22 张最终艺术、字体、完整双语内容和音乐授权仍有缺口，见资产台账。第一条可运行流程会使用明确标记的临时测试资源，不等同于最终视觉发布。
+入口使用 ImageGen 花朵、珍珠、球体与环境 WebP 候选，球内使用[抽象正面 02](docs/verification/m1-a/veil-card-02/entrance-desktop.png)与牌背 01（上方录屏保留前一版人物正面），纹理沿用本地 SVG。全部为 prototype，详见[资产台账](docs/design/asset-inventory.md)。Pinterest/OJO 图片只用于视觉研究，未作为网页素材。首页及仪式页主标题使用紫罗兰色十字绣字标与柔焦开场，其余文字使用系统手写字体；最终艺术、字体与音乐需独立确认来源与许可。
 
 ## 阅读入口
 
@@ -19,14 +19,34 @@
 - [开发里程碑](docs/engineering/implementation-plan.md)、[测试计划](docs/engineering/test-plan.md)
 - [项目代理规范](AGENTS.md)、[开发工作流](docs/workflows/code-change-workflow.md)
 
-## 技术方向与启动条件
+## 本地运行
 
-规划采用 Next.js App Router + TypeScript、Tailwind CSS + CSS Variables、Motion、React reducer/Context、HTML Audio + Web Audio、localStorage、Vitest 和 Playwright。第一版不引入 Zustand、Three.js/WebGL 或通用状态机框架。版本与 lockfile 在获准开展 M1 时锁定，当前未安装或验证包兼容组合。
+已验证 Node 26.15.0、npm 12.2.3。依赖精确锁定于 package-lock.json。PowerShell 使用 npm.cmd，避免 npm.ps1 执行策略问题。
 
-目前没有可执行的开发/构建命令。M1 建立工具链后才添加经实际验证的安装、运行、测试说明；不要把路线图中的拟议脚本当成现有命令。
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+访问 http://127.0.0.1:3000 。生产静态预览：
+
+```powershell
+npm.cmd run build
+npm.cmd run start
+```
+
+开发与静态预览使用同一端口，请只运行其中一个。start 仅在本地提供 out/ 静态文件，不是产品后端。
+
+```powershell
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
+```
+
+E2E 使用生产静态文件，先 build；无现有本地服务时会自动启动静态预览。实现使用 Next App Router 静态导出、TypeScript strict、Tailwind/CSS Variables、Motion、纯 reducer 与拆分 Context、Vitest/RTL、Playwright。
 
 ## 仓库与授权
 
-本次架构工作的基线是 `main` / `57fcff2`。产品文档、视觉方向、参考图和空复盘文件在工作开始时尚未跟踪；本次不自动暂存或提交。未来提交完整项目时须单独核对这些依赖与资源权属，避免克隆后缺失设计依据。
-
-未经明确授权，不自动 commit、amend、push、部署或调用付费服务。用户数据默认留在浏览器，清除站点数据、隐私浏览结束或存储拒绝可能导致历史不可恢复；第一版不宣称有云端备份。
+M1-A 开始时分支 main，最近提交 c9eb2a2。保留了此前资产台账、参考笔记及复盘的修改。未 commit、push 或部署。首版不引入账户、服务端、数据库、LLM、支付或 WebGL；本次未调用 OJO 或付费服务。

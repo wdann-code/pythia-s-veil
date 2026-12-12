@@ -1,0 +1,27 @@
+export const copy = {
+  en: {
+    tagline: 'Between memory and magic.',
+    invitation: 'A quiet space for reflection. A little room for wonder.',
+    enter: 'Enter the Veil', pause: 'Pause ambient motion', resume: 'Resume ambient motion',
+    still: 'Stillness', movement: 'Motion', back: 'Return to entrance', systemMotion: 'Motion reduced by your system preference',
+    heading: 'Choose your ritual', selectionIntro: 'Take a breath. There is no question you need to answer yet.',
+    daily: 'Daily Arcana', dailyDescription: 'One card. A moment to listen inward.',
+    threefold: 'Threefold Oracle', threefoldDescription: 'Past, present, and what may unfold.',
+    unavailable: 'Coming later', selected: 'Selected', select: 'Select Daily Arcana',
+    begin: 'Begin ritual', boundary: 'Your ritual begins here. Card drawing will arrive in a later preview.',
+    prototype: 'Prototype artwork', sound: 'Sound is not available in this preview.',
+    footer: 'For reflection, not prediction.', modeLegend: 'Ritual mode',
+  },
+  'zh-CN': {
+    tagline: '在记忆与魔法之间。', invitation: '留一刻静谧，聆听内心；留一点空白，容纳未知。',
+    enter: '进入帷幕', pause: '暂停环境动效', resume: '继续环境动效',
+    still: '静止', movement: '动效', back: '返回入口', systemMotion: '系统偏好已开启减少动态效果',
+    heading: '选择你的仪式', selectionIntro: '轻轻呼吸。此刻，不必急着寻找答案。',
+    daily: '每日指引', dailyDescription: '一张牌，一刻向内聆听的时光。',
+    threefold: '三重神谕', threefoldDescription: '过去、现在，与尚未展开的可能。',
+    unavailable: '后续开放', selected: '已选择', select: '选择每日指引', begin: '开始仪式',
+    boundary: '仪式从此处开始。抽牌体验将在后续预览中开放。',
+    prototype: '临时测试艺术', sound: '本次预览暂未提供声音。',
+    footer: '用于自我反思，而非预测未来。', modeLegend: '仪式模式',
+  },
+} as const;

@@ -1,18 +1,19 @@
 # Pythia’s Veil — Asset Inventory & Context Log
 
-版本：0.1 · 2026-12-10。本台账记录本次本地读取与逐图查看结果；不表示 OJO 账户或云端项目已被检索。未调用 OJO、未生成艺术/音乐、未下载外部资产。
+版本：0.3 · 2026-12-11。下文第 1–9 节保留前序研究快照；M1-A 实际新增资产及审查状态见第 10 节。本台账保留 2026-12-10 本地设计交接记录，并新增公开 Pinterest Board 审美研究。未检索 OJO 账户/云端项目，未调用 OJO、未生成艺术/音乐、未下载外部图片素材。Pinterest 预览只用于实际看图研究。
 
 ## 1. 已读取资料与缺失项
 
 | 路径 | 状态 / 用途 |
 |---|---|
-| `AGENTS.md` | 项目根目录不存在；仓库文件枚举亦未发现嵌套文件 |
-| `README.md` | 不存在 |
+| `AGENTS.md` | 2026-12-11 已存在并读取；早期设计交接时尚不存在 |
+| `README.md` | 2026-12-11 已存在并读取；当前明确为文档/架构阶段 |
 | [../product/prd.md](../product/prd.md) | 已读取全部现有产品文档（该目录仅此文件）；v1.0、Draft for Design |
 | [visual-directions.md](visual-directions.md) | 已读取；Oneiric Witchcraft 已批准为基础，完整体验待验证 |
-| [../retrospective/dev_log.md](../retrospective/dev_log.md) | 已检查，为 0 字节空文件，无可用历史决策 |
-| `docs/design/` 其他已有文字设计文档 | 本次开始时不存在；不存在可更新的同内容五份文件，因此创建本交付 |
+| [../retrospective/dev_log.md](../retrospective/dev_log.md) | 2026-12-11 已有 Lesson 001/002：要求真实视觉交付、提炼原则而非机械拼贴；进入任务时已有用户修改，保留 |
+| `docs/design/` 其他已有文字设计文档 | 2026-12-10 建立设计交接；本次读取现有规范，不重新批准方向或改动 tokens |
 | `reference/01-entrance.png`、`02.png`、`03.png`、`04-revelation.png`、`05.png` | 五张均实际打开查看，详见下一节 |
+| [references/reference-notes.md](references/reference-notes.md) | 2026-12-11 新增；22 张 Board 预览、多标签、OJO 对比、应用建议与增量规则 |
 
 Skill 根目录：`C:/Users/temp/.codex/skills/app-ui-ux-best-practices/`。
 
@@ -36,14 +37,14 @@ Skill 根目录：`C:/Users/temp/.codex/skills/app-ui-ux-best-practices/`。
 
 ## 3. 实际可直接使用的独立资产
 
-**当前确认数量：0。** 目录中只有上述 5 张整页 PNG，没有独立卡面、牌背、logo 字标、透明装饰、环境背景源文件、字体或音频文件。PNG 可直接用于团队参考，但不属于生产艺术资产已交付。文字版品牌名可由真实文本排版实现，字体仍待确认。
+**已批准生产资产：0；M1-A 临时 SVG：3（见第 10 节）。** 前序研究时 目录中只有上述 5 张整页 PNG，没有独立卡面、牌背、logo 字标、透明装饰、环境背景源文件、字体或音频文件。PNG 可直接用于团队参考，但不属于生产艺术资产已交付。文字版品牌名可由真实文本排版实现，字体仍待确认。
 
-## 4. 应通过 CSS / SVG / WebGL 实现的效果 [P]
+## 4. CSS / SVG 与独立艺术资产的边界 [P]
 
 | ID | 效果 / 实现候选 | 必需性与 fallback |
 |---|---|---|
 | FX01 | 柔和环境光、浅色温层、局部光晕：CSS | 必需外观；静态低成本版本即可，不要求全屏实时 shader |
-| FX02 | 虹彩球体：CSS 局部光学层或 WebGL 薄膜材质 | 保留品牌；WebGL 可选，低端/上下文丢失退静态透明资产或简化 CSS |
+| FX02 | 虹彩球体：原创/已许可静态透明资产为保真候选，CSS 局部光学层为简化候选 | 保留品牌；薄膜折射/层理不能仅靠普通 UI 渐变保真。按现有工程 ADR 03，第一版不引入 WebGL；本条纠正旧台账的可选措辞，不新增工程决策 |
 | FX03 | 珠母牌框/牌背基础表面：CSS + 原创 SVG 纹章 | 必需；纹章待定稿，不能假称已有 SVG |
 | FX04 | 细丝曲线：SVG；环境微漂浮：transform | 装饰；reduced-motion 静止，低性能可减少数量 |
 | FX05 | 颗粒与模拟梦境质感：静态纹理/SVG filter | 强度低；不能影响正文，必要时关闭 |
@@ -62,6 +63,8 @@ Skill 根目录：`C:/Users/temp/.codex/skills/app-ui-ux-best-practices/`。
 | ART04 | 环境背景/球体静态 fallback，未交付 | 桌面/移动独立构图、安全文字区、无烘焙 UI | 低性能与失败降级所需 |
 | ART05 | 字标排版/字体家族与许可，未交付 | 双语字形、斜体、许可、网络失败 fallback | 字体审查所需 |
 
+2026-12-11 研究补充：ART03 优先探索透明百合/花瓣脉络与细丝（B10/B18/B20）；ART04 研究局部虹彩、暖冷反射与焦散（B03/B14）；ART02 研究不规则珠母层理及原创细纹章（B03/B13/B15/B17）。均为制作建议，未批准新资产、未替换原方向。详见下方第 9 节。
+
 22 卡核对清单 [P]：major-00 The Fool；01 The Magician；02 The High Priestess；03 The Empress；04 The Emperor；05 The Hierophant；06 The Lovers；07 The Chariot；08 Strength；09 The Hermit；10 Wheel of Fortune；11 Justice；12 The Hanged Man；13 Death；14 Temperance；15 The Devil；16 The Tower；17 The Star；18 The Moon；19 The Sun；20 Judgement；21 The World。**这是建议采用的编号体系，不是从错误参考图认可的最终目录**；尤其 Strength/Justice 编号与中文译名须内容负责人确认。每个槽位目前 artAssetId/授权均缺失。
 
 未解锁占位是明确的锁定产品状态，不属于“假艺术占位图”；不得使用未解锁的真实完整卡面模糊版本。资产解锁策略见 interaction-spec。
@@ -79,10 +82,98 @@ Skill 根目录：`C:/Users/temp/.codex/skills/app-ui-ux-best-practices/`。
 
 ## 7. 资产 manifest 交接契约 [P]
 
-每项至少记录：assetId、kind、status（reference / draft / approved / missing / retired）、sourcePath/URI、author、source、license 与凭证路径、reviewer、version、checksum、locale（如含文字）、fallbackId。图像另加 dimensions/aspectRatio、format、colorSpace、focalPoint、safeArea、alt.zh-CN/en、cardId（如有关）、variants；音频另加 cueIds、duration、loopStart/End、响度/峰值、编码、预加载优先级。
+每项至少记录：assetId、kind、status（reference / prototype / approved / missing / retired，与 architecture 一致）、sourcePath/URI、author、source、license 与凭证路径、reviewer、version、checksum、locale（如含文字）、fallbackId。图像另加 dimensions/aspectRatio、format、colorSpace、focalPoint、safeArea、alt.zh-CN/en、cardId（如有关）、variants；音频另加 cueIds、duration、loopStart/End、响度/峰值、编码、预加载优先级。
 
 reference 状态永远不能自动升级为 approved。未取得资产时路径字段留空并标 missing，不创建假文件地址。预加载优先级：当前 shell/牌背 → 已确定当前卡标准图 → 已解锁邻卡缩略图 → 当前 cue；高清详情按需，锁定卡不预取完整插画。实际性能预算须设备测试后由架构确定。
 
 ## 8. 交付关口与缺口负责人
 
 架构阶段可使用已定义的角色、状态与逻辑 assetId；对缺失资源采用真实失败/锁定状态，不用参考截图冒充最终产品。艺术负责人确认一张样张、牌背与光学 fallback；内容负责人确认编号/译名/模板/情绪；设计负责人确认字体与双语排版；音频负责人确认 cue 映射及授权；工程负责人验证持久化、手势、音频生命周期和性能。最终文档级审查及问题级别见 [design-system.md](design-system.md) 第 10 节。
+
+## 9. Pinterest 研究素材登记（2026-12-11）
+
+来源：[用户精选 Board](https://jp.pinterest.com/wdannpythia/pythias-veil-borad/)，名称 `pythia's veil-visual borad`。使用 Pinterest MCP 的 board_pins 读取 22/22 项，无下一页游标；preview_images 分 8/8/6 批查看全部图片。没有下载到仓库的素材，生产可用独立资产仍为 **0**。逐图记录以 [reference-notes.md](references/reference-notes.md) 为唯一明细源，避免在两份文档重复维护 Pin 字段。
+
+| 研究集合 | 明细编号 | 当前用途 | 状态 / 许可 / 本地文件 |
+|---|---|---|---|
+| REF-PIN-MATERIAL | B03/B08/B10/B13/B14/B15/B18/B20 | 虹彩、珍珠、薄膜、缎面与珠母；ART02/03/04 制作依据 | reference / unknown / 无 |
+| REF-PIN-ATMOSPHERE | B01/B04/B05/B07/B09/B11/B14/B16/B22 | 光影、颗粒、空间与记忆质感；区分首页和卡内氛围 | reference / unknown / 无 |
+| REF-PIN-OBJECTS | B01/B02/B06/B08/B10/B13/B18/B20 | 花瓣、丝线、珠链与植物方向 | reference / unknown / 无 |
+| REF-PIN-ARTWORK | B02/B04/B05/B06/B11/B12/B21/B22 | 后续独立卡面构图与叙事，不改变主 UI 语言 | reference / unknown / 无 |
+| REF-PIN-CARD | B05/B13/B17/B19/B21/B22 | 牌框、纹章、艺术与标题分区；B17/B19 只选择性借鉴 | reference / unknown / 无 |
+| REF-PIN-MOTION | B09/B12/B16/B18 | 静态空间/悬停/下坠意象；无动画播放证据 | reference / unknown / 无 |
+| REF-PIN-TYPE | B06/B21 | 横幅、衬线标题层级；字体家族未知，不换现有字体体系 | reference / unknown / 无 |
+
+这些集合允许多标签重叠，不能相加得出独立素材数。B02 色块拼贴、B08/B16/B19 宫廷装饰、B17 黑金主题不作为首页艺术方向；保留研究价值和具体限制。
+
+**标识与来源限制：** MCP 未返回任何数字 Pin ID/Pin permalink。公开 Board HTML 与 22 个原图 URL 精确匹配到 22 个 `e1_…` 匿名 ID，已逐条登记；数字 pin_id 留 null。当前只能以原图资源键临时匹配，不能宣称按稳定数字 Pin ID 完成去重。未来读取时优先数字 Pin ID upsert，缺失项进入待核验区，规则见笔记第 2 节。仅 8 项返回外部 source_link，全部未核验作者/许可；CDN 原图不是版权凭证。
+
+**当前 M1-A 首页建议：** 本次名称按用户语境指首页研究范围，工程计划未单列该里程碑。优先 ART03 透明植物和 ART04 自然光中的主球体；细丝/少量珍珠作辅助。保持 R01 的单视觉重心，不将整 Board 拼成场景，不下载一批图片试图充当成品。
+
+**后续关口：** 一张原创塔罗样张、统一牌背、字体/许可、移动构图与实际浏览器 fidelity 仍待完成；参考图不能进入生产 manifest。需要保存素材时应先定位作者与许可，再建议少量具体条目；本次无立即保存需求。文档自查完成，独立审查 pending；未运行应用测试/构建/产品浏览器验收，因为没有代码或 UI 变更。
+
+
+## 10. M1-A 原型资产与实际验证（2026-12-11）
+
+前序“无应用 / 独立审查 pending”是研究阶段记录；现已完成核心文档摘录独立审查并修正文档矛盾，工程实现见 [验证记录](../verification/m1-a/verification.md)。没有调用 OJO、付费图像服务或下载 Pinterest 素材。
+
+| 文件 / assetId | 来源、状态及用途 | 最终替换要求 |
+|---|---|---|
+| `public/assets/prototype/lily-study.svg` / prototype-lily-study | 本地原创 SVG，prototype；入口透明花瓣、细脉络 | 非对称真实植物形态、自然透光、明确光向与高光 |
+| `public/assets/prototype/nacre-study.svg` / prototype-nacre-study | 本地原创 SVG filter，prototype；珠母表面 | 更真实的不规则层理、尺度与局部清晰反射 |
+| `public/assets/prototype/veil-study.svg` / prototype-veil-study | 本地原创月亮/河流插画，prototype；装饰卡 | 经批准的独立塔罗艺术，不能把 The Veil 当作正式 cardId |
+
+机器可读来源、尺寸和 SHA-256 见 [prototype manifest](../../public/assets/prototype/manifest.json)。reviewer/license 凭证空值意味着未完成正式艺术批准；没有宣称商业发布许可已关闭。三项均为可丢弃的开发替身，页面页脚明确标记 Prototype artwork / 临时艺术。
+
+球体、珍珠、高光、冷暖环境层、牌框及丝线另由 CSS/内联 SVG 构成；不是整张截图背景。吸收研究的四点：花瓣细脉络、纹理非均匀层理、局部高光、暖窗光与冷色反射；目前仅为可运行的近似。独立艺术仍需 ART01–05，尤其透明花朵和真实球体折射不能由当前矢量与渐变达到设计稿精度。系统衬线字体为临时替身，最终字体及中文搭配待审。生产 approved 数量仍为 0。
+
+
+## 11. ImageGen 花朵 Pilot 01（2026-12-11）
+
+一次内置 ImageGen 参考引导生成完成，B10/B18/B20 三张 MCP 实际预览通过会话图片引用传入；未下载参考原图。候选保存在 [flower-pilot-01](../../public/assets/candidates/flower-pilot-01/README.md)，状态 prototype/candidate，未获批、未接入网页，原 SVG 保留。原始 PNG 1020×1542，有有效 alpha，但约 15px 留白不足、弱 alpha 杂点触边、花瓣主体多近不透明；人工艺术验收 pending。完整 Prompt、来源、校验与深浅底诊断均在候选目录；approved 生产资产数仍为 0。
+## 2026-12-12 · M1-A Art 01 网页候选
+
+以下记录更新此前 SVG 和 Pilot 的使用状态。花朵已通过初步人工艺术验收，获准网页测试。四类均为 prototype，最终人工批准、来源许可核查与独立审查 pending，生产 approved 仍为 0。保留旧 SVG；页面仍用 veil-study 和 nacre-study，未制作新牌面或牌背。
+
+按上一会话 Pinterest MCP 的 736x 预览顺序与内置 ImageGen 完成记录核对。编号对应[研究笔记中的原图地址和来源限制](references/reference-notes.md)。Pilot 单独 1 次，其后三类各 1 次，本次恢复 0 次。未将 Pinterest 或 OJO 图用于页面。
+
+| 物件 | 参考输入顺序 | 原始 PNG 与完整 Prompt | 网页 WebP |
+|---|---|---|---|
+| 花朵 | B10、B18、B20 | [1020×1542 与 Pilot 记录](../../public/assets/candidates/flower-pilot-01/README.md) · [Prompt](../../public/assets/candidates/flower-pilot-01/prompt.txt) | 840×1157 |
+| 球体 | B14、B03 | [1254×1254](../../public/assets/candidates/m1-a-art-01/sphere-original.png) · [Prompt](../../public/assets/candidates/m1-a-art-01/sphere-prompt.txt) | 960×960 |
+| 珍珠 | B03、B08 | [1254×1254](../../public/assets/candidates/m1-a-art-01/pearl-original.png) · [Prompt](../../public/assets/candidates/m1-a-art-01/pearl-prompt.txt) | 270×320 |
+| 环境 | B14、B04 | [1536×1024](../../public/assets/candidates/m1-a-art-01/environment-original.png) · [Prompt](../../public/assets/candidates/m1-a-art-01/environment-prompt.txt) | 768×512、1536×1024 |
+
+[网页目录](../../public/assets/prototype/art-01/) · [尺寸、字节、透明度及 SHA-256](../../public/assets/candidates/m1-a-art-01/validation.json) · [离线脚本](../../scripts/prepare-art.mjs)。已核对全部文件哈希。花朵原件边界有 74 个非零像素，派生时仅移除周围 3px 内无 alpha ≥32 的弱像素 38,490 个，四周各加 110px 透明留白。三种物件 WebP 边界非零像素均为 0，分别保留 183,035、204,306、29,255 个部分透明像素。环境无 alpha。脚本由 Sharp 先缩放后扩边，参数 620 和 180 并非最终宽度，以实测为准。
+
+发布前须从静态导出排除 public/assets/candidates 内的原图、诊断与 Prompt，并完成 prototype 替换与授权核查。当前浏览器未请求这些文件。
+
+## 2026-12-12 · M1-A 首页刺绣字标 01
+
+用户指定单行花体十字绣、偏紫绣线与随笔画出现的细碎闪光。仅适用于首页品牌标题，未替换全站字体。独立新增内置 ImageGen 1 次，纯文本输入，无参考图、无 CLI 或付费 API。沿用现有球体和牌面。状态 prototype，人工艺术验收及发布授权核查 pending。
+
+- [完整 Prompt](references/wordmark-01/prompt.txt) · [透明 PNG 原件](references/wordmark-01/original.png)，2172×724，SHA-256 9567fe66ec06d34c07c6ac53fbce212e28980e4d252168fa27b326dcea187ce5。
+- [透明 WebP](../../public/assets/prototype/wordmark-01/wordmark.webp)，Sharp 等比缩小到 1440×480，quality 94，alphaQuality 100，240,382 B，SHA-256 609faac311860f6ce1b8f200c09deb9b378548ad91a0d9b2a29b85d4235655c1。原件偏桑葚色，页面 CSS 光照和色相滤镜调为紫罗兰色。实际网页颜色见[浏览器验收](../verification/m1-a/wordmark-01/README.md)。
+
+## 2026-12-12 · M1-A 仪式标题与球内卡牌 01
+
+依据用户最新授权，为现有入口与选择页制作展示样张。新增两次内置 ImageGen，保留首页原始字标。仅用项目已安装 Sharp 做分图、弱 alpha 清理及网页转码，没有调用付费 API。全部为 prototype，独立审查、最终艺术批准和授权核验 pending。
+
+- 仪式标题用[首页原件](references/wordmark-01/original.png)作实际图像输入，一次生成中英文[透明 PNG](references/ritual-title-01/original.png) 1774×887。[完整 Prompt](references/ritual-title-01/prompt.txt)。按 y=0 高 462、y=500 高 387 切分，缩小后清除 alpha <8 的弱杂点，两个 WebP 外边缘非零 alpha 均为 0。紫罗兰色由与首页相同的滤镜实现。
+- 卡牌从[原 Board 笔记](references/reference-notes.md)按顺序选用 B04 海上百合与流光、B13 珠母弧线与星饰、B17 月相细线、B21 The Moon 人物花卉、B22 珍珠天穹。通过 Pinterest MCP 实际查看 474x 预览，并以连续五张会话图像作为内置生成参考。未将 Pinterest 图像放入网页。[完整 Prompt](references/veil-card-01/prompt.txt) · [正背合版 PNG](references/veil-card-01/original.png) 1374×1145。两侧各裁去接缝 2px。正面用于入口 The Veil，背面供两种模式共用，不绑定任何占卜结果。右图有近似对称的月相花饰，未验证旋转后完全一致。
+- 正文与次级标题调用设备手写字体，无字体文件打包，无 CDN。具体字体取决于设备。见[页面截图和录屏](../verification/m1-a/ritual-title-01/README.md)。
+
+| 网页文件 | 尺寸 | 字节 | SHA-256 |
+|---|---|---:|---|
+| [英文](../../public/assets/prototype/ritual-title-01/ritual-en.webp) | 1300×339 | 115050 | BD8412F039D97A70018E1E7EE569809D2EB602DB91CBE48F5F0371C18CB92792 |
+| [中文](../../public/assets/prototype/ritual-title-01/ritual-zh.webp) | 1080×236 | 93532 | FBE79ACAD129CABA54844C92E48193654FEC694F3C40F1F8AEAC06754FB56D6E |
+| [正面](../../public/assets/prototype/veil-card-01/face.webp) | 510×852 | 194480 | 7195DE5C67F3D15361563A6B55A878F27138FB69F3967C61F06B09B8EAF4FD9B |
+| [背面](../../public/assets/prototype/veil-card-01/back.webp) | 384×642 | 97562 | 851318AB6786E5F06836519B71BE6F9E3D8CE9DECDE52012555338BC00D40D71 |
+
+## 2026-12-12 · The Veil 正面 02
+
+用户认可 01 牌背候选，保留其文件与显示方式，最终发布授权仍待核查。用户反馈 01 正面人物的宗教女神感过重。新正面仅用于入口展示，以帷幕、花瓣和海浪之间的连续形态代替人物与光轮，偏心珍珠呼应牌背。01 人物正面仍保留。2026-12-12 用户确认正面 02 视觉验收通过，与已认可的牌背 01 配套使用。保留 prototype 标记，发布授权核查与独立审查另行完成。
+
+- 按[Board 笔记](references/reference-notes.md)选 B04 海上百合与流光、B15 紫色珠母层纹、B22 珍珠天穹，按此次序实际查看 Pinterest MCP 474x 预览，并作为连续三张参考图输入内置 ImageGen 一次。未复制参考图到网页，无付费 API。
+- [完整 Prompt](references/veil-card-02/prompt.txt) · [原始 PNG](references/veil-card-02/original.png) 971×1619，SHA-256 8C61A913A8BC91DFF7BE426A11CCCBC3FC48C216568FFBC04A2D0C8179B74E80。
+- [正面 WebP](../../public/assets/prototype/veil-card-02/face.webp) 510×850，无 alpha，Sharp 等比缩放，quality 93，158002 字节，SHA-256 709C7C5CFB45DA9F4987059A6D1889E8A61C2463DC39E06BD68B15CAA621FEB9。裁切沿用原网页拱窗框。牌背 SHA-256 与 01 一致。

@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "scope": "M1-A local prototype only; not approved production assets",
+  "assets": [
+    {
+      "assetId": "prototype-lily-study",
+      "kind": "decoration",
+      "status": "prototype",
+      "sourcePath": "public/assets/prototype/lily-study.svg",
+      "author": "Codex — locally authored SVG for M1-A",
+      "source": "Original SVG code created in this workspace; no Pinterest/OJO image reuse",
+      "license": "Prototype-only project use; final publication approval pending",
+      "licenseEvidencePath": null,
+      "reviewer": null,
+      "version": 1,
+      "checksum": "sha256:498800b7945e07c1ef7a0178bd6e9266a5a2b5f798e37259a4737ab19e12c589",
+      "locale": null,
+      "fallbackId": null,
+      "dimensions": {
+        "width": 400.0,
+        "height": 560.0
+      },
+      "aspectRatio": 0.7142857142857143,
+      "format": "svg",
+      "colorSpace": "sRGB",
+      "focalPoint": null,
+      "safeArea": null,
+      "alt": {
+        "en": "",
+        "zh-CN": ""
+      },
+      "cardId": null,
+      "variants": [],
+      "notes": "透明花瓣与自然脉络的矢量试作；装饰元素 aria-hidden，缺失不影响导航。"
+    },
+    {
+      "assetId": "prototype-nacre-study",
+      "kind": "texture",
+      "status": "prototype",
+      "sourcePath": "public/assets/prototype/nacre-study.svg",
+      "author": "Codex — locally authored SVG for M1-A",
+      "source": "Original SVG code created in this workspace; no Pinterest/OJO image reuse",
+      "license": "Prototype-only project use; final publication approval pending",
+      "licenseEvidencePath": null,
+      "reviewer": null,
+      "version": 1,
+      "checksum": "sha256:e336c1c4146155de9ed472d2a6e44543cdfd02165bbcb4d21770054f9aaf5fd8",
+      "locale": null,
+      "fallbackId": null,
+      "dimensions": {
+        "width": 500.0,
+        "height": 500.0
+      },
+      "aspectRatio": 1.0,
+      "format": "svg",
+      "colorSpace": "sRGB",
+      "focalPoint": null,
+      "safeArea": null,
+      "alt": {
+        "en": "",
+        "zh-CN": ""
+      },
+      "cardId": null,
+      "variants": [],
+      "notes": "不规则珠母层理的程序纹理试作；装饰元素 aria-hidden，缺失不影响导航。"
+    },
+    {
+      "assetId": "prototype-veil-study",
+      "kind": "illustration",
+      "status": "prototype",
+      "sourcePath": "public/assets/prototype/veil-study.svg",
+      "author": "Codex — locally authored SVG for M1-A",
+      "source": "Original SVG code created in this workspace; no Pinterest/OJO image reuse",
+      "license": "Prototype-only project use; final publication approval pending",
+      "licenseEvidencePath": null,
+      "reviewer": null,
+      "version": 1,
+      "checksum": "sha256:f9007f8cf17c1ef7d3681413da0e724e9f71abdd6dbd90ab87ca16d6fbb07743",
+      "locale": null,
+      "fallbackId": null,
+      "dimensions": {
+        "width": 420.0,
+        "height": 660.0
+      },
+      "aspectRatio": 0.6363636363636364,
+      "format": "svg",
+      "colorSpace": "sRGB",
+      "focalPoint": null,
+      "safeArea": null,
+      "alt": {
+        "en": "",
+        "zh-CN": ""
+      },
+      "cardId": null,
+      "variants": [],
+      "notes": "月亮、河流与植物的原创装饰卡，非正式塔罗牌；装饰元素 aria-hidden，缺失不影响导航。"
+    }
+  ]
+}

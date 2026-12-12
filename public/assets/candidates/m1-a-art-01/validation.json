@@ -1,0 +1,173 @@
+[
+  {
+    "assetId": "flower",
+    "status": "prototype",
+    "original": {
+      "path": "public/assets/candidates/flower-pilot-01/flower-original.png",
+      "format": "png",
+      "width": 1020,
+      "height": 1542,
+      "hasAlpha": true,
+      "bytes": 1236870,
+      "transparentPixels": 1034991,
+      "partialAlphaPixels": 537599,
+      "opaquePixels": 250,
+      "edgeNonzero": 74,
+      "sha256": "abf925462623d5216368e9a478b5385f4737d2ebe26905582c66ed6b5fde9b8c"
+    },
+    "web": {
+      "path": "public/assets/prototype/art-01/flower.webp",
+      "format": "webp",
+      "width": 840,
+      "height": 1157,
+      "hasAlpha": true,
+      "bytes": 108416,
+      "transparentPixels": 787973,
+      "partialAlphaPixels": 183035,
+      "opaquePixels": 872,
+      "edgeNonzero": 0,
+      "sha256": "acc194f63676f902641eeadda49f9b15b82324745745103c893368cefc5a1cc6"
+    },
+    "processing": {
+      "weakAlphaRemoved": 38490,
+      "threshold": 32,
+      "preserveRadius": 3,
+      "transparentPaddingBeforeResize": 110,
+      "crop": false
+    }
+  },
+  {
+    "assetId": "sphere",
+    "status": "prototype",
+    "original": {
+      "path": "public/assets/candidates/m1-a-art-01/sphere-original.png",
+      "format": "png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true,
+      "bytes": 1114410,
+      "transparentPixels": 899680,
+      "partialAlphaPixels": 672731,
+      "opaquePixels": 105,
+      "edgeNonzero": 534,
+      "sha256": "4d4b4199779d4716c03290aa48b372efc03cba60304ba5587bb491fd9d0a842e"
+    },
+    "web": {
+      "path": "public/assets/prototype/art-01/sphere.webp",
+      "format": "webp",
+      "width": 960,
+      "height": 960,
+      "hasAlpha": true,
+      "bytes": 123796,
+      "transparentPixels": 717104,
+      "partialAlphaPixels": 204306,
+      "opaquePixels": 190,
+      "edgeNonzero": 0,
+      "sha256": "08f30d8680ee63c1ada119e23f22fbed9450956bb71d3b6161ffe0560f575841"
+    },
+    "processing": {
+      "weakAlphaRemoved": 326569,
+      "threshold": 32,
+      "preserveRadius": 3,
+      "transparentPaddingBeforeResize": 0,
+      "crop": false
+    }
+  },
+  {
+    "assetId": "pearl",
+    "status": "prototype",
+    "original": {
+      "path": "public/assets/candidates/m1-a-art-01/pearl-original.png",
+      "format": "png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true,
+      "bytes": 817681,
+      "transparentPixels": 1134622,
+      "partialAlphaPixels": 437776,
+      "opaquePixels": 118,
+      "edgeNonzero": 20,
+      "sha256": "a256dbeaae0111db186f1cc77cd9e5af468f027d49835002cbf74a9c13632a53"
+    },
+    "web": {
+      "path": "public/assets/prototype/art-01/pearl.webp",
+      "format": "webp",
+      "width": 270,
+      "height": 320,
+      "hasAlpha": true,
+      "bytes": 16402,
+      "transparentPixels": 56728,
+      "partialAlphaPixels": 29255,
+      "opaquePixels": 417,
+      "edgeNonzero": 0,
+      "sha256": "4802f3a782db8608180ccc8e0f57e83730f883b9c48359bc30c63a3b7174869a"
+    },
+    "processing": {
+      "weakAlphaRemoved": 6266,
+      "threshold": 32,
+      "preserveRadius": 3,
+      "transparentPaddingBeforeResize": 45,
+      "crop": true
+    }
+  },
+  {
+    "assetId": "environment-768",
+    "status": "prototype",
+    "original": {
+      "path": "public/assets/candidates/m1-a-art-01/environment-original.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false,
+      "bytes": 2120621,
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "opaquePixels": 1572864,
+      "edgeNonzero": 5116,
+      "sha256": "f6e32484fb6838fdbb1026d846dcc345b4c7b2f69c2104643f00d91aff69dc9e"
+    },
+    "web": {
+      "path": "public/assets/prototype/art-01/environment-768.webp",
+      "format": "webp",
+      "width": 768,
+      "height": 512,
+      "hasAlpha": false,
+      "bytes": 8708,
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "opaquePixels": 393216,
+      "edgeNonzero": 2556,
+      "sha256": "7fc1891db0c9db073a0f03f1834dbe2175a9ef713517d2ccca0d400a2253d0af"
+    }
+  },
+  {
+    "assetId": "environment-1536",
+    "status": "prototype",
+    "original": {
+      "path": "public/assets/candidates/m1-a-art-01/environment-original.png",
+      "format": "png",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false,
+      "bytes": 2120621,
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "opaquePixels": 1572864,
+      "edgeNonzero": 5116,
+      "sha256": "f6e32484fb6838fdbb1026d846dcc345b4c7b2f69c2104643f00d91aff69dc9e"
+    },
+    "web": {
+      "path": "public/assets/prototype/art-01/environment-1536.webp",
+      "format": "webp",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": false,
+      "bytes": 28686,
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "opaquePixels": 1572864,
+      "edgeNonzero": 5116,
+      "sha256": "deffc7952b07668ce9f5f348240252fe61c19b2b4d17bd3222976e5595c1a4f2"
+    }
+  }
+]

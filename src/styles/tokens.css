@@ -1,0 +1,32 @@
+:root {
+  --canvas: #efe8e3;
+  --canvas-cool: #e2e9ed;
+  --surface: #f7f3ee;
+  --surface-raised: #ece5eb;
+  --surface-selected: #e1e9e7;
+  --ink: #29272d;
+  --muted: #58525f;
+  --action: #465c59;
+  --action-hover: #384d4a;
+  --action-pressed: #2d403d;
+  --control-border: #77717c;
+  --disabled-surface: #e4dedf;
+  --disabled-text: #6a6370;
+  --rose: #e7cdd7;
+  --lilac: #d4cde4;
+  --ice: #d5ece9;
+  --pearl: #f5f0e6;
+  --violet: #51336c;
+  --font-display: 'Monotype Corsiva', 'Apple Chancery', 'Lucida Handwriting', 'STXingkai', 'STKaiti', 'KaiTi', cursive;
+  --font-body: 'Segoe Print', 'Bradley Hand', 'STKaiti', 'KaiTi', 'Kaiti SC', cursive;
+  --space-unit: 8px;
+  --motion-control: 160ms;
+  --motion-veil: 850ms;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-action: var(--action);
+  --font-serif: var(--font-body);
+}
