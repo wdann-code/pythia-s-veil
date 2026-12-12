@@ -1,5 +1,27 @@
 import { test, expect } from '@playwright/test';
 
+test('Daily Arcana lifts and glows without moving its label or drawing a ring', async ({ page }) => {
+  await page.goto('/#ritual');
+  const daily = page.locator('.ritual-option').first();
+  const orb = daily.locator('.option-art');
+  const label = daily.locator('.option-title');
+  await expect(page.locator('.selection-heading .needlework')).toBeAttached();
+  await expect(orb).toHaveCSS('filter', 'blur(12px)');
+  await expect(orb).toHaveCSS('filter', 'none', { timeout: 9000 });
+  await expect(page.locator('.scene-entrance')).toHaveCount(0);
+  const top = () => orb.evaluate(el => el.getBoundingClientRect().top + scrollY);
+  const before = await top();
+  const labelTop = await label.evaluate(el => el.getBoundingClientRect().top + scrollY);
+  await orb.click();
+  await expect.poll(top).toBeLessThan(before - 5);
+  await expect(orb).toHaveCSS('outline-style', 'none');
+  await expect(orb).not.toHaveCSS('box-shadow', 'none');
+  expect(await label.evaluate(el => el.getBoundingClientRect().top + scrollY)).toBeCloseTo(labelTop);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(top).toBeCloseTo(before);
+  await expect(orb).not.toHaveCSS('box-shadow', 'none');
+});
+
 for (const width of [390, 1440]) {
   test(`loads only the matching environment and shared WebP layers at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

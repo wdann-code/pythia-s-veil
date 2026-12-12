@@ -1,5 +1,30 @@
 import { test, expect } from '@playwright/test';
 
+test('a late wordmark never exposes the scene early and the button appears last', async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/wordmark.webp', async route => { await pending; await route.continue(); });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const art = page.locator('.entrance-art');
+  const enter = page.locator('.entrance-action button');
+  try {
+    await expect(page.locator('.study-card img')).toHaveJSProperty('complete', true);
+    expect(await art.evaluate(el => getComputedStyle(el).opacity)).toBe('0');
+    await expect(enter).toBeHidden();
+  } finally {
+    release();
+  }
+  await expect(page.locator('.needlework')).toBeAttached();
+  await expect(art).toHaveCSS('opacity', '0');
+  await expect(enter).toBeHidden();
+  await expect.poll(() => art.evaluate(el => Number(getComputedStyle(el).opacity)), { timeout: 10000 }).toBeGreaterThan(.1);
+  await expect(enter).toBeVisible();
+  await expect(art).toHaveCSS('filter', 'none', { timeout: 100 });
+  await expect(art).toHaveCSS('opacity', '1');
+  await enter.click();
+  await expect(page.getByRole('heading', { name: 'Choose your ritual' })).toBeFocused();
+});
+
 test('stitching follows the title once; language preserves progress and pause finishes it', async ({ page }) => {
   await page.goto('/');
   const title = page.getByRole('heading', { name: 'Pythia’s Veil' });

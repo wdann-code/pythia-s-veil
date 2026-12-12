@@ -6,6 +6,9 @@ test('keyboard entry, back/forward, locale and no console/network errors', async
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
   page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   await page.goto('/');
+  await expect(page.locator('.needlework')).toBeAttached();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Enter the Veil' })).toBeVisible({ timeout: 1000 });
   await page.getByRole('button', { name: 'Enter the Veil' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Choose your ritual' })).toBeFocused();
@@ -22,6 +25,7 @@ test('keyboard entry, back/forward, locale and no console/network errors', async
 
 test('rapid entry adds only one history entry', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('art-stage').click();
   const before = await page.evaluate(() => history.length);
   await page.getByRole('button', { name: 'Enter the Veil' }).evaluate(button => {
     (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click();
@@ -33,10 +37,10 @@ test('rapid entry adds only one history entry', async ({ page }) => {
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }, { width: 844, height: 390 }]) {
   test(`layout ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport); await page.goto('/');
+    await page.getByRole('button', { name: 'Pause ambient motion' }).click();
     await expect(page.getByRole('button', { name: 'Enter the Veil' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const label = viewport.width === 1440 ? 'desktop' : viewport.width === 390 ? 'mobile' : null;
-    await page.getByRole('button', { name: 'Pause ambient motion' }).click();
     if (label) await page.screenshot({ path: `docs/verification/m1-a/veil-card-02/entrance-${label}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Enter the Veil' }).click();
     await expect(page.getByRole('heading', { name: 'Choose your ritual' })).toBeVisible();

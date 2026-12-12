@@ -12,6 +12,8 @@
 
 ## 已确定的视觉选择
 
+**2026-12-12，用户已通过 M1-A 当前版本的人工视觉与交互验收。** 确认的效果包括整体风格、首页与仪式选择页的柔焦开场、刺绣标题显现与回位、球体与文字显现后按钮淡入，以及选中 Daily Arcana 时球体上浮发光。仓库内旧截图和录屏早于本次调整，详见[开场与选中决策](docs/engineering/decisions.md)。
+
 | 项目 | 当前决定与证据 |
 |---|---|
 | 品牌 | 保持 [Oneiric Witchcraft](docs/design/visual-directions.md)、自然逆光、珠母、虹彩薄膜和独立漂浮物。虹彩留在物体材质上。 |
@@ -24,7 +26,7 @@
 ## 下一步
 
 1. 新机启动后先检查字体、刺绣与回位、卡牌版本、键盘焦点和窄屏滚动。尤其检查 320×568 下从入口进入选择页时标题能否回到可见区域。
-2. 收集整页体验反馈，完成 M1-A 独立审查。复核[交互规范](docs/design/interaction-spec.md)、[工程决策](docs/engineering/decisions.md)及[开发复盘](docs/retrospective/dev_log.md)。自查不能代替独立审查。
+2. 完成 M1-A 独立审查与手机真机复核。云端已通过 6 项单元及集成测试和 27 项系统 Chromium 测试，手机录屏使用模拟视口。详见[开发复盘](docs/retrospective/dev_log.md)。
 3. 获得明确开发授权后，再按[实施计划](docs/engineering/implementation-plan.md)细化 M1-B。建议先用合成数据验证 22 张牌元数据、单牌抽样、当日唯一结果和刷新恢复，再衔接揭晓与收藏。先写失败测试，遵循[开发工作流](docs/workflows/code-change-workflow.md)。暂不批量生成牌面。
 
 已有证据：双语开场版本通过 6 项单元及集成测试、24 项 Chromium 测试。替换正面 02 后通过构建、类型、lint 和 11 项相关浏览器测试。以上是原机历史结果，新机须单独验证。

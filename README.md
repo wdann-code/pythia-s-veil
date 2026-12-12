@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-2026-12-12：M1-A 工程基础、响应式 Entrance 与最小 Ritual Selection 已实现，等待人工视觉验收。尚未实现抽牌、Archive、音频或持久化；不自动进入 M1-B。详见 [实际验证与截图](docs/verification/m1-a/ritual-title-01/README.md)。
+2026-12-12：M1-A 首页与仪式选择页已通过用户视觉与交互验收，待独立审查和手机真机复核。抽牌、Archive、音频和持久化尚未实现，M1-B 未开始。详见[项目交接](PROJECT_HANDOFF.md)。
 
 入口使用 ImageGen 花朵、珍珠、球体与环境 WebP 候选，球内使用[抽象正面 02](docs/verification/m1-a/veil-card-02/entrance-desktop.png)与牌背 01（上方录屏保留前一版人物正面），纹理沿用本地 SVG。全部为 prototype，详见[资产台账](docs/design/asset-inventory.md)。Pinterest/OJO 图片只用于视觉研究，未作为网页素材。首页及仪式页主标题使用紫罗兰色十字绣字标与柔焦开场，其余文字使用系统手写字体；最终艺术、字体与音乐需独立确认来源与许可。
 

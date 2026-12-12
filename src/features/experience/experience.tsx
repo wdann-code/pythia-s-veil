@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useReducer, useRef, type Dispatch, type ReactNode, type RefObject } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { initialState, transition, deriveExperience, type ExperienceEvent, type ExperienceState } from '@/domain/experience';
 import { browserNavigation, type NavigationPort } from '@/adapters/platform/navigation';
@@ -24,15 +24,15 @@ function Scene({ children, animate, name }: { children: ReactNode; animate: bool
   </motion.section>;
 }
 
-function Entrance({ hasEntered, animate }: { animate: boolean; hasEntered: RefObject<boolean> }) {
+function Entrance({ hasEntered, animate }: { animate: boolean; hasEntered: boolean }) {
   const { locale } = useContext(StateContext), send = useContext(DispatchContext), t = copy[locale];
   const enter = useRef<HTMLButtonElement>(null);
   const present = useIsPresent();
-  useLayoutEffect(() => { if (present && hasEntered.current) enter.current?.focus({ preventScroll: true }); }, [hasEntered, present]);
+  useLayoutEffect(() => { if (present && hasEntered) enter.current?.focus({ preventScroll: true }); }, [hasEntered, present]);
   return <>
     <div className="entrance-heading">
       <p className="eyebrow">{locale === 'en' ? 'A MOMENT BETWEEN WORLDS' : '在此刻，停留片刻'}</p>
-      <h1 className="brand"><EmbroideredTitle animate={animate}>Pythia’s Veil</EmbroideredTitle></h1>
+      <h1 className="brand"><EmbroideredTitle animate={animate && !hasEntered}>Pythia’s Veil</EmbroideredTitle></h1>
       <p className="tagline">{t.tagline}</p>
     </div>
     <EntranceArt animate={animate} />
@@ -77,14 +77,14 @@ function Selection({ animate }: { animate: boolean }) {
 export function Experience({ navigation = browserNavigation }: { navigation?: NavigationPort }) {
   const [state, dispatch] = useReducer(transition, initialState);
   const current = useRef<ExperienceState>(initialState);
-  const hasEntered = useRef(false);
+  const [hasEntered, setHasEntered] = useState(false);
   const reduced = useSystemReducedMotion();
   const config = deriveExperience(state, reduced);
   const send = useCallback((event: ExperienceEvent) => {
     const next = transition(current.current, event);
     if (next === current.current) return;
     if (event.type === 'ENTER') {
-      hasEntered.current = true;
+      setHasEntered(true);
       navigation.push(next.view);
     }
     current.current = next; // synchronous guard, including multiple events in one React batch
@@ -92,7 +92,7 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
   }, [navigation]);
   useEffect(() => {
     const restore = (view: ExperienceState['view']) => {
-      if (view === 'selection') hasEntered.current = true;
+      if (view === 'selection') setHasEntered(true);
       send({ type: 'RESTORE_VIEW', view });
     };
     restore(navigation.current());

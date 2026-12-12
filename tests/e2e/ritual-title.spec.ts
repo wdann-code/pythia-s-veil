@@ -1,5 +1,29 @@
 import { expect, test } from '@playwright/test';
 
+test('a delayed ritual title keeps both spheres hidden until the stitching finishes', async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/ritual-en.webp', async route => { await pending; await route.continue(); });
+  const spheres = page.locator('.option-art');
+  const action = page.locator('.selection-action');
+  try {
+    await page.goto('/#ritual', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.selection-heading')).toBeFocused();
+    await expect(spheres).toHaveCount(2);
+    await expect(page.locator('.scene-entrance')).toHaveCount(0);
+    expect(await spheres.evaluateAll(nodes => nodes.map(n => getComputedStyle(n).opacity))).toEqual(['0', '0']);
+    await expect(action).toBeHidden();
+  } finally {
+    release();
+  }
+  await expect(page.locator('.selection-heading .needlework')).toBeAttached();
+  await expect(spheres.first()).toHaveCSS('opacity', '0');
+  await expect(page.locator('.selection-heading .needlework')).toHaveCount(0, { timeout: 9000 });
+  await expect(spheres.first()).toHaveCSS('opacity', '1');
+  await expect(spheres.last()).toHaveCSS('opacity', '0.68');
+  await expect(action).toBeVisible();
+});
+
 for (const zh of [false, true]) {
   test(`ritual title stitches once and keeps focus and native controls (${zh ? 'zh' : 'en'})`, async ({ page }) => {
     await page.goto('/');
@@ -7,8 +31,11 @@ for (const zh of [false, true]) {
     await page.getByRole('button', { name: zh ? '进入帷幕' : 'Enter the Veil' }).click();
     const title = page.getByRole('heading', { name: zh ? '选择你的仪式' : 'Choose your ritual' });
     await expect(title).toBeFocused();
+    expect(await page.locator('.entrance-action').isVisible()).toBe(false);
     await expect(title.locator('img')).toHaveCSS('mask-image', /url\(/);
     await expect(page.locator('.selection-content .needlework')).toHaveCount(1);
+    await expect(page.locator('.option-art').first()).toHaveCSS('opacity', '0');
+    await expect(page.locator('.option-art').last()).toHaveCSS('opacity', '0');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Space');
     await expect(page.getByRole('radio').first()).toBeChecked();

@@ -51,13 +51,33 @@ export function EmbroideredTitle({ animate, locale, children }: {
   const [failed, setFailed] = useState('');
   const [loaded, setLoaded] = useState('');
   const [initialArt] = useState(art);
-  const [finished, setFinished] = useState(!animate);
-  if ((!animate || art !== initialArt) && !finished) setFinished(true);
-  const stitching = !finished && loaded === src && failed !== src;
+  const [phase, setPhase] = useState<'opening' | 'reveal' | 'skip'>(animate ? 'opening' : 'skip');
+  if ((!animate || art !== initialArt || failed === src) && phase !== 'skip') setPhase('skip');
+  const opening = phase === 'opening';
+  const stitching = opening && loaded === src;
+  const leadIn = 600;
+
+  // The last glint can finish before slow page artwork. Keep the title centered
+  // until both are ready, but never trap the visitor on a stalled request.
+  const stitched = useRef(false);
+  function finishStitching() {
+    stitched.current = true;
+    if (locale || document.readyState === 'complete') setPhase('reveal');
+  }
+  useLayoutEffect(() => {
+    if (!opening) return;
+    const reveal = () => { if (stitched.current) setPhase('reveal'); };
+    window.addEventListener('load', reveal);
+    const timeout = window.setTimeout(() => setPhase('skip'), 10000);
+    return () => {
+      window.removeEventListener('load', reveal);
+      window.clearTimeout(timeout);
+    };
+  }, [opening]);
 
   useLayoutEffect(() => {
     const node = thread.current;
-    if (!node || !stitching) return;
+    if (!node || !opening) return;
     // Offset geometry ignores the scene's own entrance transform.
     function center(element: HTMLElement) {
       let top = 0;
@@ -71,7 +91,7 @@ export function EmbroideredTitle({ animate, locale, children }: {
     }
     const resize = () => center(node);
     resize();
-    const finish = () => setFinished(true);
+    const finish = () => setPhase('skip');
     const initialScroll = window.scrollY;
     const handleScroll = () => { if (window.scrollY !== initialScroll) finish(); };
     const scene = node.closest('.scene');
@@ -85,30 +105,30 @@ export function EmbroideredTitle({ animate, locale, children }: {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('keydown', finish);
     };
-  }, [stitching]);
+  }, [opening, stitching]);
 
-  return <span ref={thread} className="title-thread">
+  return <span ref={thread} className="title-thread" data-intro={phase}>
     <span className={failed === src ? undefined : 'sr-only'}>{children}</span>
     {failed !== src && <Image className="embroidery" key={src} src={src}
       alt="" width={width} height={height} unoptimized priority draggable={false}
-      style={loaded !== src && !finished ? { opacity: .22 } : stitching ? { maskImage: `url("#${maskId}")` } : undefined}
+      style={loaded !== src && opening ? { opacity: 0 } : stitching ? { maskImage: `url("#${maskId}")` } : undefined}
       onLoad={() => setLoaded(src)} onError={() => setFailed(src)} />}
     {stitching && <svg aria-hidden="true" className="needlework" viewBox={`0 0 ${width} ${height}`}>
       <defs>
         <mask id={maskId} maskContentUnits="objectBoundingBox">
-          <rect width="1" height="1" fill="white" opacity=".22" />
+          <rect width="1" height="1" fill="white" opacity=".09" />
           <g transform={`scale(${1 / width} ${1 / height})`} fill="none" stroke="white" strokeWidth={brush} strokeLinecap="butt">
             {strokes.map(([end, d], i) => {
               const start = strokes[i - 1]?.[0] ?? 0;
               return <path key={end} d={d} pathLength="1" strokeDasharray="1"
-                style={{ animation: `sew ${end - start}ms linear ${start}ms both` }} />;
+                style={{ animation: `sew ${end - start}ms linear ${leadIn + start}ms both` }} />;
             })}
           </g>
         </mask>
       </defs>
       {glints.map(([x, y, delay], i) => <g key={delay} transform={`translate(${x} ${y}) scale(${.64 + (i % 4) * .16})`}>
-        <g className="thread-light" style={{ animationDelay: `${delay - 100}ms` }}
-          onAnimationEnd={i === glints.length - 1 ? () => setFinished(true) : undefined}>
+        <g className="thread-light" style={{ animationDelay: `${leadIn + delay - 100}ms` }}
+          onAnimationEnd={i === glints.length - 1 ? finishStitching : undefined}>
           <polygon points="0,-42 6,-6 32,0 6,6 0,42 -6,6 -32,0 -6,-6" />
           <circle cx="28" cy="-25" r="6" /><circle cx="-29" cy="17" r="4" />
         </g>
