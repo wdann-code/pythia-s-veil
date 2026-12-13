@@ -8,6 +8,11 @@ import { copy } from '@/content/copy';
 import { Button } from '@/components/button';
 import { EmbroideredTitle } from '@/components/embroidered-title';
 import { EntranceArt, Orb } from '@/components/artwork';
+import { dailyCopy } from '@/content/daily-copy';
+import { useDaily, type Daily } from './use-daily';
+import { DailyAction, DailyScene } from './daily-scene';
+import { SoundControls, useSound } from './sound';
+import { savePreferences } from '@/adapters/sound';
 
 const StateContext = createContext(initialState);
 const DispatchContext = createContext<Dispatch<ExperienceEvent>>(() => {});
@@ -15,16 +20,16 @@ const DispatchContext = createContext<Dispatch<ExperienceEvent>>(() => {});
 function Scene({ children, animate, name }: { children: ReactNode; animate: boolean; name: string }) {
   const present = useIsPresent();
   return <motion.section className={`scene scene-${name}`} aria-hidden={!present} inert={!present}
-    initial={{ opacity: 0, scale: animate ? .98 : 1, filter: animate ? 'blur(5px)' : 'none' }}
+    initial={{ opacity: 0, scale: animate && name !== 'selection' ? .98 : 1, filter: animate ? 'blur(5px)' : 'none' }}
     animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-    exit={{ opacity: 0, scale: animate ? 1.12 : 1, filter: animate ? 'blur(8px)' : 'none' }}
+    exit={{ opacity: 0, scale: animate && name !== 'draw' ? 1.12 : 1, filter: animate ? 'blur(8px)' : 'none' }}
     transition={{ duration: animate ? .85 : 0, ease: [.22, 1, .36, 1] }}
     style={!present ? { position: 'absolute', inset: 0, pointerEvents: 'none' } : undefined}>
     {children}
   </motion.section>;
 }
 
-function Entrance({ hasEntered, animate }: { animate: boolean; hasEntered: boolean }) {
+function Entrance({ hasEntered, animate, start }: { animate: boolean; hasEntered: boolean; start: () => void }) {
   const { locale } = useContext(StateContext), send = useContext(DispatchContext), t = copy[locale];
   const enter = useRef<HTMLButtonElement>(null);
   const present = useIsPresent();
@@ -37,13 +42,13 @@ function Entrance({ hasEntered, animate }: { animate: boolean; hasEntered: boole
     </div>
     <EntranceArt animate={animate} />
     <div className="entrance-action">
-      <Button ref={enter} onClick={() => send({ type: 'ENTER' })}>{t.enter}<span className="button-arrow" aria-hidden="true">↗</span></Button>
+      <Button ref={enter} onClick={() => { start(); send({ type: 'ENTER' }); }}>{t.enter}<span className="button-arrow" aria-hidden="true">↗</span></Button>
       <p>{t.invitation}</p>
     </div>
   </>;
 }
 
-function Selection({ animate }: { animate: boolean }) {
+function Selection({ animate, daily }: { animate: boolean; daily: Daily }) {
   const state = useContext(StateContext), send = useContext(DispatchContext), t = copy[state.locale];
   const heading = useRef<HTMLHeadingElement>(null);
   const present = useIsPresent();
@@ -68,9 +73,7 @@ function Selection({ animate }: { animate: boolean }) {
         <span className="option-status">{t.unavailable}</span>
       </label>
     </fieldset>
-    <div className="selection-action"><Button disabled aria-describedby="scope-note">{t.begin}</Button>
-      <p id="scope-note">{t.boundary}</p>
-    </div>
+    <DailyAction daily={daily} locale={state.locale} selected={state.mode === 'daily'} />
   </div>;
 }
 
@@ -79,7 +82,6 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
   const current = useRef<ExperienceState>(initialState);
   const [hasEntered, setHasEntered] = useState(false);
   const reduced = useSystemReducedMotion();
-  const config = deriveExperience(state, reduced);
   const send = useCallback((event: ExperienceEvent) => {
     const next = transition(current.current, event);
     if (next === current.current) return;
@@ -90,41 +92,55 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
     current.current = next; // synchronous guard, including multiple events in one React batch
     dispatch(event);
   }, [navigation]);
-  useEffect(() => {
-    const restore = (view: ExperienceState['view']) => {
-      if (view === 'selection') setHasEntered(true);
-      send({ type: 'RESTORE_VIEW', view });
-    };
-    restore(navigation.current());
-    return navigation.subscribe(restore);
-  }, [navigation, send]);
+  const restore = useCallback((view: ExperienceState['view']) => {
+    if (view !== 'entrance') setHasEntered(true);
+    send({ type: 'RESTORE_VIEW', view });
+  }, [send]);
+  const daily = useDaily(state.view, navigation, restore);
+  const config = deriveExperience(state, reduced, daily.covered ? undefined : daily.record?.profile);
+  const restoreLocale = useCallback((locale: ExperienceState['locale']) => send({type:'SET_LOCALE',locale}), [send]);
+  const sound = useSound(config.profile, restoreLocale);
+  function changeLocale(locale: ExperienceState['locale']) {
+    restoreLocale(locale);
+    savePreferences({locale});
+  }
   useEffect(() => { document.documentElement.lang = state.locale; }, [state.locale]);
   const t = copy[state.locale];
-  function returnToEntrance() {
-    navigation.push('entrance'); send({ type: 'RESTORE_VIEW', view: 'entrance' });
-  }
+  const labels = dailyCopy[state.locale];
+  const selection = state.view === 'selection';
+  const detail = state.view.startsWith('archive/');
+  const scene = daily.covered ? 'draw' : state.view.split('/')[0];
   return <StateContext value={state}><DispatchContext value={send}>
-    <div className="experience" data-motion={config.animate ? 'flow' : 'still'} data-profile={config.profile} data-view={state.view}>
+    <div className="experience" data-motion={config.animate ? 'flow' : 'still'}
+      data-profile={config.profile} data-view={scene}>
       <div className="environment" aria-hidden="true"><div className="window-light" /><div className="floor-shadow" /><div className="atmosphere-grain" /></div>
       <header className="toolbar">
-        <div>{state.view === 'selection' && <button className="text-control back-control" onClick={returnToEntrance}><span aria-hidden="true">←</span> {t.back}</button>}</div>
+        <div>{state.view !== 'entrance' && <button className="text-control back-control" disabled={daily.busy}
+          onClick={() => daily.go(selection ? 'entrance' : detail ? 'archive' : 'selection')}>
+          <span aria-hidden="true">←</span> {selection ? t.back : detail ? labels.toArchive : labels.back}</button>}
+          {selection && <button className="text-control archive-link" onClick={() => daily.go('archive')}>{labels.archive}</button>}
+        </div>
         <nav aria-label={state.locale === 'en' ? 'Experience settings' : '体验设置'}>
-          <button className="text-control language-control" aria-label="English" aria-pressed={state.locale === 'en'} onClick={() => send({ type: 'SET_LOCALE', locale: 'en' })}>EN</button>
+          <button className="text-control language-control" aria-label="English" aria-pressed={state.locale === 'en'} onClick={() => changeLocale('en')}>EN</button>
           <span className="control-divider" aria-hidden="true" />
-          <button className="text-control language-control" aria-label="简体中文" aria-pressed={state.locale === 'zh-CN'} onClick={() => send({ type: 'SET_LOCALE', locale: 'zh-CN' })}>中</button>
+          <button className="text-control language-control" aria-label="简体中文" aria-pressed={state.locale === 'zh-CN'} onClick={() => changeLocale('zh-CN')}>中</button>
           <button className="text-control motion-control" disabled={reduced} aria-label={reduced ? t.systemMotion : state.ambientPaused ? t.resume : t.pause} aria-pressed={reduced || state.ambientPaused} title={reduced ? t.systemMotion : undefined} onClick={() => send({ type: 'TOGGLE_MOTION' })}>
             <span aria-hidden="true">{state.ambientPaused ? '▷' : 'Ⅱ'}</span><span>{config.animate ? t.movement : t.still}</span>
           </button>
-          <span className="sound-unavailable" role="img" aria-label={t.sound} title={t.sound}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M10 5 5 9H2v6h3l5 4V5ZM16 9l6 6m0-6-6 6" /></svg></span>
+          <SoundControls sound={sound} locale={state.locale} />
         </nav>
       </header>
       <main id="main" className="stage">
         <AnimatePresence initial={false}>
-          {state.view === 'entrance' ? <Scene key="entrance" name="entrance" animate={config.animate}><Entrance animate={config.animate} hasEntered={hasEntered} /></Scene>
-            : <Scene key="selection" name="selection" animate={config.animate}><Selection animate={config.animate} /></Scene>}
+          {state.view === 'entrance' ? <Scene key="entrance" name="entrance" animate={config.animate}><Entrance animate={config.animate} hasEntered={hasEntered} start={sound.start} /></Scene>
+            : selection ? <Scene key="selection" name="selection" animate={config.animate}>
+              <Selection animate={config.animate} daily={{...daily, begin: () => { void sound.start(); daily.begin(); }}} />
+            </Scene> : <Scene key={daily.covered ? 'draw' : state.view} name={scene} animate={config.animate}>
+              <DailyScene daily={daily} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue} />
+            </Scene>}
         </AnimatePresence>
       </main>
-      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M1-A</span></footer>
+      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M1-B</span></footer>
     </div>
   </DispatchContext></StateContext>;
 }

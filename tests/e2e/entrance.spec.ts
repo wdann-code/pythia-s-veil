@@ -19,7 +19,7 @@ test('keyboard entry, back/forward, locale and no console/network errors', async
   await expect(page.getByRole('button', { name: '进入帷幕' })).toBeVisible();
   await page.goForward();
   await expect(page.getByRole('radio', { name: /每日指引/ })).toBeChecked();
-  await expect(page.getByRole('button', { name: '开始仪式' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '开始仪式' })).toBeEnabled({ timeout: 10000 });
   expect(errors).toEqual([]);
 });
 

@@ -1,4 +1,4 @@
-export type View = 'entrance' | 'selection';
+export type View = 'entrance' | 'selection' | 'draw' | 'archive' | `reading/${string}` | `archive/${string}`;
 export type Locale = 'en' | 'zh-CN';
 export type ExperienceState = {
   view: View; locale: Locale; ambientPaused: boolean; mode: 'daily' | null;
@@ -19,6 +19,6 @@ export function transition(state: ExperienceState, event: ExperienceEvent): Expe
     case 'SELECT_DAILY': return state.view === 'selection' ? { ...state, mode: 'daily' } : state;
   }
 }
-export function deriveExperience(state: ExperienceState, reducedMotion: boolean) {
-  return { profile: 'serenity' as const, animate: !reducedMotion && !state.ambientPaused, audio: 'unavailable' as const };
+export function deriveExperience(state: ExperienceState, reducedMotion: boolean, profile: 'serenity'|'hope' = 'serenity') {
+  return { profile, animate: !reducedMotion && !state.ambientPaused };
 }

@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './daily.css';
+@import './wind.css';
+@import './passage.css';
 
 * { box-sizing: border-box; }
 html { background: var(--canvas); color: var(--ink); }
@@ -29,8 +32,15 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .control-divider { height: 14px; width: 1px; background: var(--control-border); }
 .motion-control { display: flex; align-items: center; gap: 8px; margin-left: 16px; }
 .motion-control > span:first-child, .button-arrow { font-family: 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', sans-serif; font-size: 18px; }
-.sound-unavailable { display: flex; align-items: center; margin-left: 16px; color: var(--muted); width: 24px; }
-.sound-unavailable svg { width: 21px; height: 21px; }
+.sound-control svg { width: 21px; height: 21px; vertical-align: middle; }
+#sound { position: fixed; inset: 70px 24px auto auto; margin: 0; padding: 20px 24px;
+  width: min(286px, 90vw); max-height: calc(100dvh - 86px); background: #fffbf7;
+  border: 1px solid #fff; border-radius: 20px; color: var(--violet); box-shadow: 0 8px 46px #493c5a40; }
+#sound div { margin-top: 16px; }
+#sound div span { float: right; }
+#sound input { accent-color: var(--violet); }
+#sound input[type=range] { display: block; width: 100%; height: 40px; }
+#sound button { text-decoration: underline; }
 .back-control { display: flex; align-items: center; gap: 8px; }
 .stage { position: relative; flex: 1; width: 100%; }
 .scene { width: 100%; transform-origin: 50% 55%; }
@@ -223,7 +233,7 @@ h1, .selection-brand, .option-title, .card-caption { color: var(--violet); }
   .toolbar { padding: 12px 16px 0; flex-wrap: wrap; gap: 0; min-height: 60px; }
   .toolbar nav { gap: 0; }
   .motion-control { margin-left: 8px; }
-  .sound-unavailable { margin-left: 10px; }
+  #sound { right: 5vw; }
   .back-control { font-size: 14px; padding-left: 0; }
   [data-view=selection] .toolbar { justify-content: center; }
   [data-view=selection] .toolbar > div { flex-basis: 100%; }

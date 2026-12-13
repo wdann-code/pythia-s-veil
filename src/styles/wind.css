@@ -1,0 +1,200 @@
+.scene-draw .daily-scene { padding: 0; }
+.draw {
+  --field: max(330px,calc(100svh - 178px));
+  --card: min(16vw,calc(var(--field)*.28),224px);
+  --span: min(calc(48vw - var(--card)*.39),calc(var(--card)*2.95));
+  position: relative;
+}
+.invitation {
+  position:absolute; top:clamp(8px,3svh,42px); left:0; width:100%; padding:0 18px;
+  pointer-events:none; transition: opacity .3s, filter .38s;
+}
+.blowing .invitation { opacity: 0; filter: blur(8px); }
+.fan {
+  position:relative; width:100%; height:var(--field);
+  touch-action:pan-y pinch-zoom; user-select:none; isolation:isolate;
+  background: radial-gradient(ellipse 43% 37% at 50% 58%,#fff9cdaa,transparent);
+}
+.fan button {
+  --x:calc(var(--arc)*var(--span) + (var(--opening) - var(--arc))*var(--card)*.52);
+  --rest: translate(var(--x), calc(var(--drop)*min(var(--span)*.29,var(--card)*.54) + var(--offset,0%) - var(--lift)*4%))
+    rotateZ(var(--angle)) var(--lens) rotateY(var(--turn)) rotateX(0deg) scale(var(--size));
+  position:absolute; width:var(--card); aspect-ratio:3/5;
+  left:calc(50% - var(--card)*.5); top:calc(56% - var(--card)*.83333);
+  transform:var(--rest); z-index:var(--layer);
+  --lens:perspective(1400px);
+  -webkit-touch-callout:none;
+}
+.fan .study-card {
+  background:linear-gradient(125deg,#fffcf5,#efdae9 40%,#d3e3e5,#fff9f0);
+  box-shadow:1px 5px 16px #51394859,0 0 0 1px #fffaf5;
+}
+.fan button:enabled .study-card::before {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background:#443355; opacity:var(--shade);
+}
+.fan button:enabled:focus-visible { outline:2px solid var(--violet); outline-offset:5px; }
+.fan button:enabled[tabindex="0"] .study-card {
+  box-shadow:0 3px 14px #51394845,0 0 22px #ffe9a8,0 0 0 1px #fffcda;
+}
+@media(hover:hover) {
+  .fan button:enabled .study-card { transition:transform .18s ease-out; }
+  [data-motion=flow] .fan button:enabled:hover .study-card { transform:translateY(-4%); }
+  [data-motion=flow] .fan button:enabled[tabindex="0"]:hover .study-card {
+    transform:perspective(780px) rotateY(var(--yaw,0deg)) rotateX(var(--pitch,0deg));
+  }
+}
+.wind-caption {
+  position:relative; height:50px; color:var(--violet);
+  display:flex; align-items:center; justify-content:center; gap:14px;
+}
+.wind-caption button { padding-inline:16px; background:#fffbf1ba; border-radius:40px; text-decoration:underline; text-underline-offset:6px; }
+.swipe-hint { font-size:14px; }
+@media(max-width:760px) {
+  .draw { --field:max(320px,calc(100svh - 236px)); --card:min(29vw,calc(var(--field)*.29)); }
+  .draw { --span:min(calc(49vw - var(--card)*.36),calc(var(--card)*2.5)); }
+}
+@media(min-width:761px) and (max-height:860px) {
+  .draw .invitation { top:1.8svh; }
+  .draw .invitation h1 { font-size:min(5vw,7svh); margin-block:6px 10px; }
+  .draw:lang(zh) .invitation h1 { font-size:min(4vw,6svh); }
+}
+@media(max-height:700px) {
+  .draw .fan button { --offset:2%; }
+  .draw .invitation h1 { font-size:clamp(26px,5svh,36px); margin:4px auto; }
+  .draw .invitation { top:6px; font-size:14px; }
+  .wind-caption { height:44px; }
+}
+@media(max-width:375px) {
+  .draw .folio { font-size:12px; letter-spacing:.035em; }
+  .draw .invitation { padding-inline:10px; }
+}
+@media(max-height:540px) {
+  .draw { --field:max(210px,calc(100svh - 166px)); --card:min(24vw,calc(var(--field)*.25)); }
+  .draw .fan button { --offset:0%; }
+  .draw .invitation h1 { font-size:23px; margin:0; }
+  .draw .invitation { top:0; font-size:12px; }
+  .draw .folio { font-size:11px; }
+}
+@media(max-width:760px) and (max-height:540px) {
+  .draw { --field:max(177px,calc(100svh - 142px)); }
+  .draw .invitation { display:flex; flex-direction:column; }
+  .draw .invitation .folio { display:none; }
+  .experience[data-view=draw] .page-footer { flex-direction:row; padding-block:6px; font-size:12px; }
+  .experience[data-view=draw] .toolbar { min-height:48px; padding-top:4px; }
+  .experience[data-view=draw] .toolbar > div { flex-basis:auto; }
+}
+
+/* All translations refer to the same field. The lowest landing centre
+   is at 88.5% and the largest tipped card has a half-height below 11%. */
+.blowing .fan button {
+  cursor:default; animation:scatter var(--gust) linear var(--lag) both;
+  --travel:calc(47vw - var(--card)*.56);
+  --land:translate(calc(var(--lane)*var(--travel)),calc(var(--floor)*var(--field)))
+    rotateZ(var(--tilt-end)) var(--lens) rotateY(360deg) rotateX(18deg) scale(.39);
+}
+.blowing .fan .chosen { --lens:perspective(710px); z-index:25; animation-name:ascend; animation-delay:0s; }
+.blowing .chosen .study-card { animation:halo var(--gust) ease both; }
+@keyframes halo {
+  9%,31% { box-shadow:0 0 4px 2px #fffde8,0 0 28px 7px #e6edffce; }
+  38%,100% { box-shadow:0 0 20px #fffde9,0 0 calc(var(--card)*.21) calc(var(--card)*.067) #fff7cdbb,0 0 calc(var(--card)*.45) calc(var(--card)*.16) #fdd5ab57; }
+}
+@keyframes scatter {
+  0% { transform:var(--rest); animation-timing-function:cubic-bezier(.12,.65,.28,1); }
+  13% {
+    transform:translate(calc(var(--burst-x)*var(--travel)),calc(-1*var(--burst-y)*var(--field)))
+      rotateZ(var(--tilt)) var(--lens) rotateY(var(--flip)) rotateX(22deg) scale(var(--depth));
+    animation-timing-function:ease-out;
+  }
+  29% {
+    transform:translate(calc(var(--burst-x)*var(--travel) + 1.5vw),calc((-1*var(--burst-y) - .016)*var(--field)))
+      rotateZ(calc(var(--tilt) + 8deg)) var(--lens) rotateY(calc(var(--flip) + 14deg)) rotateX(10deg) scale(var(--depth));
+    animation-timing-function:cubic-bezier(.33,0,.66,.58);
+  }
+  55% {
+    transform:translate(calc(var(--drift)*var(--travel)),calc(var(--field)*var(--drift-y)))
+      rotateZ(var(--sway)) var(--lens) rotateY(var(--tumble)) rotateX(-31deg) scale(.46);
+    animation-timing-function:cubic-bezier(.27,.45,.56,1);
+  }
+  84%,100% { transform:var(--land); }
+}
+/* The wind catches the card close to the lens, then eases it back
+   to the centre. The final edge turns into the reading's card face. */
+@keyframes ascend {
+  0% { transform:var(--rest); animation-timing-function:cubic-bezier(.3,0,.65,.56); }
+  6% {
+    transform:translate(5vw,calc(.04*var(--field))) rotateZ(46deg) var(--lens) rotateY(133deg) rotateX(-12deg) scale(.74);
+    animation-timing-function:cubic-bezier(.18,.64,.24,1);
+  }
+  21% {
+    transform:translate(-12vw,calc(-.085*var(--field))) rotateZ(4deg) var(--lens) rotateY(308deg) rotateX(14deg) scale(1.27);
+    animation-timing-function:ease-in-out;
+  }
+  37% {
+    transform:translate(-10vw,calc(-.115*var(--field))) rotateZ(7deg) var(--lens) rotateY(324deg) rotateX(11deg) scale(1.24);
+    animation-timing-function:cubic-bezier(.36,.03,.18,1);
+  }
+  69% {
+    transform:translate(0,calc(-.235*var(--field))) rotateZ(0deg) var(--lens) rotateY(720deg) rotateX(0deg) scale(1.13);
+    animation-timing-function:ease-in-out;
+  }
+  91% {
+    transform:translate(0,calc(-.218*var(--field))) rotateZ(0deg) var(--lens) rotateY(720deg) rotateX(0deg) scale(1.13);
+    animation-timing-function:ease-in;
+  }
+  100% { transform:translate(0,calc(-.218*var(--field))) rotateZ(0deg) var(--lens) rotateY(810deg) rotateX(0deg) scale(1.13); }
+}
+/* A brief violet dusk behind the pearl backs. Fade to daylight before
+   the page transition so the reading can enter on its own backdrop. */
+[data-motion=flow] .blowing::before {
+  content:""; position:absolute; inset:-140px 0 -120px; pointer-events:none;
+  background:
+    radial-gradient(ellipse 50% 48% at 39% 46%, #825d9e99, transparent),
+    radial-gradient(ellipse 60% 50% at 68% 78%, #423f798c, transparent),
+    linear-gradient(124deg,#151127,#322042 54%,#101329);
+  animation:dusk var(--gust) ease both;
+}
+@keyframes dusk {
+  0%,100% { opacity:0; }
+  14%,82% { opacity:.97; }
+}
+[data-motion=flow][data-view=draw]:has(.blowing) {
+  & .toolbar .text-control, & .page-footer { animation:moonlight 4.4s ease both; }
+}
+@keyframes moonlight {
+  7%,91% { color:#fff8f3; background-color:transparent; }
+}
+.blowing .fan { background:none; }
+.blowing .fan button:not(.chosen) .study-card {
+  animation:recede var(--gust) ease var(--lag) both;
+}
+@keyframes recede {
+  13%,34% { opacity:calc(.1 + var(--depth)); box-shadow:0 0 14px #d7e0ff99; }
+  68%,85% { opacity:.8; }
+}
+.orbits {
+  position:absolute; width:min(96vw,calc(var(--card)*3.85));
+  top:37%; left:50%; transform:translate(-50%,-50%);
+  overflow:visible; color:#fff7da; filter:drop-shadow(0 0 4px #f9dcff);
+}
+.orbits ellipse {
+  stroke-dasharray:34 66; stroke-width:1.1; stroke-linecap:round;
+  animation:trace 2.4s ease-in-out 1.26s both;
+}
+.orbits .spark { stroke-dasharray:.1 99.9; stroke-width:4; }
+.orbits g:nth-child(2) ellipse { color:#bdefff; animation-delay:1.49s; }
+.orbits g:nth-child(3) ellipse { color:#ffd9f5; animation-delay:1.68s; }
+@keyframes trace {
+  from { stroke-dashoffset:116; opacity:0; }
+  23%,64% { opacity:.95; }
+  to { stroke-dashoffset:-48; opacity:0; }
+}
+.gust { position:absolute; inset:0; pointer-events:none; z-index:23; }
+.gust i { position:absolute; left:-4vw; top:var(--y); height:var(--size); width:var(--size); border-radius:50%; background:#fffcee;
+  box-shadow:0 0 6px 2px #fff7b9; animation:breeze .94s ease-out var(--delay) both; }
+@keyframes breeze {
+  from { opacity:0; }
+  38% { transform:translate(39vw,-13svh) scaleX(3); opacity:.95; }
+  68% { transform:translate(76vw,-4svh); }
+  to { transform:translate(109vw,-19svh); opacity:0; }
+}

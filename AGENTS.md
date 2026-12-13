@@ -29,3 +29,21 @@ UI 设计/实现/审查显式使用 `app-ui-ux-best-practices`，已有品牌决
 不输出秘密、真实用户历史或 `.env` 内容；测试使用合成 fixture。localStorage 中结果不可被当作可信输入，须校验与迁移；不静默清除损坏数据。
 
 完成报告包含改动、验证证据、未运行项目及原因、审查状态、未解决问题和 Git 状态。工程复盘记录在 `docs/retrospective/dev_log.md`，保持简短，聚焦实际问题与预防措施，不能把计划写成已完成结果。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

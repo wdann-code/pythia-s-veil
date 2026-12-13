@@ -43,7 +43,7 @@ for (const zh of [false, true]) {
     const other = page.getByRole('heading', { name: zh ? 'Choose your ritual' : '选择你的仪式' });
     await expect(other.locator('img')).toHaveCSS('mask-image', 'none');
     await expect(page.getByRole('radio').first()).toBeChecked();
-    await expect(page.getByRole('radio').last()).toBeDisabled();
+    await expect(page.getByRole('radio', {name: /Threefold|三重神谕/})).toBeDisabled();
   });
 }
 

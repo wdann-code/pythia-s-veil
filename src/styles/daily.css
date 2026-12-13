@@ -1,0 +1,76 @@
+/* Use the same window, pearl and violet ink as the entrance. */
+.experience:not([data-view=entrance]) .floor-shadow { opacity: 0; }
+.experience:not([data-view=entrance]) .page-footer { background: #f6ede974; color: var(--muted); }
+.experience:not([data-view=entrance]) .window-light { opacity: .3; }
+.experience:not([data-view=entrance]) .toolbar > div { display: flex; gap: 12px; align-items: center; }
+.archive-link { color: var(--violet); text-decoration: underline; text-underline-offset: .35em; }
+.intentions { margin: 0 auto 24px; border: 0; padding: 0; }
+.intentions legend { font-size: 19px; margin: 0 auto 10px; color: var(--violet); }
+.intentions label { display: inline-block; position: relative; cursor: pointer; }
+.intentions span { display: block; padding: 9px 14px; margin: 3px; border: 1px solid #70607966; border-radius: 32px; }
+.intentions input { position: absolute; inset: 0; height: 100%; width: 100%; opacity: 0; cursor: pointer; }
+.intentions input:checked + span { color: #fffafa; background: #614675; box-shadow: 0 4px 16px #56327029; }
+.intentions input:focus-visible + span { outline: 2px solid var(--action); outline-offset: 3px; }
+.intentions label:hover span { border-color: var(--violet); }
+.selection-action .daily-notice { margin: 18px auto; }
+
+.daily-scene { position: relative; text-align: center; padding: clamp(16px, 4vh, 60px) 24px 52px; }
+.daily-scene h1 { font: italic clamp(40px, 5vw, 76px)/1.14 var(--font-display); margin: 10px auto 14px; text-wrap: balance; }
+.daily-scene h1:focus { outline: none; box-shadow: none; }
+.daily-scene:lang(zh) h1 { font: 400 clamp(30px,3.8vw,56px)/1.4 var(--font-display); letter-spacing: .06em; }
+.folio { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.daily-scene .daily-notice { margin: 16px auto; max-width: 48ch; color: #733955; }
+.reading-layout { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 44% 1fr; align-items: center; gap: 5%; }
+.aura { display: grid; place-items: center; padding: 48px 0; position: relative; isolation: isolate; }
+.aura::before { content: ''; position: absolute; inset: -12%; z-index: -1;
+  background: radial-gradient(ellipse closest-side, #ffffed, #c0eeff91 60%, transparent); filter: blur(20px); }
+[data-profile=hope] .aura::before { background: radial-gradient(ellipse closest-side,#fff8bf,#eebfd598 57%,transparent); }
+.daily-face { position: relative; width: min(70%, 300px); aspect-ratio: 3/5; padding: 4% 4% 13%; isolation: isolate;
+  border: 1px solid #fffdfa; border-radius: 5% / 3%; background: linear-gradient(135deg,#fffef7,#eddfea,#d4e4eb,#fff6e6);
+  box-shadow: 0 0 28px 8px #fffff4cc, 0 16px 36px #594b703b; }
+.aura.turned .daily-face { animation: turn-in 1050ms cubic-bezier(.19,1,.22,1); }
+.turned + article { animation: lift-copy 1.25s ease-out both; }
+@keyframes turn-in { from { transform: perspective(960px) rotateY(-85deg) translateY(-6%); } }
+@keyframes lift-copy { 0%,25% { opacity: 0; transform: translateY(18px); } }
+.daily-face img { width: 100%; height: 100%; object-fit: cover; border-radius: 48% 48% 3% 3% / 28% 28% 2% 2%; }
+.daily-face span { position: absolute; top: 21%; left: 50%; transform: translateX(-50%); color: #fffbea; font: 28px Georgia,serif; text-shadow: 0 2px 6px #432d56; }
+.daily-face strong { position: absolute; bottom: 3%; left: 2%; width: 96%; font: italic clamp(16px,2vw,25px)/1.35 var(--font-display); color: var(--violet); }
+.reading article { text-align: left; max-width: 55ch; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+.reading article h1 { font-size: clamp(34px,4vw,58px); }
+.reading article p { margin: .55em 0; }
+.reading .reading-keywords { font-size: 17px; letter-spacing: .03em; color: var(--violet); padding-bottom: 12px; border-bottom: 1px solid #92708b44; }
+.reading h2 { font: italic 22px/1.3 var(--font-display); color: var(--violet); margin-top: 22px; }
+.reading .reading-state { font-size: 14px; color: var(--muted); padding-top: 16px; }
+.reading-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 32px auto 0; }
+.history [aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+.archive-grid { display: grid; grid-template-columns: repeat(11,1fr); gap: 24px 14px; margin: 40px auto; max-width: 1440px; }
+.archive-grid button { min-width: 0; }
+.archive-grid button:disabled { cursor: default; }
+.archive-grid button > span, .archive-grid .daily-face { display: grid; place-items: center; width: 100%; aspect-ratio: 3/5;
+  border-radius: 8px; border: 1px solid #fffcef; box-shadow: 0 4px 16px #442b6721; }
+.archive-grid button > span { color: #776481; font: 20px Georgia,serif; background: linear-gradient(142deg,#fffef577,#c3d5df80,#efdeed9c,#fff7efab); }
+.archive-grid .daily-face { padding: 5% 5% 30%; }
+.archive-grid .daily-face img { position: absolute; inset: 5%; height: 74%; width: 90%; }
+.archive-grid .daily-face strong { font: 12px/1.1 var(--font-body); overflow-wrap: anywhere; }
+.archive-grid .daily-face span { font-size: 16px; }
+.archive-grid small { display: block; margin-top: 8px; font-size: 12px; }
+.archive-grid button:enabled:hover { transform: translateY(-4px); }
+@media(max-width:1199px) { .archive-grid { grid-template-columns: repeat(8,1fr); } }
+@media(max-width:1023px) { .archive-grid { grid-template-columns: repeat(6,1fr); } }
+@media(max-width:760px) {
+  .daily-scene { padding: 20px 18px 44px; }
+  .experience:not([data-view=entrance]) .toolbar { flex-wrap: wrap; gap: 0; }
+  .experience:not([data-view=entrance]) .toolbar > div { flex-basis: 100%; justify-content: space-between; }
+  .reading-layout { display: flex; flex-direction: column; }
+  .aura { width: min(88%,320px); padding: 24px 0 36px; }
+  .reading article { font-size: 16px; }
+  .archive-grid { grid-template-columns: repeat(4,1fr); gap: 20px 9px; }
+  .archive-grid small { font-size: 11px; }
+  .intentions span { font-size: 14px; }
+}
+@media(max-width:420px) { .archive-grid .daily-face strong { font-size: 10px; } }
+@media(max-width:359px) { .archive-grid { grid-template-columns: repeat(3,1fr); } }
+[data-motion=still] .daily-scene * { animation: none; scroll-behavior: auto; }
+@media(forced-colors:active) {
+  .intentions input:checked + span, .fan button[aria-pressed=true] { outline: 2px solid Highlight; }
+}

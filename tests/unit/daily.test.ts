@@ -1,0 +1,83 @@
+import { expect, it, vi } from 'vitest';
+import { deck, validateDeck, sample, collection, type Day } from '@/domain/daily';
+import { createRepository, key, type DailyPort } from '@/adapters/daily';
+
+const day='2026-12-12';
+function fixture() {
+  const data = new Map<string,string>();
+  const port: DailyPort = {
+    now: () => ({ date: day, instant: day+'T12:00:00.000Z', zone: 'UTC' }),
+    get: k => data.get(k) ?? null, put: (k,v) => { data.set(k,v); },
+    keys: () => [...data.keys()], lock: async action => action(),
+    uint: vi.fn(()=>21), uuid: () => 'test-id',
+  };
+  return { data, port, repo: createRepository(port) };
+}
+
+it('covers all major arcana and rejects biased tail values and broken decks', () => {
+  expect(deck).toHaveLength(22);
+  expect(new Set(deck.map((_,i)=>sample(()=>i).id))).toHaveLength(22);
+  expect(sample(vi.fn().mockReturnValueOnce(0xffffffff).mockReturnValueOnce(0))).toBe(deck[0]);
+  expect(()=>sample(()=>-1)).toThrow();
+  expect(()=>validateDeck([...deck.slice(1),deck[1]])).toThrow();
+});
+
+it('reuses the first bilingual reading without rolling again, even if theme changes', async () => {
+  const {repo,port}=fixture();
+  const first=await repo.resolve(day, 'love');
+  expect(first.status).toBe('saved');
+  const next=await repo.resolve(day, 'career');
+  expect(next).toMatchObject({status:'existing',record:first.record});
+  expect(port.uint).toHaveBeenCalledTimes(1);
+  expect(repo.list().records[0].theme).toBe('love');
+  expect(repo.list().records[0].reading['zh-CN'].name).toBe('世界');
+});
+
+it('does not draw across midnight or without a lock', async () => {
+  const {repo,port}=fixture();
+  expect((await repo.resolve('2026-12-11','open')).status).toBe('dateChanged');
+  port.lock=undefined;
+  expect((await repo.resolve(day,'open')).status).toBe('noLock');
+  expect(port.uint).not.toHaveBeenCalled();
+});
+
+it('retains the candidate after a quota error, reuses it on retry, and groups duplicate cards', async () => {
+  const {repo,port}=fixture();
+  const put=port.put;
+  port.put=()=>{throw new Error('quota');};
+  const failed=await repo.resolve(day,'inner');
+  expect(failed.status).toBe('unsaved');
+  expect(repo.list().records).toHaveLength(0);
+  port.put=put;
+  const retry=await repo.resolve(day,'inner',failed.record);
+  expect(retry).toMatchObject({status:'saved',record:failed.record});
+  expect(port.uint).toHaveBeenCalledTimes(1);
+  const previous: Day={...retry.record!, date:'2026-12-11', id:'yesterday'};
+  const slots=collection([retry.record!,previous]);
+  expect(slots).toHaveLength(22);
+  expect(slots.filter(s=>s.history.length)).toHaveLength(1);
+  expect(slots[21].history).toHaveLength(2);
+});
+
+it('preserves malformed records, unknown versions and impossible dates', async () => {
+  const {data,repo,port}=fixture();
+  const {record}=await repo.resolve(day,'open');
+  for(const value of ['{','null',JSON.stringify({...record, schemaVersion:99}),
+    JSON.stringify({...record,cardId:'unknown'}),JSON.stringify({...record,reading:{}})]) {
+    data.set(key(day), value);
+    expect((await repo.resolve(day,'open')).status).toBe('corrupt');
+    expect(data.get(key(day))).toBe(value);
+  }
+  data.set(key('2026-02-30'),JSON.stringify({...record,date:'2026-02-30'}));
+  expect(repo.list().records).toHaveLength(0);
+  expect(port.uint).toHaveBeenCalledTimes(1);
+});
+
+it('maps the 22 positions one-to-one after a random cut and keeps every position unbiased', () => {
+  for (let cut=0;cut<deck.length;cut++) {
+    const cards=deck.map((_,i)=>sample(()=>cut,i));
+    expect(new Set(cards).size).toBe(deck.length);
+    expect(cards[0]).toBe(deck[cut]);
+  }
+  expect(()=>sample(()=>0,22)).toThrow();
+});

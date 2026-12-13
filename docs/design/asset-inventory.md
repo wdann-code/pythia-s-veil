@@ -177,3 +177,15 @@ reference 状态永远不能自动升级为 approved。未取得资产时路径�
 - 按[Board 笔记](references/reference-notes.md)选 B04 海上百合与流光、B15 紫色珠母层纹、B22 珍珠天穹，按此次序实际查看 Pinterest MCP 474x 预览，并作为连续三张参考图输入内置 ImageGen 一次。未复制参考图到网页，无付费 API。
 - [完整 Prompt](references/veil-card-02/prompt.txt) · [原始 PNG](references/veil-card-02/original.png) 971×1619，SHA-256 8C61A913A8BC91DFF7BE426A11CCCBC3FC48C216568FFBC04A2D0C8179B74E80。
 - [正面 WebP](../../public/assets/prototype/veil-card-02/face.webp) 510×850，无 alpha，Sharp 等比缩放，quality 93，158002 字节，SHA-256 709C7C5CFB45DA9F4987059A6D1889E8A61C2463DC39E06BD68B15CAA621FEB9。裁切沿用原网页拱窗框。牌背 SHA-256 与 01 一致。
+
+## 2026-12-12 · M1-B 临时牌面与测试音频
+
+抽牌使用已认可的 01 牌背，阅读与解锁格复用 02 正面底图，标注各牌编号和牌名。未新增位图。22 张牌的正式插图仍待制作和授权审查。
+
+[音频适配器](../../src/adapters/sound.ts)内以正弦波和包络直接合成两段 16 秒单声道测试循环 serenity、hope 及一段 1 秒揭晓音，采样率 22050 Hz。本轮自编音序，无外部音源、采样包或在线请求。仅作 M1 功能验证，正式配乐、设备听审、响度与发布核查待完成。
+
+## 2026-12-13 · 回廊与测试音乐第二版
+
+回廊的封印和星尘以本地 SVG 和 CSS 绘制。已收藏牌继续使用同一临时正面。用户粘贴的 Lanterns 提示词只作布局和镜头运动参考，未加载其中的外部图片、字体或库。
+
+音频适配器已替换前一版单声道长音。两段 24 秒、22050 Hz 的立体声测试循环沿用 serenity 和 hope 标识，包含本地合成的分解和弦、上行短音与交叉回声。揭晓音为 1.6 秒四音铃声。本轮自编，未引入采样或第三方音源。
