@@ -1,3 +1,4 @@
+import { profiles, type Profile } from '@/domain/emotion';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useIsPresent } from 'motion/react';
 import Image from 'next/image';
@@ -11,6 +12,7 @@ import { collection, deck, themes, themeIds, type Day, type Card } from '@/domai
 import type { Locale, View } from '@/domain/experience';
 import type { Daily } from './use-daily';
 
+type Gallery = {onGallery:(id?:Profile)=>void};
 type Props = {daily: Daily; locale: Locale};
 export function Heading({children}: {children: ReactNode}) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -72,6 +74,7 @@ function Reading({daily,locale,record,detail}: Props & {record:Day;detail:boolea
       <article>
         <p className="folio">{record.date}　✦　{themes[record.theme][locale]}</p>
         <Heading>{reading.name}</Heading>
+        <p className="emotion-label">{profiles[record.profile].label[locale]}</p>
         <p className="reading-keywords">{other.name}　·　{reading.keywords}</p>
         <p>{reading.symbolism}</p>
         <p>{reading.interpretation}</p>
@@ -97,7 +100,7 @@ function Reading({daily,locale,record,detail}: Props & {record:Day;detail:boolea
   </section>;
 }
 
-function Archive({daily,locale,animate}:Props & {animate:boolean}) {
+function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boolean}) {
   const t = dailyCopy[locale];
   const [exportFailed, setExportFailed] = useState(false);
   const slots = collection(daily.library.records);
@@ -123,7 +126,7 @@ function Archive({daily,locale,animate}:Props & {animate:boolean}) {
         </>
       : total===0 && <p>{t.empty}</p>}
     </div>
-    {!grid ? <Passage slots={slots} locale={locale} animate={animate} start={start}
+    {!grid ? <Passage onGallery={onGallery} slots={slots} locale={locale} animate={animate} start={start}
       open={i=>daily.go(`archive/${slots[i].history[0].date}`)}
       face={({card,history})=><Face card={card} name={history[0].reading[locale].name}/>}/>
       : <div className="archive-grid">
@@ -139,10 +142,10 @@ function Archive({daily,locale,animate}:Props & {animate:boolean}) {
   </section>;
 }
 
-export function DailyScene({daily,locale,view,animate,cue}: Props & {view:View;animate:boolean;cue:(id:string)=>void}) {
+export function DailyScene({daily,locale,view,animate,cue,onGallery}: Props & Gallery & {view:View;animate:boolean;cue:(id:string)=>void}) {
   const props = {daily,locale};
   return <div className="daily-scene">
-    {view==='archive' ? <Archive {...props} animate={animate}/> :
+    {view==='archive' ? <Archive onGallery={onGallery} {...props} animate={animate}/> :
       (view==='draw' || daily.covered) && daily.draft ?
         <WindFan daily={daily} locale={locale} animate={animate} cue={cue}>
           <Heading>{dailyCopy[locale].draw}</Heading>

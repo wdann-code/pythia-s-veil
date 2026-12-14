@@ -1,7 +1,8 @@
+import { rate, texture } from './texture';
 import type { Locale } from '@/domain/experience';
-import type { Day } from '@/domain/daily';
+import { profiles, type Profile } from '@/domain/emotion';
 
-export type Profile = Day['profile'];
+export type { Profile };
 export type Channel = { enabled: boolean; volume: number };
 export type Mix = { music: Channel; effects: Channel };
 const key = 'pv:prefs:v1';
@@ -29,9 +30,10 @@ export function readPreferences(): Preferences | null {
 export function savePreferences(change: Partial<Preferences>) {
   const previous = readPreferences();
   if (previous) {
-    try { localStorage.setItem(key, JSON.stringify({...previous, ...change})); }
+    try { localStorage.setItem(key, JSON.stringify({...previous, ...change})); return true; }
     catch { /* Preferences remain usable for this session. */ }
   }
+  return false;
 }
 
 // Two original eight-bar phrases in D major. Each row is a broken chord,
@@ -47,10 +49,17 @@ const phrases = {
   ],
 };
 
-function motif(ctx: AudioContext, part: Profile | 'chime') {
-  const rate = 22050;
+// Five variations share the original tuning and timbre. Keep rendering
+// interruptible between bars, especially while cards are flipping.
+const order:Record<Profile,number[]> = {
+  serenity:[0,1,2,3,4,5,6,7], hope:[0,1,2,3,4,5,6,7],
+  wonder:[4,2,1,6,0,5,3,7], harmony:[0,5,2,4,1,6,3,7],
+  power:[1,3,2,0,1,3,6,7], transformation:[2,5,6,3,0,4,7,1], mystery:[6,2,3,5,6,0,2,3],
+};
+function* motif(ctx: AudioContext, part: Profile | 'chime'):Generator<void,AudioBuffer> {
   const loop = part !== 'chime';
-  const buffer = ctx.createBuffer(2, rate * (loop ? 24 : 1.6), rate);
+  const seconds=part==='wonder' ? 20 : part==='power' ? 18 : 24;
+  const buffer = ctx.createBuffer(2, rate * (loop ? seconds : 1.6), rate);
   const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
 
   function pluck(at:number, midi:number, level:number, pan:number, decay:number) {
@@ -71,24 +80,88 @@ function motif(ctx: AudioContext, part: Profile | 'chime') {
   if (part==='chime') {
     [74,81,88,90].forEach((note,i)=>pluck(i*.092,note,.14-i*.015,(i-1.5)*.17,.32));
   } else {
-    phrases[part].forEach(([root,fifth,third,answer,high],bar)=>{
-      const at=bar*3, side=bar%2 ? 1 : -1;
-      pluck(at,root,.105,-.12, .77);
-      pluck(at+.375,fifth,.105,.27*side,.52);
-      pluck(at+.75,third,.15,-.24*side,.58);
-      if (part==='hope' || bar%2===0) pluck(at+1.125,answer,.10,.35*side,.44);
-      pluck(at+1.875,high,.115,.21*side,.46);
-      if (bar%3!==1) pluck(at+2.25,answer,.075,-.35*side,.47);
-      if (part==='hope') pluck(at+2.625,third,.073,.13,.32);
-    });
+    const layer=texture(buffer);
+    const beat=seconds/32;
+    const notes=phrases[part==='hope' || part==='wonder' ? 'hope' : 'serenity'];
+    for(const [bar,index] of order[part].entries()){
+      const [root,fifth,third,answer,high]=notes[index];
+      const at=bar*4*beat, side=bar%2 ? 1 : -1;
+      if(part==='mystery'){
+        pluck(at,root,.074,-.12,2.1);
+        pluck(at+beat,fifth,.091,.28*side,1.92);
+        yield;
+        pluck(at+2.5*beat,answer,.072,-.31*side,1.68);
+        yield;
+        continue;
+      }
+      pluck(at,root,.105,-.12,part==='power' ? .46 : .77);
+      if(part==='wonder' || part==='power') layer.percussion(at,beat,bar,part==='power');
+      if(part==='wonder'){
+        pluck(at+.56*beat,fifth,.091,-.24*side,.29);
+        pluck(at+beat,third,.13,.25*side,.48);
+        pluck(at+1.56*beat,answer,.085,.31*side,.31);
+        pluck(at+2.5*beat,high+12,.076,-.25*side,.34);
+        pluck(at+3*beat,high,.089,-.08,.38);
+        if(bar%2) pluck(at+3.54*beat,answer,.07,.13,.25);
+        yield;
+        continue;
+      }
+      if(part==='serenity') yield* layer.hearth(at);
+      if(part==='power') pluck(at+2*beat,root,.1,.08,.44);
+      if(part==='harmony') pluck(at+beat+.01,fifth,.08,.2*side,.7);
+      if(part==='transformation') pluck(at+2*beat,bar<4 ? fifth : answer,.09,.14,.9);
+      pluck(at+.5*beat,fifth,.105,.27*side,.52);
+      pluck(at+beat,third,.15,-.24*side,.58);
+      if (part==='hope' || bar%2===0) pluck(at+1.5*beat,answer,.10,.35*side,.44);
+      pluck(at+2.5*beat,high,.115,.21*side,.46);
+      if (bar%3!==1) pluck(at+3*beat,answer,.075,-.35*side,.47);
+      if (part==='hope') pluck(at+3.5*beat,third,.073,.13,.32);
+      yield;
+      if(part==='transformation' || part==='hope') yield* layer.ensemble(at,bar,part==='hope');
+    }
+    if(part==='harmony') yield* layer.gathering();
+    if(part==='wonder'){
+      // Shorter, syncopated notes need a small lift next to sustained parts.
+      for(let i=0;i<buffer.length;i++){
+        left[i]*=1.2;
+        right[i]*=1.2;
+      }
+    }
     // Feed a little of each channel into the other. Wrap echoes over the loop seam.
     const dryLeft=left.slice(), dryRight=right.slice();
+    const echo=part==='power' ? .1 : .21;
+    const first=Math.round(rate*beat*.5), second=Math.round(rate*beat*.75);
     for (let i=0;i<buffer.length;i++) {
-      left[(i+8270)%buffer.length]+=dryRight[i]*.22;
-      right[(i+12403)%buffer.length]+=dryLeft[i]*.19;
+      left[(i+first)%buffer.length]+=dryRight[i]*echo;
+      right[(i+second)%buffer.length]+=dryLeft[i]*echo*.9;
+    }
+    if(part==='mystery' || part==='hope' || part==='transformation' || part==='harmony'){
+      const space=part==='mystery' ? .21 : .11;
+      // Cascaded reflections spread the room response across both channels.
+      for(const [n,delay] of [31,59,97,149,223,347,533,809,1249].entries()){
+        const tap=Math.round(rate*delay/1000);
+        const gain=space*(1-n*.07);
+        dryLeft.set(left);
+        dryRight.set(right);
+        for(let i=0;i<buffer.length;i++){
+          left[(i+tap)%buffer.length]+=dryRight[i]*gain;
+          right[(i+tap+151)%buffer.length]-=dryLeft[i]*gain;
+        }
+        if(n%3===2) yield;
+      }
     }
   }
   return buffer;
+}
+
+async function renderLoop(ctx:AudioContext,id:Profile,signal:AbortSignal) {
+  const loop=motif(ctx,id);
+  while(true) {
+    signal.throwIfAborted();
+    const step=loop.next();
+    if(step.done) return step.value;
+    await new Promise(resolve=>window.setTimeout(resolve,0));
+  }
 }
 
 function fade(ctx: AudioContext, gain: AudioParam, target: number, duration: number) {
@@ -99,31 +172,30 @@ function fade(ctx: AudioContext, gain: AudioParam, target: number, duration: num
   gain.linearRampToValueAtTime(target, now + duration);
 }
 
-export function createSound() {
+type Voice = {id:Profile; source:AudioBufferSourceNode; node:GainNode};
+type Options = {
+  load?:(ctx:AudioContext,id:Profile,signal:AbortSignal)=>Promise<AudioBuffer>;
+  onInterruption?:()=>void;
+  onFailure?:(failed:boolean)=>void;
+};
+
+export function createSound({load=renderLoop,onFailure,onInterruption}:Options={}) {
   const ctx = new AudioContext();
   const music = ctx.createGain();
   const effects = ctx.createGain();
   music.gain.value = effects.gain.value = 0;
   music.connect(ctx.destination);
   effects.connect(ctx.destination);
-  const bell = motif(ctx,'chime');
-  function voice(profile: Profile) {
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    gain.connect(music);
-    const source = ctx.createBufferSource();
-    source.buffer = motif(ctx,profile);
-    source.loop = true;
-    source.connect(gain);
-    source.start();
-    return gain.gain;
-  }
-  const voices = {
-    serenity: voice('serenity'),
-    hope: voice('hope'),
-  };
+  const voices = new Map<Profile,Voice>();
   const chimes = new Set<AudioBufferSourceNode>();
-  let effectsEnabled = false;
+  let bell:AudioBuffer | undefined;
+  let effectsEnabled=false, musicEnabled=false;
+  let controller:AbortController | undefined;
+  let pending:Profile | undefined;
+  let active:Profile | undefined;
+  let timeout:number | undefined;
+  let retire:number | undefined;
+
   function stopChimes() {
     for (const source of chimes) {
       source.onended = null;
@@ -132,27 +204,115 @@ export function createSound() {
     }
     chimes.clear();
   }
-
-  let active: Profile | undefined;
-  function target(profile: Profile) {
-    if (profile === active) return;
-    const duration = active ? 1.5 : .4;
-    active = profile;
-    fade(ctx, voices.serenity, profile==='serenity' ? 1 : 0, duration);
-    fade(ctx, voices.hope, profile==='hope' ? 1 : 0, duration);
+  function stop(voice:Voice) {
+    voice.source.stop();
+    voice.source.disconnect();
+    voice.node.disconnect();
+    voices.delete(voice.id);
+  }
+  function cancelLoad() {
+    controller?.abort();
+    controller=undefined;
+    window.clearTimeout(timeout);
+    pending=undefined;
+  }
+  function quiet() {
+    musicEnabled=effectsEnabled=false;
+    cancelLoad();
+    stopChimes();
+    music.gain.cancelScheduledValues(ctx.currentTime);
+    music.gain.setValueAtTime(0,ctx.currentTime);
+  }
+  ctx.onstatechange=()=>{
+    // Safari can interrupt output without a visibility change.
+    if (ctx.state==='running' || !(musicEnabled || effectsEnabled)) return;
+    quiet();
+    onInterruption?.();
+  };
+  function crossfade(id:Profile, buffer?:AudioBuffer) {
+    let next=voices.get(id);
+    if (!next && buffer) {
+      const node=ctx.createGain();
+      const source=ctx.createBufferSource();
+      node.gain.value=0;
+      source.buffer=buffer;
+      source.loop=true;
+      source.connect(node);
+      node.connect(music);
+      if (voices.size===2) {
+        const [a,b]=voices.values();
+        const quieter=a.node.gain.value<b.node.gain.value ? a : b;
+        window.clearTimeout(retire);
+        stop(quieter);
+        active=quieter===a ? b.id : a.id;
+      }
+      try { source.start(); }
+      catch (error) {
+        source.disconnect();
+        node.disconnect();
+        for (const voice of voices.values()) fade(ctx,voice.node.gain,1,.08);
+        throw error;
+      }
+      next={id,node,source};
+      voices.set(id,next);
+    }
+    if (!next) return;
+    window.clearTimeout(retire);
+    const duration=active ? profiles[id].audio.crossfade : .4;
+    active=id;
+    for(const voice of voices.values()) {
+      fade(ctx,voice.node.gain,voice===next ? profiles[id].audio.energy : 0,duration);
+      if (voice!==next) retire=window.setTimeout(()=>stop(voice),duration*1000+20);
+    }
+  }
+  function target(id:Profile) {
+    if (!musicEnabled || pending===id) return;
+    cancelLoad();
+    if (id===active) { onFailure?.(false); return; }
+    if (voices.has(id)) {
+      crossfade(id);
+      onFailure?.(false);
+      return;
+    }
+    pending=id;
+    controller=new AbortController();
+    const {signal}=controller;
+    function fail() {
+      if (signal.aborted) return;
+      cancelLoad();
+      onFailure?.(true);
+    }
+    timeout=window.setTimeout(fail,8000);
+    void load(ctx,id,signal).then(buffer=>{
+      if (signal.aborted) return;
+      crossfade(id,buffer);
+      cancelLoad();
+      onFailure?.(false);
+    }).catch(fail);
   }
   return {
     target,
     async start(mix: Mix, profile: Profile) {
-      effectsEnabled = mix.effects.enabled;
+      const resume=ctx.state!=='running';
+      const enabling=resume || !musicEnabled;
+      effectsEnabled=mix.effects.enabled && mix.effects.volume>0;
+      musicEnabled=mix.music.enabled && mix.music.volume>0;
       if (!effectsEnabled) stopChimes();
-      target(profile);
-      fade(ctx, music.gain, mix.music.enabled ? mix.music.volume : 0, .12);
-      fade(ctx, effects.gain, mix.effects.enabled ? mix.effects.volume : 0, .04);
-      if (ctx.state !== 'running') await ctx.resume();
+      if (enabling) {
+        music.gain.cancelScheduledValues(ctx.currentTime);
+        music.gain.setValueAtTime(0,ctx.currentTime);
+        music.gain.linearRampToValueAtTime(musicEnabled ? mix.music.volume : 0,ctx.currentTime+.4);
+      } else fade(ctx,music.gain,musicEnabled ? mix.music.volume : 0,.05);
+      fade(ctx,effects.gain,effectsEnabled ? mix.effects.volume : 0,.04);
+      if (musicEnabled) target(profile);
+      else { cancelLoad(); onFailure?.(false); }
+      if (resume) await ctx.resume();
     },
     reveal() {
       if (!effectsEnabled || ctx.state !== 'running') return;
+      const chime=bell ?? motif(ctx,'chime').next().value;
+      if (!chime) return;
+      bell=chime;
       const source = ctx.createBufferSource();
       source.buffer = bell;
       source.connect(effects);
@@ -164,13 +324,14 @@ export function createSound() {
       };
     },
     suspend() {
-      effectsEnabled = false;
-      stopChimes();
+      quiet();
       return ctx.suspend();
     },
     close() {
-      effectsEnabled = false;
-      stopChimes();
+      ctx.onstatechange=null;
+      quiet();
+      window.clearTimeout(retire);
+      for(const voice of voices.values()) stop(voice);
       return ctx.close();
     },
   };

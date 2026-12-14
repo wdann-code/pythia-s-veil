@@ -1,10 +1,11 @@
+import { profiles, currentVersion } from './emotion';
 import { deck, themes, type Card, type Day, type Theme } from './daily';
 import type { Locale } from './experience';
 
 export type ThreefoldCard = Pick<Day, 'cardId' | 'profile' | 'reading'>;
 export type Threefold = {
   schemaVersion: 1;
-  contentVersion: 'draft-1';
+  contentVersion: Day['contentVersion'];
   id: string;
   instant: string;
   theme: Theme;
@@ -100,10 +101,6 @@ const summaryActions: Record<Theme, Record<Locale, string>> = {
   inner: { en: 'write about how it could change the way you meet a familiar feeling.', 'zh-CN': '写写它可能怎样改变你面对某种熟悉感受的方式。' },
 };
 
-const summaryTone: Record<Card['profile'], Record<Locale, string>> = {
-  hope: { en: 'As a small experiment, you might ', 'zh-CN': '可以做个小尝试，' },
-  serenity: { en: 'When you have a quiet moment, you might ', 'zh-CN': '等有一点安静的时间，可以' },
-};
 
 function validSlot(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < deck.length;
@@ -166,8 +163,8 @@ function composeSummary(past: Card, present: Card, future: Card, theme: Theme, p
   const presentZh = present['zh-CN'].keywords.replace(' · ', '与');
   const futureZh = future['zh-CN'].keywords.replace(' · ', '与');
   return {
-    en: `${past.en.name} brings an earlier experience of ${pastEn} to mind. In light of ${presentEn} in ${present.en.name}, consider which part of that experience still matters to you. ${future.en.name} offers ${futureEn} as a way to carry it forward. ${summaryTone[profile].en}${summaryActions[theme].en}`,
-    'zh-CN': `「${past['zh-CN'].name}」让你想起过去与${pastZh}有关的一段经历。借「${present['zh-CN'].name}」里的${presentZh}回看，当时的什么对现在仍有分量？「${future['zh-CN'].name}」里的${futureZh}，也许能帮你把它带进接下来的一步。${summaryTone[profile]['zh-CN']}${summaryActions[theme]['zh-CN']}`,
+    en: `${past.en.name} brings an earlier experience of ${pastEn} to mind. In light of ${presentEn} in ${present.en.name}, consider which part of that experience still matters to you. ${future.en.name} offers ${futureEn} as a way to carry it forward. ${profiles[profile].copyTone.en}${summaryActions[theme].en}`,
+    'zh-CN': `「${past['zh-CN'].name}」让你想起过去与${pastZh}有关的一段经历。借「${present['zh-CN'].name}」里的${presentZh}回看，当时的什么对现在仍有分量？「${future['zh-CN'].name}」里的${futureZh}，也许能帮你把它带进接下来的一步。${profiles[profile].copyTone['zh-CN']}${summaryActions[theme]['zh-CN']}`,
   };
 }
 
@@ -184,7 +181,7 @@ export function createThreefold(theme: Theme, slots: number[], uint: () => numbe
     reading: composeReading(card, theme, positions[index]),
   }));
   return {
-    schemaVersion: 1, contentVersion: 'draft-1', theme, slots: ordered, cards, profile,
+    schemaVersion: 1, contentVersion: currentVersion, theme, slots: ordered, cards, profile,
     summary: composeSummary(past, present, future, theme, profile), revealed: 0,
   };
 }

@@ -1,3 +1,5 @@
+import type { Profile } from '@/domain/emotion';
+import { useIsPresent } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { dailyCopy } from '@/content/daily-copy';
 import type { collection } from '@/domain/daily';
@@ -5,6 +7,7 @@ import type { Locale } from '@/domain/experience';
 
 type Slots = ReturnType<typeof collection>;
 type Props = {
+  onGallery?:(id?:Profile)=>void;
   slots: Slots; locale: Locale; animate: boolean; start: number;
   open: (index:number) => void; face: (slot:Slots[number]) => ReactNode;
 };
@@ -97,7 +100,7 @@ function Seal({number,numeral}:{number:number;numeral:string}) {
   </div>;
 }
 
-export function Passage({slots,locale,animate,start,open,face}:Props) {
+export function Passage({slots,locale,animate,start,open,face,onGallery}:Props) {
   const t = dailyCopy[locale];
   const room = useRef<HTMLDivElement>(null);
   const target = useRef(row(start));
@@ -110,6 +113,15 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
   const keyboardWalk = useRef(false);
   const focused = focus===null ? null : slots[focus];
   const latest = focused?.history[0];
+  const chosenProfile=latest?.profile;
+  const present=useIsPresent();
+  useEffect(()=>{
+    if (!present || !onGallery) return;
+    if (!chosenProfile) { onGallery(); return; }
+    const timer=window.setTimeout(()=>onGallery(chosenProfile),300);
+    return ()=>window.clearTimeout(timer);
+  },[chosenProfile,present,onGallery,focus]);
+  useEffect(()=>()=>onGallery?.(),[onGallery]);
 
   useLayoutEffect(()=>{
     const element = room.current!;

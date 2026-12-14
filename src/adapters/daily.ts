@@ -1,4 +1,5 @@
-import { compose, deck, sample, themes, type Day, type Theme } from '@/domain/daily';
+import { currentVersion, supportedVersion } from '@/domain/emotion';
+import { compose, storedProfile, deck, sample, themes, type Day, type Theme } from '@/domain/daily';
 
 type Clock = Pick<Day, 'date' | 'instant' | 'zone'>;
 export type Resolution = {status: 'existing' | 'saved' | 'unsaved'; record: Day} |
@@ -26,9 +27,9 @@ function parse(raw: string, date: string): Day | null {
   try {
     const d = JSON.parse(raw);
     const card = deck.find(c => c.id === d.cardId);
-    if (d.schemaVersion !== 1 || d.contentVersion !== 'draft-1' || d.date !== date ||
+    if (d.schemaVersion !== 1 || !supportedVersion(d.contentVersion) || d.date !== date ||
         !text(d.id) || !text(d.zone) || !text(d.instant) || new Date(d.instant).toISOString() !== d.instant ||
-        !text(d.theme) || !Object.hasOwn(themes,d.theme) || !card || d.profile !== card.profile) return null;
+        !text(d.theme) || !Object.hasOwn(themes,d.theme) || !card || d.profile !== storedProfile(card,d.contentVersion)) return null;
     for (const locale of ['en','zh-CN'] as const) {
       const reading = d.reading[locale];
       if (reading.name !== card[locale].name) return null;
@@ -71,7 +72,7 @@ export function createRepository(port: DailyPort) {
         let record = retry;
         if (!record) {
           const card = sample(port.uint, slot);
-          record = {...now, id: port.uuid(), schemaVersion: 1, contentVersion: 'draft-1',
+          record = {...now, id: port.uuid(), schemaVersion: 1, contentVersion: currentVersion,
             theme, cardId: card.id, profile: card.profile, reading: compose(card,theme)};
         }
         try {

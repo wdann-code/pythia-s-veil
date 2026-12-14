@@ -23,8 +23,34 @@
 .reading-layout { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 44% 1fr; align-items: center; gap: 5%; }
 .aura { display: grid; place-items: center; padding: 48px 0; position: relative; isolation: isolate; }
 .aura::before { content: ''; position: absolute; inset: -12%; z-index: -1;
-  background: radial-gradient(ellipse closest-side, #ffffed, #c0eeff91 60%, transparent); filter: blur(20px); }
-[data-profile=hope] .aura::before { background: radial-gradient(ellipse closest-side,#fff8bf,#eebfd598 57%,transparent); }
+  background:radial-gradient(ellipse closest-side,#fffdeb,var(--light) 52%,transparent);
+}
+.emotion-label {
+  display:flex; align-items:center; gap:.6em; font:italic 18px/1.4 var(--font-display);
+  color:var(--violet);
+}
+.emotion-label::before {
+  content:""; flex:none; width:.68em; height:.68em; border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,white,var(--light) 48%,#a590ba);
+  box-shadow:0 0 0 1px #7351785c,0 0 10px 3px var(--light);
+}
+.oracle-summary .emotion-label { justify-content:center; margin:8px 0 12px; }
+.oracle-spread:has(.oracle-summary) .oracle-cards, .aura { isolation:isolate; position:relative; }
+.oracle-spread:has(.oracle-summary) .oracle-cards::before {
+  content:""; position:absolute; inset:-12% -5%; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse closest-side,#fffde7,var(--light) 55%,transparent);
+}
+[data-motion=flow] :is(.aura.turned,.oracle-spread:has(.oracle-summary) .oracle-cards)::before {
+  animation:result-light calc(1.2s * var(--pace)) ease-out both;
+}
+@keyframes result-light {
+  from { opacity:0; transform:translateY(var(--drift-limit)) scale(.88); }
+  to { opacity:calc(.5 + var(--intensity)); transform:none; }
+}
+.passage .portrait[data-unlocked=true][aria-pressed=true] .daily-face {
+  box-shadow:0 0 32px 10px var(--light),0 0 64px var(--light);
+}
+[data-motion=flow] .passage .portrait .daily-face { transition:box-shadow 1.2s ease; }
 .daily-face { position: relative; width: min(70%, 300px); aspect-ratio: 3/5; padding: 4% 4% 13%; isolation: isolate;
   border: 1px solid #fffdfa; border-radius: 5% / 3%; background: linear-gradient(135deg,#fffef7,#eddfea,#d4e4eb,#fff6e6);
   box-shadow: 0 0 28px 8px #fffff4cc, 0 16px 36px #594b703b; }

@@ -1,6 +1,6 @@
 # Implementation Plan
 
-版本 0.7 · 2026-12-14。M1-A、M1-B 与 [M2 三重神谕](../verification/m2/verification.md)已通过用户体验验收。M1 修复及 M2 已完成独立代码复核和 Chromium 模拟兼容性验证，手机真机与 Safari 仍待验证。M3–M5 未开始。
+版本 0.7 · 2026-12-14。M1-A、M1-B 与 [M2 三重神谕](../verification/m2/verification.md)已通过用户体验验收。M1 修复及 M2 已完成独立代码复核和 Chromium 模拟兼容性验证，手机真机与 Safari 仍待验证。M3 第二版测试音乐已通过用户验收，逐牌映射、独立审查与设备听审待完成。M4、M5 未开始。
 
 ### M1-A — Foundation & Enter the Veil
 

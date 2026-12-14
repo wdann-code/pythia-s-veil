@@ -6,12 +6,15 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
   const player = useRef<ReturnType<typeof createSound> | null>(null);
   const [mix, setMix] = useState<Mix>(defaults);
   const [failed, setFailed] = useState(false);
+  const [trackFailed,setTrackFailed] = useState(false);
+  const [unsaved,setUnsaved] = useState(false);
   const [playing, setPlaying] = useState(false);
   const request = useRef(0);
   const cancelPending = useCallback(() => { request.current++; },[]);
   useEffect(() => {
     function restore() {
       const prefs = readPreferences();
+      if (!prefs) setUnsaved(true);
       if (prefs) {
         restoreLocale(prefs.locale);
         setMix({music:prefs.music,effects:prefs.effects});
@@ -29,8 +32,15 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
     const token = ++request.current;
     try {
       const audible = settings.music.enabled || settings.effects.enabled;
-      if (audible) {
-        player.current ??= createSound();
+      if (audible && !document.hidden) {
+        player.current ??= createSound({
+          onFailure:setTrackFailed,
+          onInterruption:()=>{
+            cancelPending();
+            setPlaying(false);
+            setFailed(true);
+          },
+        });
         await player.current.start(settings,profile);
       } else await player.current?.suspend();
       if (token === request.current) {
@@ -39,27 +49,30 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
       }
     } catch {
       if (token === request.current) {
+        void player.current?.suspend().catch(()=>{});
         setPlaying(false);
         setFailed(true);
       }
     }
-  },[mix,profile]);
+  },[mix,profile,cancelPending]);
 
   useEffect(() => { player.current?.target(profile); },[profile]);
   useEffect(() => {
     function visibility() {
       if (!player.current) return;
-      if (document.hidden) void player.current.suspend().catch(()=>setFailed(true));
-      else if (playing) void start();
+      if (document.hidden) {
+        cancelPending();
+        void player.current.suspend().catch(()=>setFailed(true));
+      } else if (playing || !failed) void start();
     }
     document.addEventListener('visibilitychange',visibility);
     return ()=>document.removeEventListener('visibilitychange',visibility);
-  },[playing,start]);
+  },[playing,start,failed,cancelPending]);
 
-  const lastReveal = useRef<string | null>(null);
+  const heard = useRef(new Set<string>());
   const cue = useCallback((id: string) => {
-    if (lastReveal.current===id) return;
-    lastReveal.current=id;
+    if (heard.current.has(id)) return;
+    heard.current.add(id);
     if (mix.effects.enabled && playing && !document.hidden) {
       try { player.current?.reveal(); } catch { setFailed(true); }
     }
@@ -69,15 +82,18 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
     const channel = {...mix[bus], ...change};
     const next = {...mix,[bus]:channel};
     setMix(next);
-    savePreferences({[bus]:channel});
+    setUnsaved(!savePreferences({[bus]:channel}));
     void start(next);
   }
-  return {mix, update, failed, playing, start, cue};
+  function language(locale: Locale) {
+    setUnsaved(!savePreferences({locale}));
+  }
+  return {mix, update, language, unsaved, failed:failed||trackFailed, playing, start, cue};
 }
 
 const labels = {
-  en: {title:'Sound settings', note:'Test audio', music:'Music', effects:'Sound effects', start:'Start audio', retry:'Audio unavailable. Retry'},
-  'zh-CN': {title:'声音设置', note:'测试音频', music:'背景音乐', effects:'音效', start:'开启声音', retry:'声音不可用，点击重试'},
+  en: {unsaved:'Preferences only apply to this session.',title:'Sound settings', note:'Test audio', music:'Music', effects:'Sound effects', start:'Start audio', retry:'Audio unavailable. Retry'},
+  'zh-CN': {unsaved:'偏好无法保存，仅在本次使用中生效。',title:'声音设置', note:'测试音频', music:'背景音乐', effects:'音效', start:'开启声音', retry:'声音不可用，点击重试'},
 };
 
 export function SoundControls({sound,locale}: {sound:ReturnType<typeof useSound>;locale:Locale}) {
@@ -91,6 +107,7 @@ export function SoundControls({sound,locale}: {sound:ReturnType<typeof useSound>
     </button>
     <section popover="auto" id="sound" aria-label={t.title}>
       <p>{t.note}</p>
+      {sound.unsaved && <p role="status">{t.unsaved}</p>}
       {(['music','effects'] as const).map(bus=>{
         const channel=sound.mix[bus];
         const volume=Math.round(channel.volume*100);
@@ -98,11 +115,11 @@ export function SoundControls({sound,locale}: {sound:ReturnType<typeof useSound>
           <label><input type="checkbox" checked={channel.enabled}
             onChange={e=>sound.update(bus,{enabled:e.target.checked})} /> {t[bus]}</label>
           <span>{volume}%</span>
-          <input type="range" aria-label={t[bus]} value={volume} min={0} max={100}
+          <input type="range" aria-label={t[bus]} aria-valuetext={volume+'%'} value={volume} min={0} max={100}
             onChange={e=>sound.update(bus,{volume:e.target.valueAsNumber/100})}/>
         </div>;
       })}
-      {!sound.playing && (sound.mix.music.enabled || sound.mix.effects.enabled) &&
+      {(!sound.playing || sound.failed) && (sound.mix.music.enabled || sound.mix.effects.enabled) &&
         <button className="text-control" onClick={()=>sound.start()}>{sound.failed ? t.retry : t.start}</button>}
     </section>
   </>;

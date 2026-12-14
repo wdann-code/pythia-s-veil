@@ -55,14 +55,14 @@ it('maps ordered slots after an unbiased shuffle without assuming adjacent cards
   expect(port.uint).toHaveBeenCalledTimes(22);
   selected.reverse();
   expect(result.slots).toEqual([0, 1, 21]);
-  expect(result).toMatchObject({ schemaVersion: 1, contentVersion: 'draft-1', revealed: 0 });
+  expect(result).toMatchObject({ schemaVersion: 1, contentVersion: 'draft-2', revealed: 0 });
   expect(data.get(sessionKey)).toBeUndefined();
 });
 
 it('applies the same draw rules across rounds and uses the majority profile', () => {
   const { repo } = fixture();
-  const hope = repo.create('open', [0, 2, 17]);
-  const serenity = repo.create('open', [2, 0, 4]);
+  const hope = repo.create('open', [19, 2, 17]);
+  const serenity = repo.create('open', [9, 0, 12]);
   expect(hope.profile).toBe('hope');
   expect(serenity.profile).toBe('serenity');
   expect(hope.id).not.toBe(serenity.id);
@@ -162,4 +162,16 @@ it('can restart a valid session and retry failed writes without changing the in-
   expect(repo.load()).toBe('unavailable');
   expect(repo.save(second)).toBe(false);
   expect(port.uint).toHaveBeenCalledTimes(42);
+});
+
+it('uses the present for a three-way tie and validates old spreads against their original profiles',()=>{
+  const {repo,data}=fixture();
+  const result=repo.create('open',[0,2,17]);
+  expect(result.profile).toBe('mystery');
+  const old={...result,contentVersion:'draft-1',profile:'hope',revealed:2,
+    cards:result.cards.map((c,i)=>({...c,profile:i===1?'serenity':'hope'}))};
+  data.set(sessionKey,JSON.stringify(old));
+  expect(repo.load()).toEqual(old);
+  data.set(sessionKey,JSON.stringify({...old,contentVersion:'draft-2'}));
+  expect(repo.load()).toBe('invalid');
 });

@@ -1,4 +1,5 @@
-import { deck, themes, type Theme } from '@/domain/daily';
+import { supportedVersion, type ContentVersion } from '@/domain/emotion';
+import { storedProfile, deck, themes, type Theme } from '@/domain/daily';
 import { combineProfile, createThreefold, validThreefoldSlots, type Threefold, type ThreefoldCard } from '@/domain/threefold';
 
 export interface ThreefoldPort {
@@ -28,11 +29,11 @@ function validInstant(value: unknown): boolean {
   return Number.isFinite(instant.getTime()) && instant.toISOString() === value;
 }
 
-function validCard(value: unknown): value is ThreefoldCard {
+function validCard(value: unknown, version:ContentVersion): value is ThreefoldCard {
   if (!isRecord(value)) return false;
   const card = deck.find(card => card.id === value.cardId);
   const reading = value.reading;
-  if (!card || value.profile !== card.profile || !isRecord(reading)) return false;
+  if (!card || value.profile !== storedProfile(card,version) || !isRecord(reading)) return false;
   return locales.every(locale => {
     const text = reading[locale];
     return isRecord(text) && text.name === card[locale].name && fields.every(field => validText(text[field]));
@@ -43,12 +44,12 @@ function parse(raw: string): Threefold | null {
   if (raw.length > maxBytes || new TextEncoder().encode(raw).byteLength > maxBytes) return null;
   try {
     const data: unknown = JSON.parse(raw);
-    if (!isRecord(data) || data.schemaVersion !== 1 || data.contentVersion !== 'draft-1' ||
+    if (!isRecord(data) || data.schemaVersion !== 1 || !supportedVersion(data.contentVersion) ||
       typeof data.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(data.id) || !validInstant(data.instant) ||
       typeof data.theme !== 'string' || !Object.hasOwn(themes, data.theme) || !validThreefoldSlots(data.slots)) return null;
 
-    const { cards, summary, revealed } = data;
-    if (!Array.isArray(cards) || cards.length !== data.slots.length || !cards.every(validCard) ||
+    const { cards, summary, revealed, contentVersion } = data;
+    if (!Array.isArray(cards) || cards.length !== data.slots.length || !cards.every(card=>validCard(card,contentVersion)) ||
       new Set(cards.map(card => card.cardId)).size !== cards.length) return null;
     const [past, present, future] = cards;
     if (data.profile !== combineProfile(past.profile, present.profile, future.profile) ||

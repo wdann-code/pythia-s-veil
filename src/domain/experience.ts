@@ -1,3 +1,4 @@
+import { baseline, profiles, type Profile } from './emotion';
 export type View = 'entrance' | 'selection' | 'draw' | 'threefold' | `threefold/${string}` | 'archive' | `reading/${string}` | `archive/${string}`;
 export type Locale = 'en' | 'zh-CN';
 export type ExperienceState = {
@@ -21,6 +22,7 @@ export function transition(state: ExperienceState, event: ExperienceEvent): Expe
     case 'SELECT_DAILY': return state.view === 'selection' ? { ...state, mode: 'daily' } : state;
   }
 }
-export function deriveExperience(state: ExperienceState, reducedMotion: boolean, profile: 'serenity'|'hope' = 'serenity') {
-  return { profile, animate: !reducedMotion && !state.ambientPaused };
+export function deriveExperience(state: ExperienceState, reducedMotion: boolean, profile: Profile = baseline) {
+  const id = Object.hasOwn(profiles,profile) ? profile : baseline;
+  return { profile:id, emotion:profiles[id], animate: !reducedMotion && !state.ambientPaused };
 }

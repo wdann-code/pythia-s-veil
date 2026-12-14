@@ -4,7 +4,9 @@
 
 ## 当前断点 · 2026-12-14
 
-**M1 修复已完成，M2 三重神谕已通过用户验收。M3 尚未开始。** 本次在 M1-B 验收提交 `47b8379` 基础上归档 M1 修复与 M2 实现。换机后核对 `git log -1 --oneline` 和 `git status --short --branch`，确认包含本次验收记录。
+**M1 修复已完成，M2 三重神谕已通过用户验收。M3 第二版七段测试音乐已通过用户验收，其余体验仍在验证。** 本次从 origin/main 的 `8eddeb9` 接续。先核对本机 Git 状态和未提交文件。
+
+M3 的[情绪配置](src/domain/emotion.ts)驱动局部光晕、双语标签、组合总结语气和[音频](src/adapters/sound.ts)。新结果使用 draft-2，旧版 draft-1 保持原有的牌号、情绪和解读。收藏和会话仍沿用原存储键。组合取多数，三张各不相同时取现在位。[第二版七段编曲](docs/design/asset-inventory.md#2026-12-14--m3-七类情绪测试编曲)已于 2026-12-14 通过用户听审，逐牌映射仍为草案。
 
 **2026-12-13，M1-B 已通过用户人工体验验收。** [入口及选择页](src/features/experience/experience.tsx)可进入每日指引，桌面和手机展示 22 张牌，中央完整、两侧收紧。[横滑、拖动、滚轮、方向键或点侧牌](src/features/experience/use-fan-scroll.ts)让牌沿弧线转到中央。轻点中央牌或回车确认。风迅速打散牌群，背景转入暮紫，选中牌靠近、悬停、随弧光旋转上浮，其余 21 张缓慢落在画面下方，随后自动进入解读，可跳过。[每日记录](src/adapters/daily.ts)在本机按当地日期保存，首次写入需要 Web Locks。刷新或同日再进入可回看。收藏默认进入[星月回廊](src/features/experience/passage.tsx)，滑动、滚动或用方向键移动，点牌靠近，再点已收藏牌看解读。“总览”保留 22 格。用户已于 2026-12-13 通过当前音乐验收。音乐和揭晓音可独立控制。
 
@@ -25,9 +27,9 @@
 
 ## 验收与下一步
 
-M1 修复覆盖收藏身份校验、读取失败及跨标签页恢复、回廊键盘焦点、后台音效续响和短屏重叠。M1 与 M2 已完成独立代码复核。最近一次实现验证通过 26 项单元与集成测试、20 项 Chromium 每日与三牌回归、类型检查、lint 和生产构建。可查看[中文操作录屏](docs/verification/m2/ritual/threefold.webm)、[桌面选牌](docs/verification/m2/ritual/float-1280.png)与[手机尺寸揭晓](docs/verification/m2/ritual/past-390.png)。
+M1 修复覆盖收藏身份校验、读取失败及跨标签页恢复、回廊键盘焦点、后台音效续响和短屏重叠。M1 与 M2 已完成独立代码复核。M2 实现验证通过 26 项单元与集成测试、20 项 Chromium 每日与三牌回归、类型检查、lint 和生产构建。可查看[中文操作录屏](docs/verification/m2/ritual/threefold.webm)、[桌面选牌](docs/verification/m2/ritual/float-1280.png)与[手机尺寸揭晓](docs/verification/m2/ritual/past-390.png)。
 
-1. 下一开发阶段为 [M3 七类情绪与音频可靠性](docs/engineering/implementation-plan.md)。等用户授权后再开始，现有实现仅覆盖 serenity 与 hope。
+1. 复核 [M3 七类情绪与音频可靠性](docs/engineering/implementation-plan.md)。重点听切换、静音和中断恢复，确认七类情绪与牌义是否合适。M3 独立审查与真机播放验证待完成。
 2. 手机真机与 Safari 兼容性待复核，重点检查滑动、短屏、横屏和后台音频恢复。
 3. 当前三张共用临时插画。正式 22 张插画、双语文案终审、最终配乐及发布授权仍需单独确认。
 
@@ -41,6 +43,6 @@ M1 修复覆盖收藏身份校验、读取失败及跨标签页恢复、回廊�
 
 ## 复制给新电脑上的 Codex
 
-> 接管当前文件夹中的 Pythia’s Veil。先只读核对工作目录、git status --short --branch、最近提交，读取 AGENTS.md、README.md、PROJECT_HANDOFF.md、相关 PRD、设计与工程文档、最近复盘。用实际源码和验收证据核实断点，注意早期文档阶段描述已过时。保留所有本地修改。请汇报已实现范围、本机缺失工具、未完成验收和建议的下一步。不要重新初始化、重新生成素材、自动进入 M3、提交、推送或部署。
+> 接管当前文件夹中的 Pythia’s Veil。先只读核对工作目录、git status --short --branch、最近提交，读取 AGENTS.md、README.md、PROJECT_HANDOFF.md、相关 PRD、设计与工程文档、最近复盘。用实际源码和验收证据核实断点，注意早期文档阶段描述已过时。保留所有本地修改。请汇报已实现范围、本机缺失工具、未完成验收和建议的下一步。不要重新初始化、重新生成素材、自动进入 M4、提交、推送或部署。
 
 后续换机前，如项目进度有变化，更新本文的应用基线、验收结果、未完成事项及仅存在于本机的内容。不要写入密钥或私人数据。

@@ -101,3 +101,16 @@ it('maps the 22 positions one-to-one after a random cut and keeps every position
   }
   expect(()=>sample(()=>0,22)).toThrow();
 });
+
+it('uses all seven profiles and preserves earlier daily snapshots verbatim', async ()=>{
+  expect(new Set(deck.map(c=>c.profile)).size).toBe(7);
+  const {repo,port,data}=fixture();
+  const {record}=await repo.resolve(day,'open');
+  expect(record?.profile).toBe('harmony');
+  const old={...record,contentVersion:'draft-1',profile:'serenity'};
+  data.set(key(day),JSON.stringify(old));
+  expect(await repo.resolve(day,'career')).toEqual({status:'existing',record:old});
+  expect(port.uint).toHaveBeenCalledTimes(1);
+  data.set(key(day),JSON.stringify({...old,profile:'hope'}));
+  expect(repo.list().invalid).toEqual([day]);
+});

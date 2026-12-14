@@ -1,4 +1,5 @@
-import { arcana } from '@/content/arcana';
+import { profiles, type ContentVersion } from './emotion';
+import { arcana, originalProfiles } from '@/content/arcana';
 import type { Locale } from './experience';
 
 export const themes = {
@@ -25,9 +26,12 @@ export const deck = arcana.map(([number, profile, en, zh, words, keywords, meani
   'zh-CN': {name: zh, keywords, symbolism, reflection},
 }));
 export type Card = typeof deck[number];
+export function storedProfile(card:Card, version:ContentVersion) {
+  return version==='draft-1' ? originalProfiles[card.number] : card.profile;
+}
 export function validateDeck(cards: Card[]) {
   if (cards.length !== 22 || cards.some((c,i) => c.number !== i || c.id !== 'major-'+String(i).padStart(2,'0')
-    || !c.en.name || !c['zh-CN'].name)) throw new Error('Invalid major arcana');
+    || !Object.hasOwn(profiles,c.profile) || !c.en.name || !c['zh-CN'].name)) throw new Error('Invalid major arcana');
 }
 validateDeck(deck);
 
@@ -45,7 +49,7 @@ export function sample(uint: () => number, slot = 0): Card {
 
 type Reading = Card['en'] & { interpretation: string; suggestion: string };
 export type Day = {
-  schemaVersion: 1; contentVersion: 'draft-1'; id: string; date: string; instant: string; zone: string;
+  schemaVersion: 1; contentVersion: ContentVersion; id: string; date: string; instant: string; zone: string;
   theme: Theme; cardId: string; profile: Card['profile']; reading: Record<Locale, Reading>;
 };
 export function compose(card: Card, theme: Theme): Day['reading'] {

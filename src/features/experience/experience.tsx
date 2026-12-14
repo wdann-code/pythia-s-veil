@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { initialState, transition, deriveExperience, type ExperienceEvent, type ExperienceState } from '@/domain/experience';
 import { browserNavigation, type NavigationPort } from '@/adapters/platform/navigation';
@@ -15,7 +15,7 @@ import { threefoldCopy } from '@/content/threefold-copy';
 import { ThreefoldScene } from './threefold-scene';
 import { useThreefold } from './use-threefold';
 import { SoundControls, useSound } from './sound';
-import { savePreferences } from '@/adapters/sound';
+import type { Profile } from '@/domain/emotion';
 
 const StateContext = createContext(initialState);
 const DispatchContext = createContext<Dispatch<ExperienceEvent>>(() => {});
@@ -108,13 +108,14 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
   }, [send,restoreSession]);
   const daily = useDaily(state.view, navigation, restore);
   const spread=state.view.startsWith('threefold/') ? oracle.session?.result : undefined;
-  const visibleProfile=spread?.revealed===3 ? spread.profile : spread?.cards[spread.revealed-1]?.profile;
-  const config = deriveExperience(state, reduced, visibleProfile ?? (daily.covered ? undefined : daily.record?.profile));
+  const [gallery,setGallery]=useState<Profile>();
+  const visibleProfile=state.view==='archive' ? gallery : spread?.revealed===3 ? spread.profile : undefined;
+  const config = deriveExperience(state, reduced, visibleProfile ?? (daily.covered || state.view.startsWith('threefold') ? undefined : daily.record?.profile));
   const restoreLocale = useCallback((locale: ExperienceState['locale']) => send({type:'SET_LOCALE',locale}), [send]);
   const sound = useSound(config.profile, restoreLocale);
   function changeLocale(locale: ExperienceState['locale']) {
     restoreLocale(locale);
-    savePreferences({locale});
+    sound.language(locale);
   }
   useEffect(() => { document.documentElement.lang = state.locale; }, [state.locale]);
   const t = copy[state.locale];
@@ -125,6 +126,12 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
   const scene = daily.covered ? 'draw' : state.view.split('/')[0];
   return <StateContext value={state}><DispatchContext value={send}>
     <div className="experience" data-motion={config.animate ? 'flow' : 'still'}
+      style={{
+        '--light':config.emotion.atmosphere.color,
+        '--intensity':config.emotion.atmosphere.intensity,
+        '--pace':config.emotion.motion.tempo,
+        '--drift-limit':config.emotion.motion.floatPx+'px',
+      } as CSSProperties}
       data-profile={config.profile} data-view={scene}>
       <div className="environment" aria-hidden="true"><div className="window-light" /><div className="floor-shadow" /><div className="atmosphere-grain" /></div>
       <header className="toolbar">
@@ -151,11 +158,11 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
             </Scene> : <Scene key={daily.covered ? 'draw' : state.view} name={scene} animate={config.animate}>
               {scene==='threefold' ?
                 <ThreefoldScene daily={daily} oracle={oracle} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue}/> :
-                <DailyScene daily={daily} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue} />}
+                <DailyScene onGallery={setGallery} daily={daily} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue} />}
             </Scene>}
         </AnimatePresence>
       </main>
-      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M2</span></footer>
+      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M3</span></footer>
     </div>
   </DispatchContext></StateContext>;
 }

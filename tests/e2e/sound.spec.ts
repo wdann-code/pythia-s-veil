@@ -4,11 +4,14 @@ test.use({ reducedMotion: 'reduce' });
 
 test('a gesture starts test audio, the reveal crossfades once, and preferences survive reload', async ({page}) => {
   await page.addInitScript(() => {
+    const live=new Set<AudioBufferSourceNode>();
     const nodes: AudioBufferSourceNode[] = [];
     const create = AudioContext.prototype.createBufferSource;
     AudioContext.prototype.createBufferSource = function() {
       const source = create.call(this);
       nodes.push(source);
+      live.add(source);
+      source.addEventListener('ended',()=>live.delete(source));
       return source;
     };
     const ramps: number[] = [];
@@ -18,6 +21,7 @@ test('a gesture starts test audio, the reveal crossfades once, and preferences s
       return ramp.call(this, value, time);
     };
     Object.assign(window, { probe: () => ({
+      active:[...live].filter(s=>s.loop).map(s=>nodes.indexOf(s)),
       stereo: nodes.filter(s=>s.loop && s.buffer?.numberOfChannels===2).length,
       loops: nodes.filter(s=>s.loop).length, bells: nodes.filter(s=>!s.loop).length,
       playing: nodes[0]?.context.state === 'running', ramps,
@@ -43,13 +47,29 @@ test('a gesture starts test audio, the reveal crossfades once, and preferences s
   await expect(page.locator('.experience')).toHaveAttribute('data-profile','serenity');
   const count = (await probe()).ramps.length;
   await button('Card 11 of 22').click();
-  await expect(page.locator('.experience')).toHaveAttribute('data-profile','hope');
+  await expect(page.locator('.experience')).toHaveAttribute('data-profile','transformation');
   await expect.poll(async ()=>(await probe()).bells).toBe(1);
-  expect((await probe()).ramps.slice(count)).toEqual(expect.arrayContaining([0,1]));
+  await expect.poll(async ()=>(await probe()).ramps.slice(count)).toContain(0);
+  await expect.poll(async ()=>(await probe()).active).toHaveLength(2);
+  await expect.poll(async ()=>(await probe()).active).toHaveLength(1);
+  expect((await probe()).active).not.toContain(0);
+  await expect(page.locator('.emotion-label')).toHaveText('Transformation');
   await button('简体中文').click();
   await button('查看收藏').click();
   await expect(page.getByRole('heading',{name:'指引记录'})).toBeVisible();
   expect(await probe()).toMatchObject({loops:2,stereo:2,bells:1});
+  await button('返回收藏').click();
+  const root=page.locator('.experience');
+  await expect(root).toHaveAttribute('data-profile','serenity');
+  const card=page.locator('.portrait[data-unlocked=true]');
+  await card.click();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(360);
+  await expect(root).toHaveAttribute('data-profile','serenity');
+  await card.click();
+  await expect(root).toHaveAttribute('data-profile','transformation');
+  await button('总览').click();
+  await expect(root).toHaveAttribute('data-profile','serenity');
   await page.reload();
   await button('声音设置').click();
   await expect(page.getByRole('slider',{name:'背景音乐'})).toHaveValue('36');
@@ -62,6 +82,9 @@ test('blocked audio and damaged preferences cannot block a reading', async ({pag
     Object.defineProperty(window,'AudioContext',{value:undefined});
   });
   await page.goto('/#ritual');
+  await page.getByRole('button',{name:'Sound settings'}).click();
+  await expect(page.getByRole('status')).toContainText('Preferences only apply');
+  await page.keyboard.press('Escape');
   await page.getByRole('radio',{name:/Daily Arcana/}).check();
   await page.getByRole('button',{name:'Begin ritual'}).click();
   await page.getByRole('button',{name:'Card 11 of 22'}).click();

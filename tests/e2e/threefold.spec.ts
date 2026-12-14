@@ -97,12 +97,14 @@ test('ordered picks, cancellation, a single confirmation, bilingual reveal and l
   await expect(page.locator('article')).toHaveCount(0);
   await button(page,'Reveal Past').click();
   await expect(page.locator('article')).toHaveCount(1);
+  await expect(page.locator('.experience')).toHaveAttribute('data-profile','serenity');
   await page.reload();
   await expect(button(page,'Reveal Present')).toBeVisible();
   await button(page,'简体中文').click();
   await expect(page.getByText(first.cards[0].reading['zh-CN'].reflection,{exact:true})).toBeVisible();
   await button(page,'揭晓现在').click();
   await expect(page.locator('article')).toHaveCount(2);
+  await expect(page.locator('.experience')).toHaveAttribute('data-profile','serenity');
   await button(page,'查看全部').click();
   await expect(page.getByText(first.summary['zh-CN'],{exact:true})).toBeVisible();
   await expect(page.locator('article')).toHaveCount(3);

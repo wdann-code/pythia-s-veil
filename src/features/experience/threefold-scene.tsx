@@ -1,3 +1,4 @@
+import { profiles } from '@/domain/emotion';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useIsPresent } from 'motion/react';
 import { threefoldRepository } from '@/adapters/threefold';
@@ -159,6 +160,7 @@ function Spread({oracle,daily,locale,view,cue,animate}:Props) {
       <button className="text-control" onClick={()=>reveal(3)}>{t.all}</button>
     </div> : <div className="oracle-summary">
       <h2 tabIndex={-1} ref={summary}>{t.summary}</h2>
+      <p className="emotion-label">{profiles[result.profile].label[locale]}</p>
       <p>{result.summary[locale]}</p>
     </div>}
     <div className="oracle-readings">
