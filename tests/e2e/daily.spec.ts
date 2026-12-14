@@ -57,10 +57,41 @@ test('unsaved card stays available and retry saves the same card',async ({page})
   await expect(button(page,'Retry saving')).toBeVisible();
   const name=await page.locator('.reading h1').innerText();
   expect(await days(page)).toHaveLength(0);
+  await button(page,'The Archive').click();
+  await expect(page.locator('.passage')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.reading h1')).toHaveText(name);
   await page.evaluate(()=>Reflect.get(window,'restoreWrite')());
   await button(page,'Retry saving').click();
   await expect(button(page,'Retry saving')).toHaveCount(0);
   expect((await days(page))[0].reading.en.name).toBe(name);
+});
+
+test('a verified day survives failed indexing and focus until storage can be checked again',async ({page})=>{
+  await draw(page);
+  await page.evaluate(()=>{
+    const get=Storage.prototype.getItem;
+    let verified=false;
+    Storage.prototype.getItem=function(key){
+      const value=get.call(this,key);
+      if(key.startsWith('pv:daily:') && value) {
+        if(verified) throw new DOMException('Blocked');
+        verified=true;
+      }
+      return value;
+    };
+    Object.assign(window,{restoreRead(){Storage.prototype.getItem=get;}});
+  });
+  await button(page,'Card 11 of 22').click();
+  await expect(button(page,'Check again')).toBeVisible();
+  const records=await days(page);
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(page.locator('.reading h1')).toHaveText(records[0].reading.en.name);
+  await expect(button(page,'View in Archive')).toHaveCount(0);
+  await page.evaluate(()=>Reflect.get(window,'restoreRead')());
+  await button(page,'Check again').click();
+  await expect(button(page,'View in Archive')).toBeVisible();
+  expect(await days(page)).toEqual(records);
 });
 
 test('missing links return to selection and damaged records stay locked and exportable',async ({page})=>{

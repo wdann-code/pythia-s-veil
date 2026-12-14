@@ -34,7 +34,9 @@ function paint(room:HTMLDivElement, camera:Camera) {
   room.dataset.position = String(Math.round(position*1000));
   const tangent = Math.acos((radius-gap)/eye);
   const cards = room.querySelectorAll<HTMLButtonElement>('.portrait');
-  cards.forEach((card,i)=>{
+  let closest: HTMLButtonElement | null = null;
+  let closestOffset = Infinity;
+  for (const [i,card] of cards.entries()) {
     const distance = wrap(row(i)-position);
     const angle = distance*step + lead;
     const r = radius + side(i)*gap;
@@ -46,13 +48,19 @@ function paint(room:HTMLDivElement, camera:Camera) {
     const front = side(i)*(r-eye*Math.cos(angle));
     const horizon = tangent + Math.acos((radius-gap)/r);
     const visible = Math.abs(angle)<horizon && depth>.35 && front>0 && Math.abs(offset)<depth*width/(2*lens)+1.15;
+    if (!visible && room.ownerDocument.activeElement===card) room.focus({preventScroll:true});
     card.hidden = !visible;
-    if (!visible) return;
+    if (!visible) continue;
+    const screenOffset = Math.abs(offset/depth);
+    if (screenOffset<closestOffset) {
+      closest = card;
+      closestOffset = screenOffset;
+    }
     card.style.transform = 'translate(-50%,-50%) perspective('+lens+'px) translate3d('+
       (offset*100)+'px,0,'+(lens-depth*100)+'px) rotateY('+rotation+'rad)';
     card.style.zIndex = String(1000-Math.round(depth*20));
     card.style.opacity = String(clamp((25-depth)/12)*clamp((depth-.35)/1.25)*clamp((horizon-Math.abs(angle))/.09));
-  });
+  }
 
   // Rays meet the inner wall first where it occludes the far end of the hall.
   const edge:string[] = [], trim:string[] = [];
@@ -68,6 +76,7 @@ function paint(room:HTMLDivElement, camera:Camera) {
   }
   room.style.setProperty('--trim','polygon('+trim.join(',')+','+edge.slice().reverse().join(',')+')');
   room.style.setProperty('--floor','polygon(0 100%,'+edge.join(',')+',100% 100%)');
+  return closest;
 }
 
 
@@ -97,6 +106,8 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
   const [revision,wake] = useState(0);
   const drag = useRef<{x:number;y:number;start:number;id:number}|null>(null);
   const moved = useRef(false);
+  const closest = useRef<HTMLButtonElement|null>(null);
+  const keyboardWalk = useRef(false);
   const focused = focus===null ? null : slots[focus];
   const latest = focused?.history[0];
 
@@ -111,8 +122,12 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
       const p=duration ? clamp((now-start)/duration) : 1;
       const mix = (a:number,b:number,power:number) => b+(a-b)*(1-p)**power;
       camera.current = {position:mix(from.position,to.position,4),focus:mix(from.focus,to.focus,3),turn:mix(from.turn,to.turn,2)};
-      paint(element,camera.current);
+      closest.current=paint(element,camera.current);
       if(p<1) frame=requestAnimationFrame(update);
+      else if (keyboardWalk.current) {
+        keyboardWalk.current=false;
+        if (element.ownerDocument.activeElement===element) closest.current?.focus({preventScroll:true});
+      }
     }
     update(start);
     return ()=>cancelAnimationFrame(frame);
@@ -120,7 +135,7 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
 
   useEffect(()=>{
     const element = room.current!;
-    const resize = new ResizeObserver(()=>paint(element,camera.current));
+    const resize = new ResizeObserver(()=>{closest.current=paint(element,camera.current);});
     resize.observe(element);
     return ()=>resize.disconnect();
   },[]);
@@ -130,6 +145,7 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
     function wheel(e:WheelEvent) {
       if (e.ctrlKey) return;
       e.preventDefault();
+      keyboardWalk.current=false;
       if (focus!==null) {setFocus(null);return;}
       const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       target.current+=Math.sign(delta)*Math.min(1,Math.abs(delta)*(e.deltaMode ? .14 : .004));
@@ -149,6 +165,7 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
     setFocus(i);
   }
   function stepBack() {
+    keyboardWalk.current=false;
     setFocus(null);
     room.current?.focus({preventScroll:true});
   }
@@ -156,6 +173,7 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
     <div ref={room} className="passage" role="region" aria-label={t.gallery} tabIndex={0}
       onPointerDown={e=>{
         if(!e.isPrimary || e.button!==0) return;
+        keyboardWalk.current=false;
         moved.current=false;
         drag.current={x:e.clientX,y:e.clientY,start:target.current,id:e.pointerId};
       }}
@@ -172,11 +190,25 @@ export function Passage({slots,locale,animate,start,open,face}:Props) {
       }}
       onPointerUp={()=>{drag.current=null;if(moved.current) wake(n=>n+1);}}
       onPointerCancel={()=>{drag.current=null;}}
+      onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) keyboardWalk.current=false;}}
       onKeyDown={e=>{
         if(e.key==='Escape') stepBack();
+        if (e.target===e.currentTarget && (e.key==='Enter' || e.key===' ')) {
+          e.preventDefault();
+          keyboardWalk.current=false;
+          if (!e.repeat) {
+            if (focus===null) closest.current?.click();
+            else approach(focus);
+          }
+          return;
+        }
         if (!['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)) return;
         e.preventDefault();
         if(focus!==null) {stepBack();return;}
+        if (e.target!==e.currentTarget) {
+          keyboardWalk.current=true;
+          e.currentTarget.focus({preventScroll:true});
+        }
         target.current=Math.round(target.current)+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1);
         wake(n=>n+1);
       }}

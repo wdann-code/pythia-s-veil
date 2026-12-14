@@ -69,6 +69,10 @@
   .draw .folio { font-size:12px; letter-spacing:.035em; }
   .draw .invitation { padding-inline:10px; }
 }
+@media(max-width:760px) and (541px <= height <= 700px) {
+  /* Leave room for a second line of instructions on short phones. */
+  .draw .fan button { --offset:18%; }
+}
 @media(max-height:540px) {
   .draw { --field:max(210px,calc(100svh - 166px)); --card:min(24vw,calc(var(--field)*.25)); }
   .draw .fan button { --offset:0%; }

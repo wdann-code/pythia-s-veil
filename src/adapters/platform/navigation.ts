@@ -8,6 +8,7 @@ export const browserNavigation: NavigationPort = {
   current() {
     const hash = window.location.hash.slice(1);
     if (hash === 'ritual') return 'selection';
+    if (hash === 'threefold' || /^threefold\/[\w-]{1,128}$/.test(hash)) return hash as View;
     if (hash === 'draw' || hash === 'archive') return hash;
     if (/^(reading|archive)\/\d{4}-\d{2}-\d{2}$/.test(hash)) return hash as View;
     return 'entrance';

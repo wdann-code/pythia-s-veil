@@ -29,6 +29,6 @@ describe('Entrance interactions', () => {
     expect(screen.getByRole('radio', { name: /每日指引/ })).toBeChecked();
     expect(screen.getByRole('button', { name: '继续环境动效' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: '开始仪式' })).toBeEnabled();
-    expect(screen.getByRole('radio', { name: /三重神谕/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /三重神谕/ })).toBeEnabled();
   });
 });

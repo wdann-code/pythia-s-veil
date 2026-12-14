@@ -41,13 +41,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(page.getByRole('button', { name: 'Enter the Veil' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const label = viewport.width === 1440 ? 'desktop' : viewport.width === 390 ? 'mobile' : null;
-    if (label) await page.screenshot({ path: `docs/verification/m1-a/veil-card-02/entrance-${label}.png`, fullPage: true });
+    if (label) await page.screenshot({ path: `test-results/entrance/entrance-${label}.png`, fullPage: true });
     await page.getByRole('button', { name: 'Enter the Veil' }).click();
     await expect(page.getByRole('heading', { name: 'Choose your ritual' })).toBeVisible();
     await expect(page.locator('.scene-entrance')).toHaveCount(0);
     await expect.poll(() => page.locator('.floor-shadow').evaluate(n => Number(getComputedStyle(n).opacity))).toBeLessThanOrEqual(.11);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (label) await page.screenshot({ path: `docs/verification/m1-a/veil-card-02/ritual-${label}.png`, fullPage: true });
+    if (label) await page.screenshot({ path: `test-results/entrance/ritual-${label}.png`, fullPage: true });
   });
 }
 
@@ -109,7 +109,7 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 }); await page.goto('/');
     await page.getByRole('button', { name: '简体中文' }).click();
     await page.getByRole('button', { name: '暂停环境动效' }).click();
-    if (width === 390) await page.screenshot({ path: 'docs/verification/m1-a/veil-card-02/entrance-mobile-zh.png', fullPage: true });
+    if (width === 390) await page.screenshot({ path: 'test-results/entrance/entrance-mobile-zh.png', fullPage: true });
     await page.getByRole('button', { name: '进入帷幕' }).focus(); await page.keyboard.press('Space');
     await expect(page.getByRole('heading', { name: '选择你的仪式' })).toBeFocused();
     await page.keyboard.press('Tab');
@@ -117,6 +117,6 @@ for (const width of [320, 390]) {
     await page.keyboard.press('Space');
     await expect(page.getByRole('radio', { name: /每日指引/ })).toBeChecked();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (width === 390) await page.screenshot({ path: 'docs/verification/m1-a/veil-card-02/ritual-mobile-zh.png', fullPage: true });
+    if (width === 390) await page.screenshot({ path: 'test-results/entrance/ritual-mobile-zh.png', fullPage: true });
   });
 }

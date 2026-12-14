@@ -1,13 +1,14 @@
-export type View = 'entrance' | 'selection' | 'draw' | 'archive' | `reading/${string}` | `archive/${string}`;
+export type View = 'entrance' | 'selection' | 'draw' | 'threefold' | `threefold/${string}` | 'archive' | `reading/${string}` | `archive/${string}`;
 export type Locale = 'en' | 'zh-CN';
 export type ExperienceState = {
-  view: View; locale: Locale; ambientPaused: boolean; mode: 'daily' | null;
+  view: View; locale: Locale; ambientPaused: boolean; mode: 'daily' | 'threefold' | null;
 };
 export type ExperienceEvent =
   | { type: 'ENTER' }
   | { type: 'RESTORE_VIEW'; view: View }
   | { type: 'SET_LOCALE'; locale: Locale }
   | { type: 'TOGGLE_MOTION' }
+  | { type: 'SELECT_THREEFOLD' }
   | { type: 'SELECT_DAILY' };
 export const initialState: ExperienceState = { view: 'entrance', locale: 'en', ambientPaused: false, mode: null };
 export function transition(state: ExperienceState, event: ExperienceEvent): ExperienceState {
@@ -16,6 +17,7 @@ export function transition(state: ExperienceState, event: ExperienceEvent): Expe
     case 'RESTORE_VIEW': return state.view === event.view ? state : { ...state, view: event.view };
     case 'SET_LOCALE': return { ...state, locale: event.locale };
     case 'TOGGLE_MOTION': return { ...state, ambientPaused: !state.ambientPaused };
+    case 'SELECT_THREEFOLD': return state.view === 'selection' ? { ...state, mode: 'threefold' } : state;
     case 'SELECT_DAILY': return state.view === 'selection' ? { ...state, mode: 'daily' } : state;
   }
 }

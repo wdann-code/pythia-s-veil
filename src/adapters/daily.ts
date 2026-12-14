@@ -25,12 +25,13 @@ function parse(raw: string, date: string): Day | null {
   if (raw.length > 131072 || new TextEncoder().encode(raw).byteLength > 131072 || !validDate(date)) return null;
   try {
     const d = JSON.parse(raw);
+    const card = deck.find(c => c.id === d.cardId);
     if (d.schemaVersion !== 1 || d.contentVersion !== 'draft-1' || d.date !== date ||
         !text(d.id) || !text(d.zone) || !text(d.instant) || new Date(d.instant).toISOString() !== d.instant ||
-        !text(d.theme) || !Object.hasOwn(themes,d.theme) || !deck.some(c => c.id === d.cardId) ||
-        !['serenity','hope'].includes(d.profile)) return null;
-    for (const locale of ['en','zh-CN']) {
+        !text(d.theme) || !Object.hasOwn(themes,d.theme) || !card || d.profile !== card.profile) return null;
+    for (const locale of ['en','zh-CN'] as const) {
       const reading = d.reading[locale];
+      if (reading.name !== card[locale].name) return null;
       if (!['name','keywords','symbolism','interpretation','reflection','suggestion'].every(k => text(reading[k]))) return null;
     }
     return d;

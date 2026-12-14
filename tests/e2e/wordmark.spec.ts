@@ -32,10 +32,14 @@ test('stitching follows the title once; language preserves progress and pause fi
   await expect(thread).toBeVisible();
   await expect(thread).toHaveCSS('mask-image', /url\(/);
   const last = title.locator('path').last();
-  const time = () => last.evaluate(n => Number(n.getAnimations()[0].currentTime));
+  const stitching = await last.evaluateHandle(n => n.getAnimations()[0]);
+  const time = () => stitching.evaluate(animation => Number(animation.currentTime));
+  await expect.poll(time).toBeGreaterThan(0);
   const before = await time();
   await page.getByRole('button', { name: '简体中文' }).click();
-  expect(await time()).toBeGreaterThan(before);
+  // A language switch may complete within one frame. Check identity as well as progress.
+  expect(await last.evaluate((n,original)=>n.getAnimations()[0]===original,stitching)).toBe(true);
+  await expect.poll(time).toBeGreaterThan(before);
   await page.getByRole('button', { name: '暂停环境动效' }).click();
   await expect(thread).toHaveCSS('mask-image', 'none');
   await page.getByRole('button', { name: '继续环境动效' }).click();

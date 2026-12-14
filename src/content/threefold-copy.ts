@@ -1,0 +1,26 @@
+export const threefoldCopy = {
+  en: {
+    hint:'Three cards for this session. Your Daily Archive stays the same.',
+    draw:'Choose three cards', positions:['Past','Present','Future'],
+    pick:'Swipe to browse. Tap the center card to lift it.',
+    full:'Tap a floating card to return it to the fan.',
+    remove:'Remove ', confirm:'Confirm three cards', ready:'Your cards are ready.', tap:'Tap the glowing card to turn it over.',
+    reveal:'Reveal ', all:'Show all', again:'Draw again', spread:'Your three cards',
+    summary:'The thread between them', back:'Back to reading',
+    unavailable:'This reading is unavailable in this tab.',
+    failed:'Your cards are here for now. Refreshing may lose this reading or its latest progress.',
+    retry:'Retry saving', error:'Unable to draw. Please try again.',
+  },
+  'zh-CN': {
+    hint:'三张牌仅保留在本次会话中，不计入每日收藏。',
+    draw:'选取三张牌', positions:['过去','现在','未来'],
+    pick:'左右滑动浏览，轻点中央牌，让它升起。',
+    full:'已选满，轻点悬浮的牌可放回牌扇。',
+    remove:'取消', confirm:'确认三张牌', ready:'已确认，准备揭晓。', tap:'轻点发光的牌背，逐张揭晓。',
+    reveal:'揭晓', all:'查看全部', again:'重新抽牌', spread:'你的三张牌',
+    summary:'三张牌之间的联系', back:'返回解读',
+    unavailable:'当前标签页无法恢复这组牌。',
+    failed:'仍可继续阅读，刷新可能丢失本次解读或最新进度。',
+    retry:'重新保存', error:'暂时无法抽牌，请重试。',
+  },
+} as const;

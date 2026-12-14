@@ -55,18 +55,13 @@ test('art parallax follows a mouse, resets on pause, and leaves card separate', 
   await expect(page.locator('.orb .orb-optics-front')).toHaveCount(1);
 });
 
-test('clicking the ritual sphere selects native radio; disabled sphere cannot select', async ({ page }) => {
+test('either ritual sphere selects its native radio', async ({ page }) => {
   await page.goto('/#ritual');
   await page.locator('.ritual-option').first().locator('.option-art').click();
   await expect(page.getByRole('radio', { name: /Daily Arcana/ })).toBeChecked();
-  const disabled = page.getByRole('radio', { name: /Threefold/ });
-  await expect(disabled).toBeDisabled();
-  // Locator.click waits for the associated disabled radio to become enabled.
-  const sphere = await page.locator('.is-unavailable .option-art').boundingBox();
-  if (!sphere) throw new Error('Missing disabled sphere');
-  await page.mouse.click(sphere.x + sphere.width / 2, sphere.y + sphere.height / 2);
-  await expect(page.getByRole('radio', { name: /Daily Arcana/ })).toBeChecked();
-  await expect(disabled).not.toBeChecked();
+  await page.locator('.ritual-option').last().locator('.option-art').click();
+  await expect(page.getByRole('radio', { name: /Threefold/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /Daily Arcana/ })).not.toBeChecked();
   await page.getByRole('radio', { name: /Daily Arcana/ }).focus();
   await page.keyboard.press('Space');
   await expect(page.getByRole('radio', { name: /Daily Arcana/ })).toBeFocused();

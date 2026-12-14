@@ -10,7 +10,10 @@ import { EmbroideredTitle } from '@/components/embroidered-title';
 import { EntranceArt, Orb } from '@/components/artwork';
 import { dailyCopy } from '@/content/daily-copy';
 import { useDaily, type Daily } from './use-daily';
-import { DailyAction, DailyScene } from './daily-scene';
+import { DailyAction, DailyScene, Intentions } from './daily-scene';
+import { threefoldCopy } from '@/content/threefold-copy';
+import { ThreefoldScene } from './threefold-scene';
+import { useThreefold } from './use-threefold';
 import { SoundControls, useSound } from './sound';
 import { savePreferences } from '@/adapters/sound';
 
@@ -48,7 +51,7 @@ function Entrance({ hasEntered, animate, start }: { animate: boolean; hasEntered
   </>;
 }
 
-function Selection({ animate, daily }: { animate: boolean; daily: Daily }) {
+function Selection({ animate, daily, start }: { animate: boolean; daily: Daily; start:()=>void }) {
   const state = useContext(StateContext), send = useContext(DispatchContext), t = copy[state.locale];
   const heading = useRef<HTMLHeadingElement>(null);
   const present = useIsPresent();
@@ -66,14 +69,18 @@ function Selection({ animate, daily }: { animate: boolean; daily: Daily }) {
         <span className="option-title">{t.daily}</span><span className="option-description">{t.dailyDescription}</span>
         <span className="option-status">{state.mode === 'daily' ? `✓ ${t.selected}` : t.select}</span>
       </label>
-      <label className="ritual-option is-unavailable">
-        <input type="radio" name="mode" value="threefold" disabled />
+      <label className={`ritual-option ${state.mode === 'threefold' ? 'is-selected' : ''}`}>
+        <input type="radio" name="mode" value="threefold" checked={state.mode==='threefold'} onChange={()=>send({type:'SELECT_THREEFOLD'})} />
         <div className="option-art" aria-hidden="true"><Orb miniature triple /></div>
         <span className="option-title">{t.threefold}</span><span className="option-description">{t.threefoldDescription}</span>
-        <span className="option-status">{t.unavailable}</span>
+        <span className="option-status">{state.mode==='threefold' ? '✓ '+t.selected : t.selectThree}</span>
       </label>
     </fieldset>
-    <DailyAction daily={daily} locale={state.locale} selected={state.mode === 'daily'} />
+    {state.mode==='threefold' ? <div className="selection-action">
+      <Intentions daily={daily} locale={state.locale}/>
+      <Button onClick={()=>{start();daily.go('threefold');}}>{t.begin}</Button>
+      <p>{threefoldCopy[state.locale].hint}</p>
+    </div> : <DailyAction daily={{...daily,begin:()=>{start();daily.begin();}}} locale={state.locale} selected={state.mode==='daily'} />}
   </div>;
 }
 
@@ -92,12 +99,17 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
     current.current = next; // synchronous guard, including multiple events in one React batch
     dispatch(event);
   }, [navigation]);
+  const oracle=useThreefold();
+  const {restoreSession}=oracle;
   const restore = useCallback((view: ExperienceState['view']) => {
     if (view !== 'entrance') setHasEntered(true);
+    restoreSession(view);
     send({ type: 'RESTORE_VIEW', view });
-  }, [send]);
+  }, [send,restoreSession]);
   const daily = useDaily(state.view, navigation, restore);
-  const config = deriveExperience(state, reduced, daily.covered ? undefined : daily.record?.profile);
+  const spread=state.view.startsWith('threefold/') ? oracle.session?.result : undefined;
+  const visibleProfile=spread?.revealed===3 ? spread.profile : spread?.cards[spread.revealed-1]?.profile;
+  const config = deriveExperience(state, reduced, visibleProfile ?? (daily.covered ? undefined : daily.record?.profile));
   const restoreLocale = useCallback((locale: ExperienceState['locale']) => send({type:'SET_LOCALE',locale}), [send]);
   const sound = useSound(config.profile, restoreLocale);
   function changeLocale(locale: ExperienceState['locale']) {
@@ -109,6 +121,7 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
   const labels = dailyCopy[state.locale];
   const selection = state.view === 'selection';
   const detail = state.view.startsWith('archive/');
+  const readingLink=state.view==='archive' ? oracle.returnTo : null;
   const scene = daily.covered ? 'draw' : state.view.split('/')[0];
   return <StateContext value={state}><DispatchContext value={send}>
     <div className="experience" data-motion={config.animate ? 'flow' : 'still'}
@@ -116,8 +129,8 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
       <div className="environment" aria-hidden="true"><div className="window-light" /><div className="floor-shadow" /><div className="atmosphere-grain" /></div>
       <header className="toolbar">
         <div>{state.view !== 'entrance' && <button className="text-control back-control" disabled={daily.busy}
-          onClick={() => daily.go(selection ? 'entrance' : detail ? 'archive' : 'selection')}>
-          <span aria-hidden="true">←</span> {selection ? t.back : detail ? labels.toArchive : labels.back}</button>}
+          onClick={() => daily.go(selection ? 'entrance' : detail ? 'archive' : readingLink ?? 'selection')}>
+          <span aria-hidden="true">←</span> {selection ? t.back : detail ? labels.toArchive : readingLink ? threefoldCopy[state.locale].back : labels.back}</button>}
           {selection && <button className="text-control archive-link" onClick={() => daily.go('archive')}>{labels.archive}</button>}
         </div>
         <nav aria-label={state.locale === 'en' ? 'Experience settings' : '体验设置'}>
@@ -134,13 +147,15 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
         <AnimatePresence initial={false}>
           {state.view === 'entrance' ? <Scene key="entrance" name="entrance" animate={config.animate}><Entrance animate={config.animate} hasEntered={hasEntered} start={sound.start} /></Scene>
             : selection ? <Scene key="selection" name="selection" animate={config.animate}>
-              <Selection animate={config.animate} daily={{...daily, begin: () => { void sound.start(); daily.begin(); }}} />
+              <Selection animate={config.animate} daily={daily} start={sound.start} />
             </Scene> : <Scene key={daily.covered ? 'draw' : state.view} name={scene} animate={config.animate}>
-              <DailyScene daily={daily} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue} />
+              {scene==='threefold' ?
+                <ThreefoldScene daily={daily} oracle={oracle} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue}/> :
+                <DailyScene daily={daily} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue} />}
             </Scene>}
         </AnimatePresence>
       </main>
-      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M1-B</span></footer>
+      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M2</span></footer>
     </div>
   </DispatchContext></StateContext>;
 }

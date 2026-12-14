@@ -48,9 +48,9 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
   useEffect(() => { player.current?.target(profile); },[profile]);
   useEffect(() => {
     function visibility() {
-      if (!player.current || !playing) return;
+      if (!player.current) return;
       if (document.hidden) void player.current.suspend().catch(()=>setFailed(true));
-      else void start();
+      else if (playing) void start();
     }
     document.addEventListener('visibilitychange',visibility);
     return ()=>document.removeEventListener('visibilitychange',visibility);

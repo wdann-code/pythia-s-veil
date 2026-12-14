@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { dailyRepository, type Library, type Resolution } from '@/adapters/daily';
 import type { NavigationPort } from '@/adapters/platform/navigation';
 import type { Day, Theme } from '@/domain/daily';
@@ -14,6 +14,8 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
   const [theme, setTheme] = useState<Theme>('open');
   const [draft, setDraft] = useState<Draft | null>(null);
   const [unsaved, setUnsaved] = useState<Day | null>(null);
+  // A failed index read must not erase an already verified reading or unlock the archive.
+  const [verified, setVerified] = useState<Day[]>([]);
   const [issue, setIssue] = useState<Issue | null>(null);
   const [lastViewed,setLastViewed] = useState<string>();
   const [covered, setCovered] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
     const date = dailyRepository.today();
     todayRef.current = date;
     setLibrary(data);
+    if (!data.unavailable) setVerified(data.records);
     setToday(date);
     return {date, data};
   }, []);
@@ -45,6 +48,9 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
     restore(target);
   }, [restore]);
 
+  const canRestoreReading = useEffectEvent((target: View, data: Library) =>
+    target.startsWith('reading/') && (target === 'reading/'+unsaved?.date ||
+      (data.unavailable && verified.some(day => target === 'reading/'+day.date))));
   useEffect(() => {
     function sync(view: View) {
       const {data, date} = refresh();
@@ -52,7 +58,8 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
         // A history entry alone cannot restore an unconfirmed intention.
         view = data.records.some(r => r.date === date) ? 'reading/'+date as View : 'selection';
         navigation.push(view, true);
-      } else if (view.includes('/') && !data.records.some(r => r.date === view.split('/')[1])) {
+      } else if ((view.startsWith('archive/') || view.startsWith('reading/')) && !data.records.some(r => r.date === view.split('/')[1])
+        && !canRestoreReading(view,data)) {
         view = 'selection';
         navigation.push(view, true);
       }
@@ -82,7 +89,9 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
     visit(target);
   }
   const saved = (date: string) => library.records.find(r => r.date === date);
-  const find = (date: string) => saved(date) ?? (unsaved?.date === date ? unsaved : undefined);
+  const find = (date: string) => saved(date)
+    ?? (library.unavailable ? verified.find(day=>day.date===date) : undefined)
+    ?? (unsaved?.date === date ? unsaved : undefined);
   const current = find(today);
   const date = view.split('/')[1];
   const record = date ? (view.startsWith('archive/') ? saved(date) : find(date)) : undefined;
@@ -108,9 +117,12 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
     const outcome = await dailyRepository.resolve(intent.date, intent.theme, retry, slot);
     inFlight.current = false;
     setBusy(false);
-    refresh();
+    const {data} = refresh();
     if (outcome.record) {
       const result = outcome.record;
+      if (data.unavailable && outcome.status !== 'unsaved') {
+        setVerified(previous=>[result,...previous.filter(day=>day.date!==result.date)]);
+      }
       setUnsaved(outcome.status === 'unsaved' ? result : null);
       if (generation.current !== token) return;
       if (!retry) {

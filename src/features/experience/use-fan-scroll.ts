@@ -1,15 +1,15 @@
-import { useEffect, useEffectEvent, useRef, useState, type PointerEvent, type KeyboardEvent } from 'react';
-import { deck } from '@/domain/daily';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from 'react';
 
-const count = deck.length;
-export const wrap = (n:number) => ((n % count) + count) % count;
+export const wrap = (n:number,count:number) => ((n % count) + count) % count;
 // Keep the cursor continuous across the seam. Only card indices wrap.
-export const relative = (index:number, position:number) =>
-  wrap(index - position + (count-1)/2) - (count-1)/2;
+export const relative = (index:number, position:number,count:number) =>
+  wrap(index - position + (count-1)/2,count) - (count-1)/2;
 
 const stride = (width:number) => Math.min(64,width*.086);
 
-export function useFanScroll(animate:boolean, disabled:boolean, choose:(index:number)=>void) {
+export function useFanScroll(animate:boolean, disabled:boolean, choose:(index:number)=>void, order:number[]) {
+  const count=order.length;
+  const previous=useRef(order);
   const fan = useRef<HTMLDivElement>(null);
   const [center,setCenter] = useState(Math.floor((count-1)/2));
   const position = useRef(center);
@@ -43,6 +43,21 @@ export function useFanScroll(animate:boolean, disabled:boolean, choose:(index:nu
     }
     frame.current = requestAnimationFrame(tick);
   }
+
+  // Removing the centre advances one card. A returned card takes the centre,
+  // even across the circular seam or when a wheel animation was in flight.
+  const align = useEffectEvent(()=>{
+    const old=previous.current;
+    previous.current=order;
+    if (old===order) return;
+    const index=wrap(Math.round(target.current),old.length);
+    const returned=order.findIndex(id=>!old.includes(id));
+    drag.current=null;
+    const next=returned>=0 ? returned : wrap(index,count);
+    slide(next,true);
+    if (!disabled) fan.current?.querySelectorAll('button')[next]?.focus({preventScroll:true});
+  });
+  useLayoutEffect(()=>{ align(); },[order]);
 
   const onWheel = useEffectEvent((e:WheelEvent)=>{
     if (disabled || drag.current || e.ctrlKey || e.metaKey) return;
@@ -82,8 +97,8 @@ export function useFanScroll(animate:boolean, disabled:boolean, choose:(index:nu
 
   function activate(index:number, keyboard=false) {
     if (disabled) return;
-    const distance = relative(index,position.current);
-    if (keyboard && index===wrap(target.current)) {
+    const distance = relative(index,position.current,count);
+    if (keyboard && index===wrap(target.current,count)) {
       slide(target.current,true);
     } else if (Math.abs(distance)>.12 || Math.abs(target.current-position.current)>.12) {
       slide(Math.round(position.current+distance));
@@ -91,14 +106,14 @@ export function useFanScroll(animate:boolean, disabled:boolean, choose:(index:nu
     } else {
       slide(Math.round(position.current),true);
     }
-    choose(index);
+    choose(order[index]);
   }
 
   function onKeyDown(e:KeyboardEvent<HTMLButtonElement>, index:number) {
     if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
     e.preventDefault();
-    const next=wrap(index+(e.key==='ArrowLeft' ? -1 : 1));
-    slide(Math.round(position.current+relative(next,position.current)));
+    const next=wrap(index+(e.key==='ArrowLeft' ? -1 : 1),count);
+    slide(Math.round(position.current+relative(next,position.current,count)));
     fan.current!.querySelectorAll('button')[next].focus({preventScroll:true});
   }
 

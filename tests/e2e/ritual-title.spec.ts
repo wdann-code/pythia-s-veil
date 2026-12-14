@@ -20,7 +20,8 @@ test('a delayed ritual title keeps both spheres hidden until the stitching finis
   await expect(spheres.first()).toHaveCSS('opacity', '0');
   await expect(page.locator('.selection-heading .needlework')).toHaveCount(0, { timeout: 9000 });
   await expect(spheres.first()).toHaveCSS('opacity', '1');
-  await expect(spheres.last()).toHaveCSS('opacity', '0.68');
+  await expect(spheres.last()).toHaveCSS('opacity', '1');
+  await expect(page.getByRole('radio',{name:/Threefold Oracle/})).toBeEnabled();
   await expect(action).toBeVisible();
 });
 
@@ -43,7 +44,7 @@ for (const zh of [false, true]) {
     const other = page.getByRole('heading', { name: zh ? 'Choose your ritual' : '选择你的仪式' });
     await expect(other.locator('img')).toHaveCSS('mask-image', 'none');
     await expect(page.getByRole('radio').first()).toBeChecked();
-    await expect(page.getByRole('radio', {name: /Threefold|三重神谕/})).toBeDisabled();
+    await expect(page.getByRole('radio', {name: /Threefold|三重神谕/})).toBeEnabled();
   });
 }
 

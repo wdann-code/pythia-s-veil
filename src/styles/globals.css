@@ -3,6 +3,7 @@
 @import './daily.css';
 @import './wind.css';
 @import './passage.css';
+@import './threefold.css';
 
 * { box-sizing: border-box; }
 html { background: var(--canvas); color: var(--ink); }
@@ -199,13 +200,12 @@ h1, .selection-brand, .option-title, .card-caption { color: var(--violet); }
   width: min(310px, 96%); margin: 0 auto 14px; border-radius: 50%;
   transition: filter 900ms ease, opacity 780ms ease, transform 720ms cubic-bezier(.22, 1, .36, 1), box-shadow 680ms ease;
 }
-.ritual-option:hover:not(.is-unavailable,.is-selected) .option-art { box-shadow: 0 0 32px #fffcef; }
+.ritual-option:hover:not(.is-selected) .option-art { box-shadow: 0 0 32px #fffcef; }
 .ritual-option input:focus-visible ~ .option-title { outline: 2px solid var(--action); outline-offset: 3px; border-radius: 4px; }
 .ritual-option.is-selected .option-art {
   box-shadow: 0 0 22px 7px #fffff3ed, 0 0 48px 15px #fff4deba, 0 4px 76px 28px #d8bdea91;
 }
 [data-motion=flow] .is-selected .option-art { transform: translateY(-10px); }
-.is-unavailable .option-art { opacity: .68; }
 .orb-mini .card-position { transform: rotate(13deg); top: 19%; left: 33%; width: 34%; }
 .study-card.card-back { padding: 4%; }
 .study-card.card-back img { height: 100%; }
@@ -216,8 +216,6 @@ h1, .selection-brand, .option-title, .card-caption { color: var(--violet); }
 .option-title { font-size: 34px; font-family: var(--font-display); }
 .option-description { font-size: 14px; margin-top: 4px; color: var(--muted); }
 .option-status { font-size: 14px; color: var(--action); margin-top: 8px; border-bottom: 1px solid currentColor; }
-.is-unavailable { cursor: default; }
-.is-unavailable .option-status { color: var(--muted); border-bottom: none; }
 .selection-action p { font-size: 14px; max-width: 52ch; margin: 16px auto 0; color: var(--muted); }
 [data-view=selection] .floor-shadow { opacity: 0; }
 [data-view=selection] .page-footer { background: var(--surface-raised); color: var(--muted); }

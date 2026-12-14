@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useIsPresent } from 'motion/react';
 import { StudyCard } from '@/components/artwork';
 import { dailyCopy } from '@/content/daily-copy';
@@ -17,8 +17,8 @@ const cardBack = <StudyCard back />;
 
 // As the centre opens, displace its neighbours by half a card. Project the
 // remaining distance onto a shallow arc with tighter spacing at its ends.
-function placement(index:number, center:number, chosen:number|null): CSSProperties {
-  const distance = relative(index,center);
+function placement(index:number, center:number, chosen:number|null,count:number): CSSProperties {
+  const distance = relative(index,center,count);
   const magnitude = Math.abs(distance);
   const side = Math.sign(distance);
   const left = Math.floor((count-1)/2);
@@ -38,7 +38,7 @@ function placement(index:number, center:number, chosen:number|null): CSSProperti
 
   // Deterministic variation avoids changing trajectories on a locale switch.
   // Every unchosen card gets its own landing place, even after a wrap.
-  const rank = wrap(index-chosen-1);
+  const rank = wrap(index-chosen-1,count);
   const lane = ((rank*8) % (count-1))/(count-2)*2-1;
   const phase = (index+1)*2.4;
   const curl = Math.cos(phase);
@@ -59,6 +59,31 @@ function placement(index:number, center:number, chosen:number|null): CSSProperti
     '--floor': (.28+.025*curl+.02*Math.abs(lane)),
     '--lag': (arc+1)*65+'ms',
   } as CSSProperties;
+}
+
+export function CardFan({locale,animate,disabled,choose,slot=null,selected,flight,children}: {
+  locale:Locale; animate:boolean; disabled:boolean; choose:(index:number)=>void; slot?:number|null;
+  selected?:number[]; flight?:string|null; children?:ReactNode;
+}) {
+  const order=useMemo(()=>deck.map((_,i)=>i).filter(i=>!selected?.includes(i)),[selected]);
+  const scroll = useFanScroll(animate,disabled,choose,order);
+  return <div className="fan" {...scroll.gestures}>
+    {order.map((id,i) => (
+      <button key={id} data-slot={id} type="button" style={placement(i,scroll.center,slot,order.length)} disabled={disabled}
+        className={flight && slot===i ? 'chosen' : undefined} aria-label={dailyCopy[locale].slot(id+1,count)}
+        tabIndex={wrap(Math.round(scroll.center),order.length)===i ? 0 : -1}
+        onKeyDown={e=>{
+          if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();
+          else scroll.onKeyDown(e,i);
+        }}
+        onPointerMove={scroll.tilt}
+        onPointerUp={e=>scroll.onTap(e,i)}
+        onClick={e=>scroll.onClick(i,e.detail===0)}>
+        {cardBack}
+      </button>
+    ))}
+    {children}
+  </div>;
 }
 
 export function WindFan({ daily, locale, animate, cue, children }: Props) {
@@ -86,8 +111,6 @@ export function WindFan({ daily, locale, animate, cue, children }: Props) {
     void daily.commit(undefined,index);
   }
 
-  const scroll = useFanScroll(animate,disabled,choose);
-  const {center} = scroll;
   return <section className={flight ? 'draw blowing' : 'draw'} style={{'--gust':duration+'ms'} as CSSProperties}>
     <div className="invitation">
       <p className="folio">{draft.date}　✦　{themes[draft.theme][locale]}</p>
@@ -95,18 +118,7 @@ export function WindFan({ daily, locale, animate, cue, children }: Props) {
       <p>{t.drawHint}</p>
       {changed && !daily.issue && <p role="status">{t.dateChanged}</p>}
     </div>
-    <div className="fan" {...scroll.gestures}>
-      {deck.map((_,i) => {
-        return <button key={i} type="button" style={placement(i,center,slot)} disabled={disabled}
-          className={flight && slot===i ? 'chosen' : undefined} aria-label={t.slot(i+1,count)}
-          tabIndex={wrap(Math.round(center))===i ? 0 : -1}
-          onKeyDown={e=>scroll.onKeyDown(e,i)}
-          onPointerMove={scroll.tilt}
-          onPointerUp={e=>scroll.onTap(e,i)}
-          onClick={e=>scroll.onClick(i,e.detail===0)}>
-          {cardBack}
-        </button>;
-      })}
+    <CardFan {...{locale,animate,disabled,choose,slot,flight}}>
       {flight && <div className="gust" aria-hidden="true">
         <svg className="orbits" viewBox="-250 -160 500 320" fill="none" stroke="currentColor">
           {[-24,13,-12].map((angle,i)=><g key={angle} transform={'rotate('+angle+')'}>
@@ -118,7 +130,7 @@ export function WindFan({ daily, locale, animate, cue, children }: Props) {
           '--y':(i*37%98)+'%', '--delay':(i*73%460)+'ms', '--size':(i%4+2)+'px',
         } as CSSProperties}/>)}
       </div>}
-    </div>
+    </CardFan>
     <div className="wind-caption" role="status">
       {flight ? <>
         <span className="sr-only">{t.flying}</span>

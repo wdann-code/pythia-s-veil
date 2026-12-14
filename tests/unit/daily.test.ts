@@ -73,6 +73,26 @@ it('preserves malformed records, unknown versions and impossible dates', async (
   expect(port.uint).toHaveBeenCalledTimes(1);
 });
 
+it('quarantines conflicting draft identities without unlocking, overwriting or rerolling', async () => {
+  const {data,repo,port}=fixture();
+  const {record}=await repo.resolve(day,'open');
+  const saved=record!;
+  for (const change of [
+    {cardId:deck[0].id},
+    {profile:saved.profile==='hope'?'serenity':'hope'},
+    ...(['en','zh-CN'] as const).map(locale=>({reading:{...saved.reading,
+      [locale]:{...saved.reading[locale],name:deck[0][locale].name}}})),
+  ]) {
+    const raw=JSON.stringify({...saved,...change});
+    data.set(key(day),raw);
+    expect(repo.list()).toEqual({records:[],invalid:[day],unavailable:false});
+    expect(JSON.parse(repo.unreadable()!)[key(day)]).toBe(raw);
+    expect((await repo.resolve(day,'open')).status).toBe('corrupt');
+    expect(data.get(key(day))).toBe(raw);
+  }
+  expect(port.uint).toHaveBeenCalledTimes(1);
+});
+
 it('maps the 22 positions one-to-one after a random cut and keeps every position unbiased', () => {
   for (let cut=0;cut<deck.length;cut++) {
     const cards=deck.map((_,i)=>sample(()=>cut,i));

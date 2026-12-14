@@ -122,6 +122,17 @@ export function createSound() {
     serenity: voice('serenity'),
     hope: voice('hope'),
   };
+  const chimes = new Set<AudioBufferSourceNode>();
+  let effectsEnabled = false;
+  function stopChimes() {
+    for (const source of chimes) {
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+    }
+    chimes.clear();
+  }
+
   let active: Profile | undefined;
   function target(profile: Profile) {
     if (profile === active) return;
@@ -133,19 +144,34 @@ export function createSound() {
   return {
     target,
     async start(mix: Mix, profile: Profile) {
+      effectsEnabled = mix.effects.enabled;
+      if (!effectsEnabled) stopChimes();
       target(profile);
       fade(ctx, music.gain, mix.music.enabled ? mix.music.volume : 0, .12);
       fade(ctx, effects.gain, mix.effects.enabled ? mix.effects.volume : 0, .04);
       if (ctx.state !== 'running') await ctx.resume();
     },
     reveal() {
-      if (ctx.state !== 'running') return;
+      if (!effectsEnabled || ctx.state !== 'running') return;
       const source = ctx.createBufferSource();
       source.buffer = bell;
       source.connect(effects);
       source.start();
+      chimes.add(source);
+      source.onended = () => {
+        chimes.delete(source);
+        source.disconnect();
+      };
     },
-    suspend: () => ctx.suspend(),
-    close: () => ctx.close(),
+    suspend() {
+      effectsEnabled = false;
+      stopChimes();
+      return ctx.suspend();
+    },
+    close() {
+      effectsEnabled = false;
+      stopChimes();
+      return ctx.close();
+    },
   };
 }

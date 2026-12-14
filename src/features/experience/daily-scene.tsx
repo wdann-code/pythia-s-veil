@@ -12,7 +12,7 @@ import type { Locale, View } from '@/domain/experience';
 import type { Daily } from './use-daily';
 
 type Props = {daily: Daily; locale: Locale};
-function Heading({children}: {children: ReactNode}) {
+export function Heading({children}: {children: ReactNode}) {
   const ref = useRef<HTMLHeadingElement>(null);
   const present = useIsPresent();
   useLayoutEffect(() => { if (present) ref.current?.focus({preventScroll:true}); }, [present]);
@@ -24,17 +24,21 @@ function Notice({daily,locale}: Props) {
   return daily.issue && <p role="status" className="daily-notice">{t[daily.issue]}</p>;
 }
 
+export function Intentions({daily,locale}: Props) {
+  return <fieldset className="intentions">
+    <legend>{dailyCopy[locale].intent}</legend>
+    {themeIds.map(id => <label key={id}>
+      <input type="radio" name="intention" checked={id===daily.theme} onChange={()=>daily.setTheme(id)} />
+      <span>{themes[id][locale]}</span>
+    </label>)}
+  </fieldset>;
+}
+
 export function DailyAction({daily,locale,selected}: Props & {selected:boolean}) {
   const t = dailyCopy[locale];
   const blocked = daily.library.unavailable || daily.library.invalid.includes(daily.today);
   return <div className="selection-action">
-    {selected && !daily.current && !blocked && <fieldset className="intentions">
-      <legend>{t.intent}</legend>
-      {themeIds.map(id => <label key={id}>
-        <input type="radio" name="intention" checked={id===daily.theme} onChange={()=>daily.setTheme(id)} />
-        <span>{themes[id][locale]}</span>
-      </label>)}
-    </fieldset>}
+    {selected && !daily.current && !blocked && <Intentions daily={daily} locale={locale}/>}
     <Notice daily={daily} locale={locale} />
     {blocked ? <Button onClick={daily.refresh}>{t.retryRead}</Button> :
       <Button disabled={!daily.today || (!selected && !daily.current)} onClick={daily.begin}>
@@ -44,7 +48,7 @@ export function DailyAction({daily,locale,selected}: Props & {selected:boolean})
   </div>;
 }
 
-function Face({card, name, retry}: {card:Card; name:string; retry?:string}) {
+export function Face({card, name, retry}: {card:Card; name:string; retry?:string}) {
   const [failed, setFailed] = useState(false);
   return <><div className="daily-face" aria-hidden="true">
     {!failed && <Image src="/assets/prototype/veil-card-02/face.webp" alt="" width={510} height={850}
@@ -73,7 +77,9 @@ function Reading({daily,locale,record,detail}: Props & {record:Day;detail:boolea
         <p>{reading.interpretation}</p>
         <h2>{t.reflection}</h2><p>{reading.reflection}</p>
         <h2>{t.action}</h2><p>{reading.suggestion}</p>
-        <p className="reading-state" role="status">{t.draft} · {daily.unsaved ? t.unsaved : t.saved}</p>
+        <p className="reading-state" role="status">{t.draft} · {daily.unsaved ? t.unsaved :
+          daily.library.unavailable ? t.unavailable : t.saved}</p>
+        {daily.library.unavailable && <Button onClick={daily.refresh}>{t.retryRead}</Button>}
         <Notice daily={daily} locale={locale} />
         {daily.unsaved && <Button disabled={daily.busy} onClick={()=>daily.commit(record)}>{t.retry}</Button>}
       </article>
@@ -84,7 +90,7 @@ function Reading({daily,locale,record,detail}: Props & {record:Day;detail:boolea
         onClick={()=>daily.go(`archive/${day.date}`,true)}>{day.date} · {themes[day.theme][locale]}</button>)}
     </section>}
     <div className="reading-actions">
-      {!detail && !daily.unsaved && <Button onClick={()=>daily.go(`archive/${record.date}`)}>{t.see}</Button>}
+      {!detail && !daily.unsaved && !daily.library.unavailable && <Button onClick={()=>daily.go(`archive/${record.date}`)}>{t.see}</Button>}
       {!detail && daily.unsaved && <Button onClick={()=>daily.go('archive')}>{t.archive}</Button>}
       {detail && <Button onClick={()=>daily.go('selection')}>{t.back}</Button>}
     </div>
@@ -109,7 +115,7 @@ function Archive({daily,locale,animate}:Props & {animate:boolean}) {
       <button aria-pressed={grid} onClick={()=>setGrid(true)}>{t.overview}</button>
     </div>
     <div className="archive-status">
-    {daily.library.unavailable ? <p role="alert">{t.unavailable}</p>
+    {daily.library.unavailable ? <><p role="alert">{t.unavailable}</p><Button onClick={daily.refresh}>{t.retryRead}</Button></>
       : daily.library.invalid.length ? <>
           <p role="alert">{t.invalid}</p>
           <Button onClick={()=>setExportFailed(!exportUnreadable())}>{t.exportRaw}</Button>
