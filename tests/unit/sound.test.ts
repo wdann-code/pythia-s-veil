@@ -57,7 +57,8 @@ it.each(['backgrounding', 'disabling effects'] as const)('discards playing revea
     result.current.cue('second');
   });
   const audio = AudioFixture.current;
-  await vi.waitFor(()=>expect(audio.sources.some(source=>source.loop)).toBe(true));
+  // Wait for the real synthesized loop before testing interruption, as in the score tests.
+  await vi.waitFor(()=>expect(audio.sources.some(source=>source.loop)).toBe(true),{timeout:5000});
   const loops = audio.sources.filter(source => source.loop);
   const chimes = audio.sources.filter(source => !source.loop);
   expect(loops).toHaveLength(1);

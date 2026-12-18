@@ -1,14 +1,16 @@
+import { LayoutGroup, useIsPresent } from 'motion/react';
+import { AlbumGrid, DetailArt, useAlbum } from './album';
+import { archiveView } from '@/domain/archive';
 import { profiles, type Profile } from '@/domain/emotion';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { useIsPresent } from 'motion/react';
-import Image from 'next/image';
+import { Face } from './face';
 import { Button } from '@/components/button';
 import { Passage } from './passage';
 import { WindFan } from './wind-fan';
 import { exportUnreadable } from '@/adapters/daily';
 import { copy } from '@/content/copy';
 import { dailyCopy } from '@/content/daily-copy';
-import { collection, deck, themes, themeIds, type Day, type Card } from '@/domain/daily';
+import { collection, deck, themes, themeIds, type Day } from '@/domain/daily';
 import type { Locale, View } from '@/domain/experience';
 import type { Daily } from './use-daily';
 
@@ -50,19 +52,8 @@ export function DailyAction({daily,locale,selected}: Props & {selected:boolean})
   </div>;
 }
 
-export function Face({card, name, retry}: {card:Card; name:string; retry?:string}) {
-  const [failed, setFailed] = useState(false);
-  return <><div className="daily-face" aria-hidden="true">
-    {!failed && <Image src="/assets/prototype/veil-card-02/face.webp" alt="" width={510} height={850}
-      unoptimized onError={()=>setFailed(true)} />}
-    <span>{card.numeral}</span>
-    <strong>{name}</strong>
-  </div>
-  {failed && retry && <button className="text-control" onClick={()=>setFailed(false)}>{retry}</button>}
-  </>;
-}
-
-function Reading({daily,locale,record,detail}: Props & {record:Day;detail:boolean}) {
+function Reading({daily,locale,record,art}: Props & {record:Day;art?:ReactNode}) {
+  const detail=!!art;
   const t = dailyCopy[locale];
   const card = deck.find(c=>c.id===record.cardId)!;
   const reading = record.reading[locale];
@@ -70,10 +61,10 @@ function Reading({daily,locale,record,detail}: Props & {record:Day;detail:boolea
   const history = daily.library.records.filter(r=>r.cardId===record.cardId);
   return <section className="reading">
     <div className="reading-layout">
-      <div className={daily.turned ? 'aura turned' : 'aura'}><Face card={card} name={reading.name} retry={t.artRetry}/></div>
+      {art ?? <div className={daily.turned ? 'aura turned' : 'aura'}><Face card={card} name={reading.name} retry={t.artRetry}/></div>}
       <article>
         <p className="folio">{record.date}　✦　{themes[record.theme][locale]}</p>
-        <Heading>{reading.name}</Heading>
+        <Heading key={record.date}>{reading.name}</Heading>
         <p className="emotion-label">{profiles[record.profile].label[locale]}</p>
         <p className="reading-keywords">{other.name}　·　{reading.keywords}</p>
         <p>{reading.symbolism}</p>
@@ -90,7 +81,7 @@ function Reading({daily,locale,record,detail}: Props & {record:Day;detail:boolea
     {detail && <section className="history">
       <h2>{t.history}</h2>
       {history.map(day=><button className="text-control" key={day.date} aria-current={day===record ? 'date' : undefined}
-        onClick={()=>daily.go(`archive/${day.date}`,true)}>{day.date} · {themes[day.theme][locale]}</button>)}
+        onClick={()=>daily.go(archiveView(daily.archive?.layer ?? 'solo',card.number,day.date),true)}>{day.date} · {themes[day.theme][locale]} · {day.contentVersion}</button>)}
     </section>}
     <div className="reading-actions">
       {!detail && !daily.unsaved && !daily.library.unavailable && <Button onClick={()=>daily.go(`archive/${record.date}`)}>{t.see}</Button>}
@@ -105,17 +96,32 @@ function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boo
   const [exportFailed, setExportFailed] = useState(false);
   const slots = collection(daily.library.records);
   const total = slots.filter(s=>s.history.length).length;
-  const [grid,setGrid] = useState(false);
+  const grid=daily.archive?.layer==='overview';
   const newest=daily.library.records.find(d=>d.date===daily.lastViewed) ?? daily.library.records[0];
   const start=Math.max(0,slots.findIndex(s=>s.card.id===newest?.cardId));
+  const album=useAlbum(daily,slots,start,locale,animate,onGallery);
+  const {slot}=album;
+  if (daily.archive?.detail || daily.record) {
+    const art=<DetailArt {...album}/>;
+    if(daily.record) return <Reading daily={daily} locale={locale} record={daily.record} art={art}/>;
+    return <section className="reading"><div className="reading-layout">
+      {art}
+      <article>
+        <p className="folio">{slot.card.numeral}　✦　{t.locked}</p>
+        <Heading key={slot.card.id}>{slot.card[locale].name}</Heading>
+        <p>{daily.library.unavailable ? t.unavailable : t.waiting}</p>
+        {daily.library.unavailable && <Button onClick={daily.refresh}>{t.retryRead}</Button>}
+      </article>
+    </div></section>;
+  }
   return <section className={grid ? 'archive' : 'archive hall'}>
     <div className="hall-heading">
       <Heading>{t.archive}</Heading>
       <p>{total} / 22 {t.collected}</p>
     </div>
     <div className="archive-switch">
-      <button aria-pressed={!grid} onClick={()=>setGrid(false)}>{t.gallery}</button>
-      <button aria-pressed={grid} onClick={()=>setGrid(true)}>{t.overview}</button>
+      <button aria-pressed={!grid} onClick={()=>{if(grid) daily.go('archive',true);}}>{t.gallery}</button>
+      <button aria-pressed={grid} onClick={()=>{if(!grid) daily.go(archiveView('overview',0),true);}}>{t.overview}</button>
     </div>
     <div className="archive-status">
     {daily.library.unavailable ? <><p role="alert">{t.unavailable}</p><Button onClick={daily.refresh}>{t.retryRead}</Button></>
@@ -126,32 +132,23 @@ function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boo
         </>
       : total===0 && <p>{t.empty}</p>}
     </div>
-    {!grid ? <Passage onGallery={onGallery} slots={slots} locale={locale} animate={animate} start={start}
-      open={i=>daily.go(`archive/${slots[i].history[0].date}`)}
+    {!grid ? <Passage onGallery={onGallery} slots={slots} locale={locale} animate={animate} start={album.index}
+      closeUp={daily.archive?.layer==='hall'} open={album.open}
       face={({card,history})=><Face card={card} name={history[0].reading[locale].name}/>}/>
-      : <div className="archive-grid">
-      {slots.map(({card,history})=>{
-        const last = history[0];
-        return <button key={card.id} disabled={!last} onClick={()=>daily.go(`archive/${last.date}`)}
-          aria-label={card.numeral+' '+(last ? last.reading[locale].name : t.locked)}>
-          {last ? <Face card={card} name={last.reading[locale].name}/> : <span>{card.numeral}</span>}
-          <small>{last ? last.date : t.locked}</small>
-        </button>;
-      })}
-    </div>}
+      : <AlbumGrid {...album}/>}
   </section>;
 }
 
 export function DailyScene({daily,locale,view,animate,cue,onGallery}: Props & Gallery & {view:View;animate:boolean;cue:(id:string)=>void}) {
   const props = {daily,locale};
   return <div className="daily-scene">
-    {view==='archive' ? <Archive onGallery={onGallery} {...props} animate={animate}/> :
+    {view.startsWith('archive') ? <LayoutGroup id="archive"><Archive onGallery={onGallery} {...props} animate={animate}/></LayoutGroup> :
       (view==='draw' || daily.covered) && daily.draft ?
         <WindFan daily={daily} locale={locale} animate={animate} cue={cue}>
           <Heading>{dailyCopy[locale].draw}</Heading>
           <Notice {...props}/>
         </WindFan> :
       !daily.record ? <Heading>{dailyCopy[locale].missing}</Heading> :
-      <Reading {...props} record={daily.record} detail={view.startsWith('archive/')} />}
+      <Reading {...props} record={daily.record} />}
   </div>;
 }

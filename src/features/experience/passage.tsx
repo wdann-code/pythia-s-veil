@@ -8,7 +8,7 @@ import type { Locale } from '@/domain/experience';
 type Slots = ReturnType<typeof collection>;
 type Props = {
   onGallery?:(id?:Profile)=>void;
-  slots: Slots; locale: Locale; animate: boolean; start: number;
+  slots: Slots; locale: Locale; animate: boolean; start: number; closeUp: boolean;
   open: (index:number) => void; face: (slot:Slots[number]) => ReactNode;
 };
 const rows = 11;
@@ -83,7 +83,7 @@ function paint(room:HTMLDivElement, camera:Camera) {
 }
 
 
-function Seal({number,numeral}:{number:number;numeral:string}) {
+export function Seal({number,numeral}:{number:number;numeral:string}) {
   return <div className="seal" aria-hidden="true">
     <svg viewBox="0 0 200 328" fill="none" stroke="currentColor">
       <path d="M10 318V101a90 90 0 0 1 180 0v217Z M17 310V101a83 83 0 0 1 166 0v209Z"/>
@@ -100,12 +100,14 @@ function Seal({number,numeral}:{number:number;numeral:string}) {
   </div>;
 }
 
-export function Passage({slots,locale,animate,start,open,face,onGallery}:Props) {
+export function Passage({slots,locale,animate,start,closeUp,open,face,onGallery}:Props) {
   const t = dailyCopy[locale];
   const room = useRef<HTMLDivElement>(null);
   const target = useRef(row(start));
-  const camera = useRef<Camera>({position:row(start)-(animate ? .22 : 0),focus:0,turn:0});
-  const [focus,setFocus] = useState<number|null>(null);
+  const camera = useRef<Camera>(closeUp
+    ? {position:row(start),focus:1,turn:side(start)}
+    : {position:row(start)-(animate ? .22 : 0),focus:0,turn:0});
+  const [focus,setFocus] = useState<number|null>(closeUp ? start : null);
   const [revision,wake] = useState(0);
   const drag = useRef<{x:number;y:number;start:number;id:number}|null>(null);
   const moved = useRef(false);
@@ -144,6 +146,11 @@ export function Passage({slots,locale,animate,start,open,face,onGallery}:Props) 
     update(start);
     return ()=>cancelAnimationFrame(frame);
   },[animate,focus,revision]);
+
+  // paint() must reveal the selected portrait before focus can return to it.
+  useLayoutEffect(()=>{
+    if(closeUp && present) room.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll:true});
+  },[closeUp,present]);
 
   useEffect(()=>{
     const element = room.current!;

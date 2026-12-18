@@ -1,3 +1,5 @@
+import {archiveLocation,archiveView,restoreArchive} from '@/domain/archive';
+import {deck} from '@/domain/daily';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { dailyRepository, type Library, type Resolution } from '@/adapters/daily';
 import type { NavigationPort } from '@/adapters/platform/navigation';
@@ -9,6 +11,7 @@ type Issue = Exclude<Resolution['status'], 'existing'|'saved'|'unsaved'> | 'rest
 type Draft = { date: string; theme: Theme };
 
 export function useDaily(view: View, navigation: NavigationPort, restore: (view: View) => void) {
+  const previousView=useRef(view);
   const [library, setLibrary] = useState(empty);
   const [today, setToday] = useState('');
   const [theme, setTheme] = useState<Theme>('open');
@@ -41,7 +44,8 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
   }, []);
   const visit = useCallback((target: View) => {
     generation.current++;
-    if (target.startsWith('archive/')) setLastViewed(target.split('/')[1]);
+    previousView.current=target;
+    if (target.startsWith('archive/') && !archiveLocation(target)) setLastViewed(target.split('/')[1]);
     setIssue(null);
     setTurned(false);
     setCovered(null);
@@ -54,7 +58,18 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
   useEffect(() => {
     function sync(view: View) {
       const {data, date} = refresh();
-      if (view === 'draw') {
+      const target=restoreArchive(previousView.current,view);
+      const location=archiveLocation(target);
+      if (location) {
+        const {date:day,index}=location;
+        if(day && !data.records.some(r=>r.date===day && r.cardId===deck[index].id)) {
+          view=archiveView('overview',index);
+          navigation.push(view,true);
+        } else if (target!==view) {
+          view=target;
+          navigation.push(view,true);
+        }
+      } else if (view === 'draw') {
         // A history entry alone cannot restore an unconfirmed intention.
         view = data.records.some(r => r.date === date) ? 'reading/'+date as View : 'selection';
         navigation.push(view, true);
@@ -88,13 +103,19 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
     navigation.push(target, replace);
     visit(target);
   }
+  const archive=archiveLocation(view);
+  function collapse(){
+    if (!archive) {go('archive');return;}
+    if (!navigation.backLayer?.()) go(archiveView(archive.layer==='detail'?'overview':'hall',archive.index),true);
+  }
   const saved = (date: string) => library.records.find(r => r.date === date);
   const find = (date: string) => saved(date)
     ?? (library.unavailable ? verified.find(day=>day.date===date) : undefined)
     ?? (unsaved?.date === date ? unsaved : undefined);
   const current = find(today);
   const date = view.split('/')[1];
-  const record = date ? (view.startsWith('archive/') ? saved(date) : find(date)) : undefined;
+  const record = archive ? (archive.detail ? library.records.find(r=>r.cardId===deck[archive.index].id &&
+    (!archive.date || archive.date===r.date)) : undefined) : date ? (view.startsWith('archive/') ? saved(date) : find(date)) : undefined;
   const superseded = record && unsaved?.date === record.date && unsaved.id !== record.id;
   const problem = library.unavailable ? 'unavailable' : library.invalid.includes(today) ? 'corrupt' : null;
 
@@ -135,7 +156,7 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
     }
   }
 
-  return { library, lastViewed, today, current, theme, setTheme, draft, record, busy, begin, commit, go, refresh,
+  return { archive, collapse, library, lastViewed, today, current, theme, setTheme, draft, record, busy, begin, commit, go, refresh,
     unsaved: record !== undefined && record === unsaved, covered: record?.id === covered,
     reveal, turned, issue: superseded ? 'restored' : issue ?? (view === 'selection' ? problem : null) };
 }

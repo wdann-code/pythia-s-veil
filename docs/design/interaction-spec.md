@@ -2,6 +2,8 @@
 
 版本 0.2 · 2026-12-13。来源标签见 [design-system.md](design-system.md)。本文件是 [PRD](../product/prd.md) 的交互细化，不改变其业务范围。所有动画/手势数值均为 [P]。
 
+> 2026-12-17 用户确认的 M4 调整取代下文独立 Cover Flow 的相关要求。收藏主场景沿用星月回廊，总览直接打开详情。连续浏览后返回来源场景，定位最后查看的牌。详见[验收路径](../verification/m4/verification.md)。
+
 ## 1. 通用状态与业务不变量
 
 体验顺序 [A]：Entrance → Ritual Selection（模式+意图）→ Card Drawing → Revelation & Reading；Archive 可从仪式入口和结果访问，并可返回原阅读。

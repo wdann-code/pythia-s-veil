@@ -1,0 +1,64 @@
+/* An enamel back for undiscovered cards. The face is never drawn underneath. */
+.album-frame {
+  width:100%; aspect-ratio:3/5; position:relative;
+  container-type:inline-size;
+  border-radius:5% / 3%; box-shadow:0 12px 26px #40265624,0 2px 5px #6639781c;
+}
+.album-frame .seal {
+  display:grid; place-items:center; color:#665178;
+  border:1px solid #fffefa; overflow:hidden;
+  background:radial-gradient(ellipse at 26% 20%, #fffbed, transparent 40%),
+    radial-gradient(ellipse at 95% 67%,#f6e4e5 0,transparent 54%),
+    linear-gradient(138deg,#edeaf5,#d7e9eb 27%,#dfd5e8 58%,#ffeedb 83%,#dfd6f2);
+  box-shadow:inset 0 0 12px #fffcf5;
+}
+.album-frame .seal::before {
+  content:''; position:absolute; inset:0; background:url('/assets/prototype/nacre-study.svg') center/cover;
+  mix-blend-mode:multiply; opacity:.22;
+}
+.album-frame .seal svg { inset:3%; width:94%; stroke-width:1.15; opacity:.61; }
+.album-frame .seal span { font:12cqw/1.2 Georgia,serif; }
+.album-frame .daily-face { width:100%; height:100%; padding:4% 4% 19%; border-radius:inherit; }
+.album-frame .daily-face strong { font-size:9cqw; bottom:2.6%; }
+.album-frame .daily-face span { font-size:11cqw; }
+.album-frame .daily-face img { display:block; }
+.album-frame > .text-control { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--surface); }
+.archive-grid button:nth-child(3n) .seal { background-position:bottom; background-size:140% 130%; }
+.archive-grid button:nth-child(3n+1) .seal { background-size:175%; }
+.archive-grid .album-frame { box-shadow:0 4px 15px #462a6125; }
+.archive-grid .daily-face { box-shadow:none; }
+.archive-grid .seal svg { opacity:.37; stroke-width:1.7; }
+.archive-grid .seal span { font-size:16cqw; top:76%; }
+.archive-grid button[data-unlocked=false] small { color:var(--muted); }
+.archive-grid button:focus-visible { outline-offset:3px; }
+[data-motion=flow] .archive-grid button { transition:transform .27s ease; }
+@media(hover:hover){[data-motion=flow] .archive-grid button:hover { transform:translateY(-5px); }}
+.archive:not(.hall) .hall-heading h1 { font-size:clamp(34px,5svh,60px); margin:0 auto 5px; }
+.archive:not(.hall) .hall-heading p { font-size:.92rem; letter-spacing:.06em; color:var(--muted); }
+.archive:not(.hall) .archive-status { text-wrap:balance; }
+.album-art .album-stage {
+  touch-action:pan-y pinch-zoom; user-select:none; cursor:grab; position:relative;
+  margin:auto; aspect-ratio:3/5; width:var(--width); translate:var(--swipe,0px) 0;
+}
+.album-frame .daily-face, .album-frame .seal { pointer-events:none; }
+[data-motion=flow] .album-art .album-stage:not([data-dragging]) { transition:translate .32s ease-out; }
+.album-nav { display:flex; align-items:center; justify-content:center; gap:20px; margin:4px auto; }
+.album-nav span { font:italic 1rem Georgia,serif; letter-spacing:.06em; color:var(--violet); }
+.album-nav button {
+  width:44px; height:44px; border:1px solid #74568370; border-radius:50%;
+  background:#fffcf655; font:20px/1 Georgia,serif; color:var(--violet);
+}
+.album-nav button:disabled { opacity:.4; }
+.album-nav button:enabled:hover { background:#fff7ec; }
+.album-art { --width:min(100%,300px); padding:18px 0; gap:16px; grid-template-columns:minmax(0,1fr); }
+.album-art .album-stage:focus-visible { outline:2px solid var(--action); outline-offset:5px; }
+.history { margin-top:22px; }
+.history button { display:block; margin:4px auto; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+  .album-art { --width:min(62vw,250px); gap:10px; }
+}
+@media(forced-colors:active) { .album-frame,.album-nav button { border:1px solid ButtonText; } }
+
+@media(max-height:700px) {
+  .album-nav { margin:0 auto; }
+}

@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createSound, defaults, readPreferences, savePreferences, type Mix, type Profile } from '@/adapters/sound';
 import type { Locale } from '@/domain/experience';
 
+function audible({music,effects}:Mix) {
+  return (music.enabled && music.volume>0) || (effects.enabled && effects.volume>0);
+}
+
 export function useSound(profile: Profile, restoreLocale: (locale: Locale) => void) {
   const player = useRef<ReturnType<typeof createSound> | null>(null);
   const [mix, setMix] = useState<Mix>(defaults);
@@ -31,8 +35,8 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
   const start = useCallback(async (settings: Mix = mix) => {
     const token = ++request.current;
     try {
-      const audible = settings.music.enabled || settings.effects.enabled;
-      if (audible && !document.hidden) {
+      const enabled = audible(settings) && !document.hidden;
+      if (enabled) {
         player.current ??= createSound({
           onFailure:setTrackFailed,
           onInterruption:()=>{
@@ -44,7 +48,7 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
         await player.current.start(settings,profile);
       } else await player.current?.suspend();
       if (token === request.current) {
-        setPlaying(audible);
+        setPlaying(enabled);
         setFailed(false);
       }
     } catch {
@@ -55,6 +59,12 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
       }
     }
   },[mix,profile,cancelPending]);
+
+  // A direct link can skip both entry buttons. Start in the gesture itself,
+  // once per player, including when a drag ends without a click.
+  function unlock() {
+    if (!player.current && !failed && audible(mix) && !document.hidden) void start();
+  }
 
   useEffect(() => { player.current?.target(profile); },[profile]);
   useEffect(() => {
@@ -88,7 +98,7 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
   function language(locale: Locale) {
     setUnsaved(!savePreferences({locale}));
   }
-  return {mix, update, language, unsaved, failed:failed||trackFailed, playing, start, cue};
+  return {mix, update, language, unsaved, failed:failed||trackFailed, playing, start, unlock, cue};
 }
 
 const labels = {
@@ -98,11 +108,13 @@ const labels = {
 
 export function SoundControls({sound,locale}: {sound:ReturnType<typeof useSound>;locale:Locale}) {
   const t=labels[locale];
+  const muted=!audible(sound.mix);
   return <>
     <button type="button" className="text-control sound-control" popoverTarget="sound" aria-label={t.title} title={t.title}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
         <path d="M10 5 5 9H2v6h3l5 4V5Z"/>
-        <path d={sound.playing ? "M15 8Q19 12 15 16 M18 5Q25 12 18 19" : "M16 9l6 6m0-6-6 6"}/>
+        {sound.playing ? <path d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/> :
+          (muted || sound.failed) && <path d="M16 9l6 6m0-6-6 6"/>}
       </svg>
     </button>
     <section popover="auto" id="sound" aria-label={t.title}>
@@ -119,7 +131,7 @@ export function SoundControls({sound,locale}: {sound:ReturnType<typeof useSound>
             onChange={e=>sound.update(bus,{volume:e.target.valueAsNumber/100})}/>
         </div>;
       })}
-      {(!sound.playing || sound.failed) && (sound.mix.music.enabled || sound.mix.effects.enabled) &&
+      {(!sound.playing || sound.failed) && !muted &&
         <button className="text-control" onClick={()=>sound.start()}>{sound.failed ? t.retry : t.start}</button>}
     </section>
   </>;

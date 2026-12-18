@@ -3,6 +3,7 @@
 @import './daily.css';
 @import './wind.css';
 @import './passage.css';
+@import './album.css';
 @import './threefold.css';
 
 * { box-sizing: border-box; }

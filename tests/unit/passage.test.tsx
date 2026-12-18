@@ -21,7 +21,7 @@ it.each([false, true])('keeps keyboard navigation and activation as portraits mo
   vi.stubGlobal('cancelAnimationFrame', () => { paintFrame = undefined; });
   const settle = () => act(() => paintFrame?.(performance.now() + 1_000));
 
-  render(<Passage slots={collection([])} locale="en" animate={animate} start={0} open={vi.fn()} face={() => null}/>);
+  render(<Passage slots={collection([])} locale="en" animate={animate} start={0} closeUp={false} open={vi.fn()} face={() => null}/>);
   settle();
   const hall = screen.getByRole('region', {name:'Gallery'});
   const original = within(hall).getAllByRole('button')[0];

@@ -1,6 +1,49 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
-test.use({ reducedMotion: 'reduce' });
+test.use({ reducedMotion: 'reduce', hasTouch: true });
+
+async function musicProbe(page:Page) {
+  await page.addInitScript(()=>{
+    const loops:AudioBufferSourceNode[]=[];
+    const start=AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start=function(...args){
+      start.apply(this,args);
+      if(this.loop) loops.push(this);
+    };
+    Object.assign(window,{musicLoops:()=>loops.map(node=>node.context.state)});
+  });
+  return ()=>page.evaluate(()=>Reflect.get(window,'musicLoops')());
+}
+
+test('direct archive entry and reload unlock music on first interaction without moving a slider',async({page})=>{
+  const music=await musicProbe(page);
+  await page.goto('/#archive');
+  const portrait=page.locator('.portrait:visible').first();
+  await expect(portrait).toBeVisible();
+  expect(await music()).toEqual([]);
+  await portrait.click();
+  await expect.poll(music).toEqual(['running']);
+  await page.reload();
+  await page.locator('.passage').press('ArrowRight');
+  await expect.poll(music).toEqual(['running']);
+  await page.getByRole('button',{name:'Sound settings'}).click();
+  await expect(page.getByRole('slider',{name:'Music'})).toHaveValue('35');
+  await page.getByRole('checkbox',{name:'Music'}).uncheck();
+  await page.reload();
+  await portrait.click();
+  await page.getByRole('button',{name:'Sound settings'}).click();
+  await expect(page.getByRole('checkbox',{name:'Music'})).not.toBeChecked();
+  await expect(page.getByRole('button',{name:'Start audio'})).toHaveCount(0);
+  expect(await music()).toEqual([]);
+});
+
+test('a first tap on the speaker starts enabled music and keeps the volume controls accessible',async({page})=>{
+  const music=await musicProbe(page);
+  await page.goto('/#archive');
+  await page.getByRole('button',{name:'Sound settings'}).tap();
+  await expect(page.getByRole('slider',{name:'Music'})).toHaveValue('35');
+  await expect.poll(music).toEqual(['running']);
+});
 
 test('a gesture starts test audio, the reveal crossfades once, and preferences survive reload', async ({page}) => {
   await page.addInitScript(() => {
@@ -33,8 +76,9 @@ test('a gesture starts test audio, the reveal crossfades once, and preferences s
   const probe = () => page.evaluate(()=>Reflect.get(window,'probe')());
   const button = (name:string)=>page.getByRole('button',{name,exact:true});
   await page.goto('/#ritual');
-  await button('Sound settings').click();
+  await expect(button('Sound settings')).toBeVisible();
   expect((await probe()).loops).toBe(0);
+  await button('Sound settings').click();
   await page.getByRole('checkbox',{name:'Music'}).uncheck();
   await expect(page.getByRole('checkbox',{name:'Sound effects'})).toBeChecked();
   await page.getByRole('checkbox',{name:'Music'}).check();
@@ -71,9 +115,11 @@ test('a gesture starts test audio, the reveal crossfades once, and preferences s
   await button('总览').click();
   await expect(root).toHaveAttribute('data-profile','serenity');
   await page.reload();
+  await expect(button('声音设置')).toBeVisible();
+  expect(await probe()).toMatchObject({loops:0,bells:0});
   await button('声音设置').click();
   await expect(page.getByRole('slider',{name:'背景音乐'})).toHaveValue('36');
-  expect(await probe()).toMatchObject({loops:0,bells:0});
+  await expect.poll(probe).toMatchObject({loops:1,bells:0,playing:true});
 });
 
 test('blocked audio and damaged preferences cannot block a reading', async ({page})=>{

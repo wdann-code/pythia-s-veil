@@ -32,7 +32,7 @@ function Scene({ children, animate, name }: { children: ReactNode; animate: bool
   </motion.section>;
 }
 
-function Entrance({ hasEntered, animate, start }: { animate: boolean; hasEntered: boolean; start: () => void }) {
+function Entrance({ hasEntered, animate }: { animate: boolean; hasEntered: boolean }) {
   const { locale } = useContext(StateContext), send = useContext(DispatchContext), t = copy[locale];
   const enter = useRef<HTMLButtonElement>(null);
   const present = useIsPresent();
@@ -45,13 +45,13 @@ function Entrance({ hasEntered, animate, start }: { animate: boolean; hasEntered
     </div>
     <EntranceArt animate={animate} />
     <div className="entrance-action">
-      <Button ref={enter} onClick={() => { start(); send({ type: 'ENTER' }); }}>{t.enter}<span className="button-arrow" aria-hidden="true">↗</span></Button>
+      <Button ref={enter} onClick={() => send({ type: 'ENTER' })}>{t.enter}<span className="button-arrow" aria-hidden="true">↗</span></Button>
       <p>{t.invitation}</p>
     </div>
   </>;
 }
 
-function Selection({ animate, daily, start }: { animate: boolean; daily: Daily; start:()=>void }) {
+function Selection({ animate, daily }: { animate: boolean; daily: Daily }) {
   const state = useContext(StateContext), send = useContext(DispatchContext), t = copy[state.locale];
   const heading = useRef<HTMLHeadingElement>(null);
   const present = useIsPresent();
@@ -78,9 +78,9 @@ function Selection({ animate, daily, start }: { animate: boolean; daily: Daily; 
     </fieldset>
     {state.mode==='threefold' ? <div className="selection-action">
       <Intentions daily={daily} locale={state.locale}/>
-      <Button onClick={()=>{start();daily.go('threefold');}}>{t.begin}</Button>
+      <Button onClick={()=>daily.go('threefold')}>{t.begin}</Button>
       <p>{threefoldCopy[state.locale].hint}</p>
-    </div> : <DailyAction daily={{...daily,begin:()=>{start();daily.begin();}}} locale={state.locale} selected={state.mode==='daily'} />}
+    </div> : <DailyAction daily={daily} locale={state.locale} selected={state.mode==='daily'} />}
   </div>;
 }
 
@@ -109,8 +109,8 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
   const daily = useDaily(state.view, navigation, restore);
   const spread=state.view.startsWith('threefold/') ? oracle.session?.result : undefined;
   const [gallery,setGallery]=useState<Profile>();
-  const visibleProfile=state.view==='archive' ? gallery : spread?.revealed===3 ? spread.profile : undefined;
-  const config = deriveExperience(state, reduced, visibleProfile ?? (daily.covered || state.view.startsWith('threefold') ? undefined : daily.record?.profile));
+  const visibleProfile=state.view==='archive' || daily.archive ? gallery : spread?.revealed===3 ? spread.profile : undefined;
+  const config = deriveExperience(state, reduced, visibleProfile ?? (daily.archive || daily.covered || state.view.startsWith('threefold') ? undefined : daily.record?.profile));
   const restoreLocale = useCallback((locale: ExperienceState['locale']) => send({type:'SET_LOCALE',locale}), [send]);
   const sound = useSound(config.profile, restoreLocale);
   function changeLocale(locale: ExperienceState['locale']) {
@@ -121,11 +121,17 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
   const t = copy[state.locale];
   const labels = dailyCopy[state.locale];
   const selection = state.view === 'selection';
-  const detail = state.view.startsWith('archive/');
-  const readingLink=state.view==='archive' ? oracle.returnTo : null;
+  const detail = daily.archive?.detail ?? state.view.startsWith('archive/');
+  const readingLink=state.view.startsWith('archive') ? oracle.returnTo : null;
   const scene = daily.covered ? 'draw' : state.view.split('/')[0];
   return <StateContext value={state}><DispatchContext value={send}>
     <div className="experience" data-motion={config.animate ? 'flow' : 'still'}
+      onPointerUpCapture={e=>{if(e.isTrusted && e.isPrimary && e.button===0) sound.unlock();}}
+      onClickCapture={e=>{if(e.isTrusted) sound.unlock();}}
+      onKeyDownCapture={e=>{
+        if(e.isTrusted && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey &&
+          ['Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) sound.unlock();
+      }}
       style={{
         '--light':config.emotion.atmosphere.color,
         '--intensity':config.emotion.atmosphere.intensity,
@@ -136,8 +142,8 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
       <div className="environment" aria-hidden="true"><div className="window-light" /><div className="floor-shadow" /><div className="atmosphere-grain" /></div>
       <header className="toolbar">
         <div>{state.view !== 'entrance' && <button className="text-control back-control" disabled={daily.busy}
-          onClick={() => daily.go(selection ? 'entrance' : detail ? 'archive' : readingLink ?? 'selection')}>
-          <span aria-hidden="true">←</span> {selection ? t.back : detail ? labels.toArchive : readingLink ? threefoldCopy[state.locale].back : labels.back}</button>}
+          onClick={() => detail ? daily.collapse() : daily.go(selection ? 'entrance' : readingLink ?? 'selection')}>
+          <span aria-hidden="true">←</span> {selection ? t.back : daily.archive?.layer==='detail' ? labels.toGrid : detail ? labels.toArchive : readingLink ? threefoldCopy[state.locale].back : labels.back}</button>}
           {selection && <button className="text-control archive-link" onClick={() => daily.go('archive')}>{labels.archive}</button>}
         </div>
         <nav aria-label={state.locale === 'en' ? 'Experience settings' : '体验设置'}>
@@ -152,17 +158,17 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
       </header>
       <main id="main" className="stage">
         <AnimatePresence initial={false}>
-          {state.view === 'entrance' ? <Scene key="entrance" name="entrance" animate={config.animate}><Entrance animate={config.animate} hasEntered={hasEntered} start={sound.start} /></Scene>
+          {state.view === 'entrance' ? <Scene key="entrance" name="entrance" animate={config.animate}><Entrance animate={config.animate} hasEntered={hasEntered} /></Scene>
             : selection ? <Scene key="selection" name="selection" animate={config.animate}>
-              <Selection animate={config.animate} daily={daily} start={sound.start} />
-            </Scene> : <Scene key={daily.covered ? 'draw' : state.view} name={scene} animate={config.animate}>
+              <Selection animate={config.animate} daily={daily} />
+            </Scene> : <Scene key={scene==='archive' ? scene : daily.covered ? 'draw' : state.view} name={scene} animate={config.animate}>
               {scene==='threefold' ?
                 <ThreefoldScene daily={daily} oracle={oracle} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue}/> :
                 <DailyScene onGallery={setGallery} daily={daily} view={state.view} locale={state.locale} animate={config.animate} cue={sound.cue} />}
             </Scene>}
         </AnimatePresence>
       </main>
-      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M3</span></footer>
+      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M4</span></footer>
     </div>
   </DispatchContext></StateContext>;
 }

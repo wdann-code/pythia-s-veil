@@ -1,5 +1,6 @@
 export const dailyCopy = {
   en: {
+    previous:'Previous card', next:'Next card', toGrid:'Back to overview', collectedCard:'Collected',
     archive: 'The Archive', see: 'View in Archive', back: 'Return to ritual', toArchive: 'Back to archive',
     today: 'View today’s reading', intent: 'What would you like to explore?',
     hint: 'One reading each day, kept in this browser.', draw: 'Draw your card',
@@ -23,6 +24,7 @@ export const dailyCopy = {
     restored: 'Your existing reading for this day has been restored.',
   },
   'zh-CN': {
+    previous:'上一张牌', next:'下一张牌', toGrid:'返回总览', collectedCard:'已收藏',
     archive: '我的收藏', see: '查看收藏', back: '返回仪式', toArchive: '返回收藏',
     today: '查看今日指引', intent: '此刻，你想探索什么？',
     hint: '每天一张牌，保存在当前浏览器中。', draw: '选择一张牌',

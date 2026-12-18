@@ -71,16 +71,8 @@
 .history [aria-current] { text-decoration: underline; text-underline-offset: 6px; }
 .archive-grid { display: grid; grid-template-columns: repeat(11,1fr); gap: 24px 14px; margin: 40px auto; max-width: 1440px; }
 .archive-grid button { min-width: 0; }
-.archive-grid button:disabled { cursor: default; }
-.archive-grid button > span, .archive-grid .daily-face { display: grid; place-items: center; width: 100%; aspect-ratio: 3/5;
-  border-radius: 8px; border: 1px solid #fffcef; box-shadow: 0 4px 16px #442b6721; }
-.archive-grid button > span { color: #776481; font: 20px Georgia,serif; background: linear-gradient(142deg,#fffef577,#c3d5df80,#efdeed9c,#fff7efab); }
-.archive-grid .daily-face { padding: 5% 5% 30%; }
-.archive-grid .daily-face img { position: absolute; inset: 5%; height: 74%; width: 90%; }
-.archive-grid .daily-face strong { font: 12px/1.1 var(--font-body); overflow-wrap: anywhere; }
-.archive-grid .daily-face span { font-size: 16px; }
-.archive-grid small { display: block; margin-top: 8px; font-size: 12px; }
-.archive-grid button:enabled:hover { transform: translateY(-4px); }
+.archive-grid small { display:block; margin-top:9px; font: .85rem/1.35 var(--font-body); overflow-wrap:anywhere; }
+.archive-grid button { align-self:start; }
 @media(max-width:1199px) { .archive-grid { grid-template-columns: repeat(8,1fr); } }
 @media(max-width:1023px) { .archive-grid { grid-template-columns: repeat(6,1fr); } }
 @media(max-width:760px) {
@@ -90,11 +82,11 @@
   .reading-layout { display: flex; flex-direction: column; }
   .aura { width: min(88%,320px); padding: 24px 0 36px; }
   .reading article { font-size: 16px; }
-  .archive-grid { grid-template-columns: repeat(4,1fr); gap: 20px 9px; }
+
   .archive-grid small { font-size: 11px; }
   .intentions span { font-size: 14px; }
 }
-@media(max-width:420px) { .archive-grid .daily-face strong { font-size: 10px; } }
+@media(max-width:639px) { .archive-grid { grid-template-columns: repeat(4,1fr); gap: 20px 9px; } }
 @media(max-width:359px) { .archive-grid { grid-template-columns: repeat(3,1fr); } }
 [data-motion=still] .daily-scene * { animation: none; scroll-behavior: auto; }
 @media(forced-colors:active) {

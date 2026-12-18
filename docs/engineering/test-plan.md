@@ -2,6 +2,8 @@
 
 版本 0.1 · 2026-12-10。当前没有应用或测试依赖；以下均为**待实现的测试契约**，不是已通过结果。设计验收用例 I01–I14 位于 [interaction-spec](../design/interaction-spec.md)。
 
+> 2026-12-17 用户确认的 M4 调整取代下文独立 Cover Flow 的相关要求。收藏主场景沿用星月回廊，总览直接打开详情。连续浏览后返回来源场景，定位最后查看的牌。详见[验收路径](../verification/m4/verification.md)。
+
 ## 1. 分层与确定性
 
 - Unit / Vitest Node：Tarot、Reading、Ritual reducer、Emotion selector、Archive 投影、校验/迁移。禁止依赖 DOM、真实时间或真实随机。

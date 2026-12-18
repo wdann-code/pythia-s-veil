@@ -2,6 +2,8 @@
 
 版本 0.1 · 2026-12-10 · 设计契约。2026-12-11 已实现 M1-A 入口与最小选择层；下述完整仪式、存储与音频契约尚未全部实现，见 implementation-plan。选型理由/外部来源见 [decisions.md](decisions.md)，实施边界见 [implementation-plan.md](implementation-plan.md)。视觉数值只引用 [design-system](../design/design-system.md)，此处不复制 tokens。
 
+> 2026-12-17 用户确认的 M4 调整取代下文独立 Cover Flow 的相关要求。收藏主场景沿用星月回廊，总览直接打开详情。连续浏览后返回来源场景，定位最后查看的牌。详见[验收路径](../verification/m4/verification.md)。
+
 ## 1. Emotion as State, Not Decoration
 
 `RitualState + committed result + versioned EmotionProfile + user preferences → ExperienceConfig`。

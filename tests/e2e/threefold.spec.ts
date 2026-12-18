@@ -112,7 +112,7 @@ test('ordered picks, cancellation, a single confirmation, bilingual reveal and l
   expect(await session(page)).toEqual({...first,revealed:3});
   await button(page,'我的收藏').click();
   await button(page,'总览').click();
-  await expect(page.locator('.archive-grid button:disabled')).toHaveCount(22);
+  await expect(page.locator('.archive-grid button[data-unlocked=false]')).toHaveCount(22);
   await page.goBack();
   await expect(page.locator('article')).toHaveCount(3);
   await button(page,'重新抽牌').click();

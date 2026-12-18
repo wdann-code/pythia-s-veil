@@ -35,8 +35,8 @@ test('two tabs, one daily result, bilingual snapshot and archive after reload',a
   await expect(page.locator('.passage')).toBeVisible();
   await button(page,'总览').click();
   await expect(page.locator('.archive-grid > *')).toHaveCount(22);
-  await expect(page.locator('.archive-grid button:enabled')).toHaveCount(1);
-  await page.locator('.archive-grid button:enabled').click();
+  await expect(page.locator('.archive-grid button[data-unlocked=true]')).toHaveCount(1);
+  await page.locator('.archive-grid button[data-unlocked=true]').click();
   await expect(page.getByRole('article').getByText(day.reading['zh-CN'].reflection,{exact:true})).toBeVisible();
   await button(page,'返回仪式').click();
   await button(page,'查看今日指引').click();
@@ -107,7 +107,7 @@ test('missing links return to selection and damaged records stay locked and expo
   await button(page,'The Archive').click();
   await expect(page.locator('.passage .daily-face')).toHaveCount(0);
   await button(page,'Overview').click();
-  await expect(page.locator('.archive-grid button:disabled')).toHaveCount(22);
+  await expect(page.locator('.archive-grid button[data-unlocked=false]')).toHaveCount(22);
   await expect(page.locator('.archive-grid img')).toHaveCount(0);
   const download=page.waitForEvent('download');
   await button(page,'Export unreadable entries').click();
