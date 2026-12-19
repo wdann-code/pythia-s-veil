@@ -87,3 +87,25 @@
   .hall .archive-switch button { min-height:38px; }
   .hall:has([aria-pressed=true].portrait) .archive-status { display:none; }
 }
+
+/* The corridor consumes vertical drags. Keep both sets of controls on screen
+   in landscape so that reaching them never depends on scrolling the room. */
+@media (orientation:landscape) and (max-height:620px) {
+  .experience:has(.scene-archive[aria-hidden=false] .hall) .toolbar {
+    padding:2px 12px; min-height:48px; gap:0;
+    & > div { flex-basis:auto; }
+  }
+  .archive.hall { height:max(240px,calc(100svh - 52px)); }
+  .hall .hall-heading { top:0; display:flex; justify-content:center; align-items:center; gap:14px; }
+  .hall .hall-heading h1 { font-size:24px; line-height:1.35; }
+  .hall .hall-heading p { margin:0; font-size:12px; }
+  .hall .portrait { top:47%; }
+  .hall .archive-switch { left:2%; bottom:3px; transform:none; }
+  .hall .archive-switch button { min-width:76px; min-height:44px; font-size:14px; padding-inline:10px; }
+  .hall .hall-hint {
+    left:auto; right:2%; bottom:3px; transform:none; width:fit-content; max-width:calc(96% - 170px);
+    font-size:13px; min-height:46px; line-height:1.25; gap:8px; text-wrap:balance;
+  }
+  .hall .hall-hint .veil-button { padding:6px 14px; font-size:15px; }
+  .hall .archive-status { top:13%; }
+}

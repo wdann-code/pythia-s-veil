@@ -164,12 +164,17 @@ async function renderLoop(ctx:AudioContext,id:Profile,signal:AbortSignal) {
   }
 }
 
-function fade(ctx: AudioContext, gain: AudioParam, target: number, duration: number) {
+function fade(ctx: AudioContext, gain: AudioParam, target: number, duration: number, from = gain.value) {
   const now = ctx.currentTime;
-  const value = gain.value;
+  gain.cancelScheduledValues(now);
+  gain.setValueAtTime(from, now);
+  gain.linearRampToValueAtTime(target, now + duration);
+}
+
+function setGain(ctx: AudioContext, gain: AudioParam, value: number) {
+  const now = ctx.currentTime;
   gain.cancelScheduledValues(now);
   gain.setValueAtTime(value, now);
-  gain.linearRampToValueAtTime(target, now + duration);
 }
 
 type Voice = {id:Profile; source:AudioBufferSourceNode; node:GainNode};
@@ -189,7 +194,10 @@ export function createSound({load=renderLoop,onFailure,onInterruption}:Options={
   const voices = new Map<Profile,Voice>();
   const chimes = new Set<AudioBufferSourceNode>();
   let bell:AudioBuffer | undefined;
-  let effectsEnabled=false, musicEnabled=false;
+  let effectsEnabled=false, musicVolume=0;
+  let requestedProfile:Profile | undefined;
+  let resumeAttempt:AbortController | undefined;
+  let suspension:Promise<void> | undefined;
   let controller:AbortController | undefined;
   let pending:Profile | undefined;
   let active:Profile | undefined;
@@ -217,18 +225,40 @@ export function createSound({load=renderLoop,onFailure,onInterruption}:Options={
     pending=undefined;
   }
   function quiet() {
-    musicEnabled=effectsEnabled=false;
+    resumeAttempt?.abort();
+    musicVolume=0;
+    effectsEnabled=false;
     cancelLoad();
     stopChimes();
-    music.gain.cancelScheduledValues(ctx.currentTime);
-    music.gain.setValueAtTime(0,ctx.currentTime);
+    setGain(ctx,music.gain,0);
+    setGain(ctx,effects.gain,0);
   }
   ctx.onstatechange=()=>{
     // Safari can interrupt output without a visibility change.
-    if (ctx.state==='running' || !(musicEnabled || effectsEnabled)) return;
+    if (ctx.state==='running' || !(musicVolume || effectsEnabled)) return;
     quiet();
     onInterruption?.();
   };
+  async function resume(signal:AbortSignal) {
+    let timeout:number | undefined;
+    let cancel:(()=>void) | undefined;
+    try {
+      const deadline=new Promise<void>((resolve,reject)=>{
+        cancel=()=>resolve();
+        signal.addEventListener('abort',cancel,{once:true});
+        timeout=window.setTimeout(()=>reject(new Error('Audio resume timed out')),2000);
+      });
+      // On a quick return the context can still report running while a
+      // previous suspend is in flight. Both waits share one deadline.
+      if (suspension) await Promise.race([suspension,deadline]);
+      if (signal.aborted) return;
+      await Promise.race([ctx.resume(),deadline]);
+      if (!signal.aborted && ctx.state!=='running') throw new Error('Audio context did not resume');
+    } finally {
+      window.clearTimeout(timeout);
+      if (cancel) signal.removeEventListener('abort',cancel);
+    }
+  }
   function crossfade(id:Profile, buffer?:AudioBuffer) {
     let next=voices.get(id);
     if (!next && buffer) {
@@ -258,15 +288,22 @@ export function createSound({load=renderLoop,onFailure,onInterruption}:Options={
     }
     if (!next) return;
     window.clearTimeout(retire);
-    const duration=active ? profiles[id].audio.crossfade : .4;
+    const { energy, crossfade:duration } = profiles[id].audio;
+    if (!active) {
+      active=id;
+      setGain(ctx,next.node.gain,energy);
+      fade(ctx,music.gain,musicVolume,.4,0);
+      return;
+    }
     active=id;
     for(const voice of voices.values()) {
-      fade(ctx,voice.node.gain,voice===next ? profiles[id].audio.energy : 0,duration);
+      fade(ctx,voice.node.gain,voice===next ? energy : 0,duration);
       if (voice!==next) retire=window.setTimeout(()=>stop(voice),duration*1000+20);
     }
   }
   function target(id:Profile) {
-    if (!musicEnabled || pending===id) return;
+    requestedProfile=id;
+    if (!musicVolume || pending===id) return;
     cancelLoad();
     if (id===active) { onFailure?.(false); return; }
     if (voices.has(id)) {
@@ -293,20 +330,37 @@ export function createSound({load=renderLoop,onFailure,onInterruption}:Options={
   return {
     target,
     async start(mix: Mix, profile: Profile) {
-      const resume=ctx.state!=='running';
-      const enabling=resume || !musicEnabled;
+      resumeAttempt?.abort();
+      requestedProfile=profile;
+      if (suspension || ctx.state!=='running') {
+        quiet();
+        const attempt=new AbortController();
+        resumeAttempt=attempt;
+        try {
+          await resume(attempt.signal);
+          if (attempt.signal.aborted) return;
+        } finally {
+          if (resumeAttempt===attempt) resumeAttempt=undefined;
+        }
+      }
+      const id=requestedProfile;
+      const wasMuted=musicVolume===0;
       effectsEnabled=mix.effects.enabled && mix.effects.volume>0;
-      musicEnabled=mix.music.enabled && mix.music.volume>0;
+      musicVolume=mix.music.enabled ? mix.music.volume : 0;
       if (!effectsEnabled) stopChimes();
-      if (enabling) {
-        music.gain.cancelScheduledValues(ctx.currentTime);
-        music.gain.setValueAtTime(0,ctx.currentTime);
-        music.gain.linearRampToValueAtTime(musicEnabled ? mix.music.volume : 0,ctx.currentTime+.4);
-      } else fade(ctx,music.gain,musicEnabled ? mix.music.volume : 0,.05);
+      if (musicVolume && wasMuted) {
+        setGain(ctx,music.gain,0);
+        window.clearTimeout(retire);
+        for (const voice of voices.values()) {
+          if (voice.id===id) setGain(ctx,voice.node.gain,profiles[id].audio.energy);
+          else stop(voice);
+        }
+        active=voices.has(id) ? id : undefined;
+        if (active) music.gain.linearRampToValueAtTime(musicVolume,ctx.currentTime+.4);
+      } else fade(ctx,music.gain,active ? musicVolume : 0,.05);
       fade(ctx,effects.gain,effectsEnabled ? mix.effects.volume : 0,.04);
-      if (musicEnabled) target(profile);
+      if (musicVolume) target(id);
       else { cancelLoad(); onFailure?.(false); }
-      if (resume) await ctx.resume();
     },
     reveal() {
       if (!effectsEnabled || ctx.state !== 'running') return;
@@ -325,7 +379,7 @@ export function createSound({load=renderLoop,onFailure,onInterruption}:Options={
     },
     suspend() {
       quiet();
-      return ctx.suspend();
+      return suspension ??= ctx.suspend().finally(()=>{suspension=undefined;});
     },
     close() {
       ctx.onstatechange=null;

@@ -14,7 +14,7 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
   const [unsaved,setUnsaved] = useState(false);
   const [playing, setPlaying] = useState(false);
   const request = useRef(0);
-  const cancelPending = useCallback(() => { request.current++; },[]);
+  const cancelPending = useCallback(() => ++request.current,[]);
   useEffect(() => {
     function restore() {
       const prefs = readPreferences();
@@ -53,7 +53,11 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
       }
     } catch {
       if (token === request.current) {
-        void player.current?.suspend().catch(()=>{});
+        // A stalled context can keep every subsequent retry waiting on the
+        // same suspension. Retire it muted and retry with a fresh gesture.
+        void player.current?.close().catch(()=>{});
+        player.current=null;
+        setTrackFailed(false);
         setPlaying(false);
         setFailed(true);
       }
@@ -71,13 +75,16 @@ export function useSound(profile: Profile, restoreLocale: (locale: Locale) => vo
     function visibility() {
       if (!player.current) return;
       if (document.hidden) {
-        cancelPending();
-        void player.current.suspend().catch(()=>setFailed(true));
-      } else if (playing || !failed) void start();
+        const token = cancelPending();
+        setPlaying(false);
+        void player.current.suspend().catch(()=>{
+          if (token === request.current) setFailed(true);
+        });
+      } else if (!failed) void start();
     }
     document.addEventListener('visibilitychange',visibility);
     return ()=>document.removeEventListener('visibilitychange',visibility);
-  },[playing,start,failed,cancelPending]);
+  },[start,failed,cancelPending]);
 
   const heard = useRef(new Set<string>());
   const cue = useCallback((id: string) => {

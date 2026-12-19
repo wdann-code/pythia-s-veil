@@ -123,7 +123,7 @@ export function Passage({slots,locale,animate,start,closeUp,open,face,onGallery}
     const timer=window.setTimeout(()=>onGallery(chosenProfile),300);
     return ()=>window.clearTimeout(timer);
   },[chosenProfile,present,onGallery,focus]);
-  useEffect(()=>()=>onGallery?.(),[onGallery]);
+  // The album owns cleanup. Opening this same portrait in detail keeps its music.
 
   useLayoutEffect(()=>{
     const element = room.current!;
@@ -154,9 +154,11 @@ export function Passage({slots,locale,animate,start,closeUp,open,face,onGallery}
 
   useEffect(()=>{
     const element = room.current!;
+    const cancel=()=>{drag.current=null;};
+    window.addEventListener('blur',cancel);
     const resize = new ResizeObserver(()=>{closest.current=paint(element,camera.current);});
     resize.observe(element);
-    return ()=>resize.disconnect();
+    return ()=>{resize.disconnect();window.removeEventListener('blur',cancel);};
   },[]);
 
   useEffect(()=>{
@@ -199,6 +201,7 @@ export function Passage({slots,locale,animate,start,closeUp,open,face,onGallery}
       onPointerMove={e=>{
         const d=drag.current;
         if(!d || d.id!==e.pointerId) return;
+        if(e.pointerType==='mouse' && !(e.buttons&1)){drag.current=null;return;}
         const dx=d.x-e.clientX, dy=d.y-e.clientY;
         if(Math.hypot(dx,dy)<7 && !moved.current) return;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -209,6 +212,7 @@ export function Passage({slots,locale,animate,start,closeUp,open,face,onGallery}
       }}
       onPointerUp={()=>{drag.current=null;if(moved.current) wake(n=>n+1);}}
       onPointerCancel={()=>{drag.current=null;}}
+      onLostPointerCapture={e=>{if(e.target===e.currentTarget) drag.current=null;}}
       onBlur={e=>{if (!e.currentTarget.contains(e.relatedTarget)) keyboardWalk.current=false;}}
       onKeyDown={e=>{
         if(e.key==='Escape') stepBack();

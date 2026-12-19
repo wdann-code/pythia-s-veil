@@ -132,7 +132,8 @@ function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boo
         </>
       : total===0 && <p>{t.empty}</p>}
     </div>
-    {!grid ? <Passage onGallery={onGallery} slots={slots} locale={locale} animate={animate} start={album.index}
+    {!grid ? <Passage key={daily.archive?.layer==='hall' ? album.index : 'walk'}
+      onGallery={onGallery} slots={slots} locale={locale} animate={animate} start={album.index}
       closeUp={daily.archive?.layer==='hall'} open={album.open}
       face={({card,history})=><Face card={card} name={history[0].reading[locale].name}/>}/>
       : <AlbumGrid {...album}/>}

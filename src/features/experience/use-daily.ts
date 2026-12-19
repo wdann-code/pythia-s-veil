@@ -62,7 +62,7 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
       const location=archiveLocation(target);
       if (location) {
         const {date:day,index}=location;
-        if(day && !data.records.some(r=>r.date===day && r.cardId===deck[index].id)) {
+        if(day && !data.unavailable && !data.records.some(r=>r.date===day && r.cardId===deck[index].id)) {
           view=archiveView('overview',index);
           navigation.push(view,true);
         } else if (target!==view) {
@@ -104,6 +104,19 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
     visit(target);
   }
   const archive=archiveLocation(view);
+  // A second tab can remove or invalidate the selected date while this detail
+  // is open. Keep the same card and history entry, and never change a link on
+  // a temporary read failure.
+  const expired = archive?.date && !library.unavailable &&
+    !library.records.some(day=>day.date===archive.date && day.cardId===deck[archive.index].id);
+  const fallback = expired ? archiveView(archive.layer,archive.index) : null;
+  useEffect(()=>{
+    if (fallback && navigation.current()===view) {
+      navigation.push(fallback,true);
+      previousView.current=fallback;
+      restore(fallback);
+    }
+  },[fallback,navigation,restore,view]);
   function collapse(){
     if (!archive) {go('archive');return;}
     if (!navigation.backLayer?.()) go(archiveView(archive.layer==='detail'?'overview':'hall',archive.index),true);
@@ -115,7 +128,7 @@ export function useDaily(view: View, navigation: NavigationPort, restore: (view:
   const current = find(today);
   const date = view.split('/')[1];
   const record = archive ? (archive.detail ? library.records.find(r=>r.cardId===deck[archive.index].id &&
-    (!archive.date || archive.date===r.date)) : undefined) : date ? (view.startsWith('archive/') ? saved(date) : find(date)) : undefined;
+    (!archive.date || expired || archive.date===r.date)) : undefined) : date ? (view.startsWith('archive/') ? saved(date) : find(date)) : undefined;
   const superseded = record && unsaved?.date === record.date && unsaved.id !== record.id;
   const problem = library.unavailable ? 'unavailable' : library.invalid.includes(today) ? 'corrupt' : null;
 

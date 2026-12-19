@@ -13,9 +13,17 @@ class Source {
   stop = vi.fn();
 }
 
+class Gain {
+  value = 1;
+  cancelScheduledValues = vi.fn();
+  setValueAtTime = vi.fn();
+  linearRampToValueAtTime = vi.fn();
+}
+
 class AudioFixture {
   static current: AudioFixture;
   sources: Source[] = [];
+  gains: Gain[] = [];
   state = 'suspended';
   onstatechange:(()=>void)|null=null;
   currentTime = 0;
@@ -26,7 +34,9 @@ class AudioFixture {
     return { length, getChannelData: (channel: number) => data[channel] };
   }
   createGain() {
-    return { gain: { value: 1, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {}, disconnect() {} };
+    const gain = new Gain();
+    this.gains.push(gain);
+    return { gain, connect() {}, disconnect() {} };
   }
   createBufferSource() {
     const source = new Source();
@@ -36,6 +46,11 @@ class AudioFixture {
   async suspend() { this.state = 'suspended'; }
   async resume() { this.state = 'running'; }
   async close() { this.state = 'closed'; }
+}
+
+async function setHidden(hidden: boolean) {
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
+  await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
 }
 
 beforeEach(() => {
@@ -64,10 +79,6 @@ it.each(['backgrounding', 'disabling effects'] as const)('discards playing revea
   expect(loops).toHaveLength(1);
   expect(chimes).toHaveLength(2);
 
-  async function setHidden(hidden: boolean) {
-    vi.spyOn(document, 'hidden', 'get').mockReturnValue(hidden);
-    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
-  }
   if (interruption === 'backgrounding') {
     await setHidden(true);
     expect(audio.state).toBe('suspended');
@@ -85,6 +96,137 @@ it.each(['backgrounding', 'disabling effects'] as const)('discards playing revea
   expect(audio.sources).toHaveLength(3);
   act(() => result.current.cue('third'));
   expect(audio.sources.filter(source => !source.loop)).toHaveLength(3);
+});
+
+it('waits for an unfinished background suspension before resuming the current track',async()=>{
+  const interrupted=vi.fn();
+  const load=vi.fn(async()=>({} as AudioBuffer));
+  const player=createSound({load,onInterruption:interrupted});
+  const audio=AudioFixture.current;
+  await player.start(defaults,'hope');
+  let finish!:()=>void;
+  vi.spyOn(audio,'suspend').mockImplementation(()=>new Promise<void>(resolve=>{
+    finish=()=>{audio.state='suspended';audio.onstatechange?.();resolve();};
+  }));
+  const hiding=player.suspend();
+  const showing=player.start(defaults,'hope');
+  player.target('power');
+  finish();
+  await Promise.all([hiding,showing]);
+  expect(audio.state).toBe('running');
+  expect(interrupted).not.toHaveBeenCalled();
+  expect(load).toHaveBeenLastCalledWith(audio,'power',expect.any(AbortSignal));
+  await player.close();
+});
+
+it.each(['muting music', 'suspending audio'] as const)('starts only the latest track after %s', async interruption => {
+  vi.useFakeTimers();
+  const failed = vi.fn();
+  const buffer = {} as AudioBuffer;
+  let complete!: (buffer: AudioBuffer) => void;
+  let fail!: (error: Error) => void;
+  const player = createSound({
+    load: (_, id) => id === 'serenity' ? Promise.resolve(buffer) : new Promise((resolve, reject) => {
+      complete = resolve;
+      fail = reject;
+    }),
+    onFailure: failed,
+  });
+  try {
+    await player.start(defaults, 'serenity');
+    await vi.advanceTimersByTimeAsync(0);
+    const { sources, gains: [music] } = AudioFixture.current;
+    const first = sources[0];
+    expect(first.loop).toBe(true);
+
+    if (interruption === 'muting music') {
+      await player.start({ ...defaults, music: { ...defaults.music, enabled: false } }, 'serenity');
+    } else await player.suspend();
+    player.target('hope');
+    music.linearRampToValueAtTime.mockClear();
+    await player.start(defaults, 'hope');
+    expect(music.linearRampToValueAtTime).not.toHaveBeenCalledWith(defaults.music.volume, expect.any(Number));
+    expect(first.stop).toHaveBeenCalledOnce();
+
+    fail(new Error('track unavailable'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(failed).toHaveBeenLastCalledWith(true);
+    expect(sources).toEqual([first]);
+    expect(music.linearRampToValueAtTime).not.toHaveBeenCalledWith(defaults.music.volume, expect.any(Number));
+
+    await player.start(defaults, 'hope');
+    complete(buffer);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sources).toHaveLength(2);
+    expect(sources[1].start).toHaveBeenCalledOnce();
+    expect(music.linearRampToValueAtTime).toHaveBeenLastCalledWith(defaults.music.volume, .4);
+    expect(failed).toHaveBeenLastCalledWith(false);
+  } finally {
+    await player.close();
+    vi.useRealTimers();
+  }
+});
+
+it.each(['resume','suspend'] as const)('offers a gesture retry when audio %s stays pending', async operation => {
+  vi.useFakeTimers();
+  const restoreLocale = vi.fn();
+  const { result, unmount } = renderHook(() => useSound('serenity', restoreLocale));
+  try {
+    await act(() => result.current.start());
+    const audio = AudioFixture.current;
+    act(() => result.current.cue('before'));
+    const bell = audio.sources.find(source => !source.loop)!;
+    let complete!: () => void;
+    const pending = vi.spyOn(audio, operation).mockImplementationOnce(() => new Promise(resolve => {
+      complete = () => {
+        audio.state = operation==='resume' ? 'running' : 'suspended';
+        audio.onstatechange?.();
+        resolve();
+      };
+    }));
+
+    await setHidden(true);
+    expect(bell.stop).toHaveBeenCalledOnce();
+    await setHidden(false);
+    expect(pending).toHaveBeenCalledOnce();
+    expect(result.current.playing).toBe(false);
+    act(() => result.current.cue('pending'));
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(result.current.failed).toBe(true);
+    expect(result.current.playing).toBe(false);
+
+    await act(async()=>{
+      const retry=result.current.start();
+      await vi.advanceTimersByTimeAsync(2100);
+      await retry;
+    });
+    const current=AudioFixture.current;
+    expect(result.current.playing).toBe(true);
+    expect(result.current.failed).toBe(false);
+    expect(current.state).toBe('running');
+    act(() => {
+      result.current.cue('before');
+      result.current.cue('pending');
+      result.current.cue('after');
+    });
+    expect(current).not.toBe(audio);
+    const bells=()=>[...audio.sources,...current.sources].filter(source=>!source.loop).length;
+    expect(bells()).toBe(2);
+
+    await setHidden(true);
+    const [music, effects] = audio.gains;
+    music.linearRampToValueAtTime.mockClear();
+    effects.linearRampToValueAtTime.mockClear();
+    await act(async () => complete());
+    expect(result.current.playing).toBe(false);
+    expect(result.current.failed).toBe(false);
+    expect(music.linearRampToValueAtTime).not.toHaveBeenCalled();
+    expect(effects.linearRampToValueAtTime).not.toHaveBeenCalled();
+    expect(bells()).toBe(2);
+  } finally {
+    unmount();
+    vi.useRealTimers();
+  }
 });
 
 it('ignores stale and timed out music, keeps the old loop and retries the newest request', async ()=>{

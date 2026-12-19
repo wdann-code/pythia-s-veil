@@ -155,3 +155,83 @@ test('rejects a date belonging to another card, even on a direct visit',async({p
   await expect(page.locator('.archive-grid button').nth(4)).toBeFocused();
   await expect(page.locator('.history')).toHaveCount(0);
 });
+
+test('opening and closing the same portrait never switches its settled soundtrack',async({page})=>{
+  await hall(page,[entry(8)]);
+  await button(page,'Strength').click();
+  const stage=page.locator('.experience');
+  await expect(stage).toHaveAttribute('data-profile','power');
+  await stage.evaluate(el=>{
+    const profiles:string[]=[];
+    new MutationObserver(()=>profiles.push(el.getAttribute('data-profile')!))
+      .observe(el,{attributes:true,attributeFilter:['data-profile']});
+    Object.assign(window,{profiles});
+  });
+  await button(page,'Open reading').click();
+  await expect(page.locator('.reading h1')).toHaveText('Strength');
+  await expect(stage).toHaveAttribute('data-profile','power');
+  await page.goBack();
+  await expect(button(page,'Strength')).toBeFocused();
+  await expect(stage).toHaveAttribute('data-profile','power');
+  expect(await page.evaluate(()=>Reflect.get(window,'profiles'))).not.toContain('serenity');
+});
+
+test('a date removed in a second tab cannot leave a real face in a locked reading',async({page,context})=>{
+  await overview(page,[entry(9),entry(9,24)]);
+  await page.locator('.archive-grid button').nth(9).click();
+  await page.locator('.history button').last().click();
+  await expect(page).toHaveURL(/detail\/9\/2026-01-10$/);
+  const other=await context.newPage();
+  await other.goto('/#ritual');
+  await other.evaluate(()=>localStorage.removeItem('pv:daily:v1:2026-01-10'));
+  await expect(page.locator('.history button')).toHaveCount(1);
+  await expect(page.locator('.history [aria-current]')).toContainText('2026-01-24');
+  await expect(page).toHaveURL(/detail\/9$/);
+  await other.evaluate(()=>localStorage.removeItem('pv:daily:v1:2026-01-24'));
+  await expect(page.locator('.daily-face, .history, .emotion-label')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator('.archive-grid button').nth(9)).toBeFocused();
+});
+
+test('retrying an unavailable dated link restores that date without leaking the face',async({page})=>{
+  await page.addInitScript(days=>{
+    for (const d of days) localStorage.setItem('pv:daily:v1:'+d.date,JSON.stringify(d));
+    const get=Storage.prototype.getItem;
+    Storage.prototype.getItem=function(key){
+      if(key.startsWith('pv:daily:')) throw new DOMException('Blocked','SecurityError');
+      return get.call(this,key);
+    };
+    Object.assign(window,{allowRead:()=>{Storage.prototype.getItem=get;}});
+  },[entry(9),entry(9,24)]);
+  const path='/#archive/detail/9/2026-01-10';
+  await page.goto(path);
+  await expect(button(page,'Check again')).toBeVisible();
+  await expect(page.locator('.daily-face, .history, .emotion-label')).toHaveCount(0);
+  await expect(page).toHaveURL(path);
+  await page.evaluate(()=>Reflect.get(window,'allowRead')());
+  await button(page,'Check again').click();
+  await expect(page.locator('.history [aria-current]')).toContainText('2026-01-10');
+  await expect(page).toHaveURL(path);
+});
+
+test('changing a hall link restores the matching portrait and focus',async({page})=>{
+  await hall(page,[entry(8),entry(9)]);
+  await page.goto('/#archive/hall/8');
+  await expect(button(page,'Strength')).toBeFocused();
+  await page.goto('/#archive/hall/9');
+  await expect(button(page,'The Hermit')).toBeFocused();
+  await page.goBack();
+  await expect(button(page,'Strength')).toBeFocused();
+});
+
+test('landscape hall controls stay reachable after rotating a short phone',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await hall(page,[entry(8)]);
+  await page.setViewportSize({width:844,height:390});
+  await expect(button(page,'Overview')).toBeInViewport({ratio:1});
+  await button(page,'Strength').click();
+  await expect(button(page,'Open reading')).toBeInViewport({ratio:1});
+  await page.setViewportSize({width:568,height:320});
+  await expect(button(page,'Overview')).toBeInViewport({ratio:1});
+  await expect(button(page,'Open reading')).toBeInViewport({ratio:1});
+});

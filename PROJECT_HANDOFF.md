@@ -2,11 +2,13 @@
 
 **换机先看[快速同步手册](docs/workflows/computer-sync.md)。** 打开包含本文件和 `package.json` 的仓库根目录。Codex 负责开发与验证，VS Code 用于人工编辑。无需旧对话即可接管。
 
-## 当前断点 · 2026-12-18
+## 当前断点 · 2026-12-19
 
-**M1 修复已完成，M2 三重神谕已通过用户验收。M3 第二版七段测试音乐已通过用户验收，其余体验仍在验证。** M4 基于 `5366a3b` 开发。先核对本机 Git 状态和未提交文件。
+**M5 首张样张「星星 03」已于 2026-12-19 通过用户艺术验收。** M3、M4 已完成独立代码审查与修复，复核基线为 `9ac27ff`。接管时先核对 Git 状态和本地未提交文件。
 
-**M4 星月回廊、收藏详情与首次交互启动音乐已于 2026-12-18 通过用户验收。** [有声验收录屏](docs/verification/m4/hall-audio.mp4)保留网页默认的 35% 背景音乐音量。 用户确认沿用深紫色星月回廊作为收藏主场景，取消独立横向画廊。靠近已收藏的牌后查看解读，也可从总览直接打开详情。连续换牌、返回时定位当前牌、键盘与触摸的验证路径见[验收说明](docs/verification/m4/verification.md)。真机手势、低性能设备和独立审查待完成。
+[星星 03](docs/design/references/star-pilot-03/original.png)沿用[第二版](docs/design/references/star-pilot-02/original.png)的雾林、珠母八芒星与星链，右上和左下改为相互呼应的十字绣铃兰藤蔓。见[四张参考 B23–B26](docs/design/references/reference-notes.md)与[资产台账](docs/design/asset-inventory.md)。仅本张样稿通过艺术验收，尚未接入网页。下一步选定另外两种情绪的代表牌并分别试制、验收，再考虑整套制作。
+
+**M4 星月回廊、收藏详情与首次交互启动音乐已于 2026-12-18 通过用户验收。** [有声验收录屏](docs/verification/m4/hall-audio.mp4)保留网页默认的 35% 背景音乐音量。用户确认沿用深紫色星月回廊作为收藏主场景，取消独立横向画廊。靠近已收藏的牌后查看解读，也可从总览直接打开详情。连续换牌、返回时定位当前牌、键盘与触摸的验证路径见[验收说明](docs/verification/m4/verification.md)。真机手势与低性能设备待验证。
 
 M3 的[情绪配置](src/domain/emotion.ts)驱动局部光晕、双语标签、组合总结语气和[音频](src/adapters/sound.ts)。新结果使用 draft-2，旧版 draft-1 保持原有的牌号、情绪和解读。收藏和会话仍沿用原存储键。组合取多数，三张各不相同时取现在位。[第二版七段编曲](docs/design/asset-inventory.md#2026-12-14--m3-七类情绪测试编曲)已于 2026-12-14 通过用户听审，逐牌映射仍为草案。
 
@@ -31,21 +33,21 @@ M3 的[情绪配置](src/domain/emotion.ts)驱动局部光晕、双语标签、�
 
 M1 修复覆盖收藏身份校验、读取失败及跨标签页恢复、回廊键盘焦点、后台音效续响和短屏重叠。M1 与 M2 已完成独立代码复核。M2 实现验证通过 26 项单元与集成测试、20 项 Chromium 每日与三牌回归、类型检查、lint 和生产构建。可查看[中文操作录屏](docs/verification/m2/ritual/threefold.webm)、[桌面选牌](docs/verification/m2/ritual/float-1280.png)与[手机尺寸揭晓](docs/verification/m2/ritual/past-390.png)。
 
-1. 复核 [M3 七类情绪与音频可靠性](docs/engineering/implementation-plan.md)。重点听切换、静音和中断恢复，确认七类情绪与牌义是否合适。M3 独立审查与真机播放验证待完成。
+1. [M3 七类情绪与音频](docs/engineering/implementation-plan.md)已修复静音后串曲、同牌切页跳曲、快速返回及挂起超时。逐牌映射仍需人工确认。
 2. 手机真机与 Safari 兼容性待复核，重点检查滑动、短屏、横屏和后台音频恢复。
-3. M4 独立审查待完成，重点复核连续换牌后的返回位置、锁定态和多条历史。M5 尚未启动。
+3. M4 已修复跨标签记录失效、暂时拒读后的日期恢复、回廊链接焦点和短横屏按钮可达性。见[横屏回廊](docs/verification/m4/review-1219/landscape-568.jpg)。
 4. 当前已解锁牌共用临时插画。正式 22 张插画、双语文案终审、最终配乐及发布授权仍需单独确认。
 
 ## 工具与权限
 
 - 环境为 Node 26.15.0、npm 12.2.3，依赖由锁文件恢复。普通本地预览不需要 API 密钥、数据库、Pinterest 或生成服务。
 - UI 设计、实现和审查使用 `app-ui-ux-best-practices`，以现有品牌决定和实际浏览器截图为准。新增位图时使用 `imagegen`。在新机检查技能是否可用，缺失时报告。不要用 `pixel-paper-editorial` 替换主产品风格。
-- 仅在需要参考研究时确认 Pinterest MCP 的账号与 Board 权限。已有[参考笔记](docs/design/references/reference-notes.md)、源图和 Prompt 可复用。参考图不直接用于网页。未经授权不要调用 OJO 或付费服务。
+- 在另一台电脑继续制牌时先按[换机手册第 6 节](docs/workflows/computer-sync.md#6-在另一台电脑继续制作牌面)检查工具。已有星星原图、提示词和[参考笔记](docs/design/references/reference-notes.md)可复用。需要浏览 Board 时再检查 Pinterest MCP。参考图不直接用于网页。未经授权不要调用 OJO 或付费服务。
 - 本机另有未提交的 Codex 路由设置及配套说明，涉及 `.codex/config.toml`、`AGENTS.md`、工程决策和复盘。它们不随本次交接推送，不影响网页运行。如需迁移，另行核对设置，不复制凭据或整个用户配置目录。
 - 不擅改 [PRD](docs/product/prd.md)，不自动进入下一里程碑。提交、推送、部署均按当次授权执行。上次授权不延续。
 
 ## 复制给新电脑上的 Codex
 
-> 接管当前文件夹中的 Pythia’s Veil。先只读核对工作目录、git status --short --branch、最近提交，读取 AGENTS.md、README.md、PROJECT_HANDOFF.md、相关 PRD、设计与工程文档、最近复盘。用实际源码和验收证据核实断点，注意早期文档阶段描述已过时。保留所有本地修改。请汇报已实现范围、本机缺失工具、未完成验收和建议的下一步。不要重新初始化、重新生成素材、自动进入 M5、提交、推送或部署。
+> 接管当前文件夹中的 Pythia’s Veil。先只读核对工作目录、git status --short --branch、最近提交，读取 AGENTS.md、README.md、PROJECT_HANDOFF.md、相关 PRD、设计与工程文档、最近复盘。用实际源码和验收证据核实断点，注意早期文档阶段描述已过时。保留所有本地修改。请汇报已实现范围、本机缺失工具、未完成验收和建议的下一步。不要重新初始化、重新生成素材、自动接入未批准的样张、提交、推送或部署。
 
 后续换机前，如项目进度有变化，更新本文的应用基线、验收结果、未完成事项及仅存在于本机的内容。不要写入密钥或私人数据。
