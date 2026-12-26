@@ -118,7 +118,7 @@ it('uses all seven profiles and preserves earlier daily snapshots verbatim', asy
 it('keeps draft-2 text and never redraws after a copy revision', async () => {
   const {data,repo,port}=fixture();
   const {record}=await repo.resolve(day,'open');
-  expect(record?.contentVersion).toBe('draft-3');
+  expect(record?.contentVersion).toBe('draft-4');
   const old={...record!,contentVersion:'draft-2'};
   old.reading['zh-CN'].interpretation='旧版每日解读。';
   old.reading.en.suggestion='An earlier suggestion.';
@@ -126,5 +126,28 @@ it('keeps draft-2 text and never redraws after a copy revision', async () => {
   data.set(key(day),raw);
   expect(await repo.resolve(day,'inner')).toEqual({status:'existing',record:old});
   expect(data.get(key(day))).toBe(raw);
+  expect(port.uint).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+  [19, 'wonder', 'hope'],
+  [12, 'mystery', 'serenity'],
+  [15, 'mystery', 'mystery'],
+] as const)('uses the approved music for card %i without reassigning older days', async (number, profile, previous) => {
+  const { data, repo, port } = fixture();
+  vi.mocked(port.uint).mockReturnValue(number);
+  const { record } = await repo.resolve(day, 'open');
+  expect(record).toMatchObject({ cardId: deck[number].id, contentVersion: 'draft-4', profile });
+  for (const contentVersion of ['draft-2', 'draft-3']) {
+    const old = { ...record, contentVersion, profile: previous };
+    data.set(key(day), JSON.stringify(old));
+    expect(await repo.resolve(day, 'love')).toEqual({ status: 'existing', record: old });
+    if (previous !== profile) {
+      data.set(key(day), JSON.stringify({ ...old, profile }));
+      expect(repo.list().invalid).toEqual([day]);
+      data.set(key(day), JSON.stringify({ ...record, profile: previous }));
+      expect(repo.list().invalid).toEqual([day]);
+    }
+  }
   expect(port.uint).toHaveBeenCalledTimes(1);
 });

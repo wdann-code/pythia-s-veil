@@ -1,6 +1,6 @@
 import { guidance } from '@/content/guidance';
 import { profiles, type ContentVersion } from './emotion';
-import { arcana, originalProfiles } from '@/content/arcana';
+import { arcana, draft2And3Profiles, originalProfiles } from '@/content/arcana';
 import type { Locale } from './experience';
 
 export const themes = {
@@ -21,7 +21,9 @@ export const deck = arcana.map(([number, profile, en, zh, words, keywords, meani
 }));
 export type Card = typeof deck[number];
 export function storedProfile(card:Card, version:ContentVersion) {
-  return version==='draft-1' ? originalProfiles[card.number] : card.profile;
+  if (version === 'draft-1') return originalProfiles[card.number];
+  if (version === 'draft-2' || version === 'draft-3') return draft2And3Profiles[card.number];
+  return card.profile;
 }
 export function validateDeck(cards: Card[]) {
   if (cards.length !== 22 || cards.some((c,i) => c.number !== i || c.id !== 'major-'+String(i).padStart(2,'0')

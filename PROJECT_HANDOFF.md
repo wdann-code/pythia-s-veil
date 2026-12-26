@@ -6,7 +6,7 @@
 
 **M5 全部 22 张牌面及网页接入体验已通过用户验收。** [全套](docs/verification/m5/deck-22.jpg) · [版本清单](docs/design/references/m5-review.json) · [浏览器验证](docs/verification/m5/verification.md) · [面试复盘](docs/retrospective/ai-native.md)。 M3、M4 已完成独立代码审查与修复，复核基线为 `9ac27ff`。接管时先核对 Git 状态和本地未提交文件。
 
-**网页验收基线为 `de5142f`。** 随后 22 张牌的双语解读 draft-3 已通过用户验收。[逐牌审阅说明](docs/verification/m5/content.md)提供离线导出方法。验收新版请用独立浏览器上下文，已有的今日牌会保留抽取当天的文字。
+**网页验收基线为 `de5142f`，双语解读验收基线为 `36632fa`。** 22 张牌的双语解读 draft-3 已通过用户验收。[逐牌审阅说明](docs/verification/m5/content.md)提供离线导出方法。验收新版请用独立浏览器上下文，已有的今日牌会保留抽取当天的文字。
 
 [星星 03](docs/design/references/star-pilot-03/original.png)沿用[第二版](docs/design/references/star-pilot-02/original.png)的雾林、珠母八芒星与星链，右上和左下改为相互呼应的十字绣铃兰藤蔓。见[四张参考 B23–B26](docs/design/references/reference-notes.md)与[资产台账](docs/design/asset-inventory.md)。
 
@@ -26,7 +26,7 @@
 
 **M4 星月回廊、收藏详情与首次交互启动音乐已于 2026-12-18 通过用户验收。** [有声验收录屏](docs/verification/m4/hall-audio.mp4)保留网页默认的 35% 背景音乐音量。用户确认沿用深紫色星月回廊作为收藏主场景，取消独立横向画廊。靠近已收藏的牌后查看解读，也可从总览直接打开详情。连续换牌、返回时定位当前牌、键盘与触摸的验证路径见[验收说明](docs/verification/m4/verification.md)。真机手势与低性能设备待验证。
 
-M3 的[情绪配置](src/domain/emotion.ts)驱动局部光晕、双语标签、组合总结语气和[音频](src/adapters/sound.ts)。新结果使用 draft-3，旧版 draft-1 和 draft-2 保持原有的牌号、情绪和解读。收藏和会话仍沿用原存储键。组合取多数，三张各不相同时取现在位。[第二版七段编曲](docs/design/asset-inventory.md#2026-12-14--m3-七类情绪测试编曲)已于 2026-12-14 通过用户听审，逐牌映射仍为草案。
+M3 的[情绪配置](src/domain/emotion.ts)驱动局部光晕、双语标签、组合总结语气和[音频](src/adapters/sound.ts)。新结果使用 draft-4，旧版 draft-1、draft-2 和 draft-3 保持原有的牌号、情绪和解读。收藏和会话仍沿用原存储键。组合取多数，三张各不相同时取现在位。[第二版七段编曲](docs/design/asset-inventory.md#2026-12-14--m3-七类情绪测试编曲)已于 2026-12-14 通过用户听审，22 张牌的配乐已获确认。
 
 **2026-12-13，M1-B 已通过用户人工体验验收。** [入口及选择页](src/features/experience/experience.tsx)可进入每日指引，桌面和手机展示 22 张牌，中央完整、两侧收紧。[横滑、拖动、滚轮、方向键或点侧牌](src/features/experience/use-fan-scroll.ts)让牌沿弧线转到中央。轻点中央牌或回车确认。风迅速打散牌群，背景转入暮紫，选中牌靠近、悬停、随弧光旋转上浮，其余 21 张缓慢落在画面下方，随后自动进入解读，可跳过。[每日记录](src/adapters/daily.ts)在本机按当地日期保存，首次写入需要 Web Locks。刷新或同日再进入可回看。收藏默认进入[星月回廊](src/features/experience/passage.tsx)，滑动、滚动或用方向键移动，点牌靠近，再点已收藏牌看解读。“总览”保留 22 格。用户已于 2026-12-13 通过当前音乐验收。音乐和揭晓音可独立控制。
 
@@ -49,10 +49,10 @@ M3 的[情绪配置](src/domain/emotion.ts)驱动局部光晕、双语标签、�
 
 M1 修复覆盖收藏身份校验、读取失败及跨标签页恢复、回廊键盘焦点、后台音效续响和短屏重叠。M1 与 M2 已完成独立代码复核。M2 实现验证通过 26 项单元与集成测试、20 项 Chromium 每日与三牌回归、类型检查、lint 和生产构建。可查看[中文操作录屏](docs/verification/m2/ritual/threefold.webm)、[桌面选牌](docs/verification/m2/ritual/float-1280.png)与[手机尺寸揭晓](docs/verification/m2/ritual/past-390.png)。
 
-1. [M3 七类情绪与音频](docs/engineering/implementation-plan.md)已修复静音后串曲、同牌切页跳曲、快速返回及挂起超时。逐牌映射仍需人工确认。
+1. [M3 七类情绪与音频](docs/engineering/implementation-plan.md)已修复静音后串曲、同牌切页跳曲、快速返回及挂起超时。新版太阳配好奇与启程，倒吊人和恶魔配未知与直觉。
 2. 手机真机与 Safari 兼容性待复核，重点检查滑动、短屏、横屏和后台音频恢复。
 3. M4 已修复跨标签记录失效、暂时拒读后的日期恢复、回廊链接焦点和短横屏按钮可达性。见[横屏回廊](docs/verification/m4/review-1219/landscape-568.jpg)。
-4. 下一步核对逐牌情绪与配乐，再处理母版规格、配乐、授权与独立审查。M5 尚未关闭。
+4. [逐牌听审](docs/verification/m5/music.md)已通过。下一步核对母版规格、正式配乐与发布授权，再完成独立审查。M5 尚未关闭。
 
 ## 工具与权限
 

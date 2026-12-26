@@ -55,17 +55,17 @@ it('maps ordered slots after an unbiased shuffle without assuming adjacent cards
   expect(port.uint).toHaveBeenCalledTimes(22);
   selected.reverse();
   expect(result.slots).toEqual([0, 1, 21]);
-  expect(result).toMatchObject({ schemaVersion: 1, contentVersion: 'draft-3', revealed: 0 });
+  expect(result).toMatchObject({ schemaVersion: 1, contentVersion: 'draft-4', revealed: 0 });
   expect(data.get(sessionKey)).toBeUndefined();
 });
 
 it('applies the same draw rules across rounds and uses the majority profile', () => {
   const { repo } = fixture();
-  const hope = repo.create('open', [19, 2, 17]);
-  const serenity = repo.create('open', [9, 0, 12]);
-  expect(hope.profile).toBe('hope');
-  expect(serenity.profile).toBe('serenity');
-  expect(hope.id).not.toBe(serenity.id);
+  const wonder = repo.create('open', [19, 2, 0]);
+  const mystery = repo.create('open', [12, 0, 15]);
+  expect(wonder.profile).toBe('wonder');
+  expect(mystery.profile).toBe('mystery');
+  expect(wonder.id).not.toBe(mystery.id);
   for (let slot = 0; slot < deck.length; slot++) {
     const ordered = [slot, (slot + 4) % deck.length, (slot + 8) % deck.length];
     expect(repo.create('open', ordered).cards.map(card => card.cardId)).toEqual(ordered.map(index => deck[index].id));
@@ -185,5 +185,21 @@ it('resumes a partially revealed draft-2 spread with the original writing', () =
   data.set(sessionKey,raw);
   expect(repo.load()).toEqual(old);
   expect(data.get(sessionKey)).toBe(raw);
+  expect(port.uint).toHaveBeenCalledTimes(21);
+});
+
+it.each(['draft-2', 'draft-3'] as const)('keeps %s card profiles, summary and progress across the music change', contentVersion => {
+  const { data, repo, port } = fixture();
+  const spread = repo.create('open', [12, 19, 15]);
+  expect(spread.profile).toBe('mystery');
+  const old: Threefold = {
+    ...spread, contentVersion, profile: 'hope', revealed: 1,
+    cards: spread.cards.map((card, i) => ({ ...card, profile: (['serenity', 'hope', 'mystery'] as const)[i] })),
+    summary: { en: 'Saved reading.', 'zh-CN': '保留的旧解读。' },
+  };
+  data.set(sessionKey, JSON.stringify(old));
+  expect(repo.load()).toEqual(old);
+  expect(repo.save({ ...old, revealed: 2 })).toBe(true);
+  expect(repo.load()).toEqual({ ...old, revealed: 2 });
   expect(port.uint).toHaveBeenCalledTimes(21);
 });
