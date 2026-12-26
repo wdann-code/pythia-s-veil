@@ -55,7 +55,7 @@ it('maps ordered slots after an unbiased shuffle without assuming adjacent cards
   expect(port.uint).toHaveBeenCalledTimes(22);
   selected.reverse();
   expect(result.slots).toEqual([0, 1, 21]);
-  expect(result).toMatchObject({ schemaVersion: 1, contentVersion: 'draft-2', revealed: 0 });
+  expect(result).toMatchObject({ schemaVersion: 1, contentVersion: 'draft-3', revealed: 0 });
   expect(data.get(sessionKey)).toBeUndefined();
 });
 
@@ -174,4 +174,16 @@ it('uses the present for a three-way tie and validates old spreads against their
   expect(repo.load()).toEqual(old);
   data.set(sessionKey,JSON.stringify({...old,contentVersion:'draft-2'}));
   expect(repo.load()).toBe('invalid');
+});
+
+it('resumes a partially revealed draft-2 spread with the original writing', () => {
+  const {data,repo,port}=fixture();
+  const old={...repo.create('career',[7,8,9]),contentVersion:'draft-2',revealed:1};
+  old.cards[2].reading.en.interpretation='The original third card.';
+  old.summary['zh-CN']='旧版牌阵总结。';
+  const raw=JSON.stringify(old);
+  data.set(sessionKey,raw);
+  expect(repo.load()).toEqual(old);
+  expect(data.get(sessionKey)).toBe(raw);
+  expect(port.uint).toHaveBeenCalledTimes(21);
 });

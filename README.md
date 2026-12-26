@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-2026-12-19 · M1-A、M1-B 与 M2 三重神谕均已通过用户体验验收。M3 第二版测试音乐与 M4 收藏浏览已通过用户验收，已完成[代码复核与 Chromium 验证](docs/verification/m4/verification.md)。逐牌情绪、手机真机及 Safari 仍待验证。M5 [22 张牌面](docs/verification/m5/deck-22.jpg)与[网页接入体验](docs/verification/m5/verification.md)已通过用户验收。双语文案与音频仍为测试版，发布授权待核。详见[项目交接](PROJECT_HANDOFF.md)。
+2026-12-19 · M1-A、M1-B 与 M2 三重神谕均已通过用户体验验收。M3 第二版测试音乐与 M4 收藏浏览已通过用户验收，已完成[代码复核与 Chromium 验证](docs/verification/m4/verification.md)。逐牌情绪、手机真机及 Safari 仍待验证。M5 [22 张牌面](docs/verification/m5/deck-22.jpg)与[网页接入体验](docs/verification/m5/verification.md)已通过用户验收。[双语解读 draft-3](docs/verification/m5/content.md)覆盖 22 张牌与 5 个主题。22 张牌的解读已通过用户验收。逐牌配乐待人工确认，发布授权待核。详见[项目交接](PROJECT_HANDOFF.md)。
 
 **M4 收藏浏览已通过用户验收** · 打开「我的收藏」先进入深紫色星月回廊。滚动或滑动漫步，轻点已收藏的牌靠近，再点「查看解读」。也可以点「总览」从 22 个牌位中直接打开详情。滑动牌面、点前后按钮或用左右方向键换牌。详情文字可纵向滚动。Esc 或浏览器返回回到回廊或总览中最后查看的那张牌。已收藏的牌可按日期查看历史，未收藏的牌只显示封印、编号、牌名和解锁提示。M5 已接入每张牌对应的独立插画。见[验收说明](docs/verification/m4/verification.md)。
 

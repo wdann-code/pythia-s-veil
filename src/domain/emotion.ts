@@ -27,8 +27,8 @@ export const profiles = {
 };
 export type Profile = keyof typeof profiles;
 export const baseline:Profile = 'serenity';
-export const currentVersion = 'draft-2';
-export type ContentVersion = 'draft-1' | typeof currentVersion;
+export const currentVersion = 'draft-3';
+export type ContentVersion = 'draft-1' | 'draft-2' | typeof currentVersion;
 export function supportedVersion(version:unknown):version is ContentVersion {
-  return version==='draft-1' || version===currentVersion;
+  return version==='draft-1' || version==='draft-2' || version===currentVersion;
 }

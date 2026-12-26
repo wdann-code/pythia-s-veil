@@ -1,0 +1,716 @@
+import type { Theme } from '@/domain/daily';
+
+// Each entry pairs a card-specific observation with an optional action.
+function entry(en: string, zh: string, suggestion: string, action: string) {
+  return {
+    en: { interpretation: en, suggestion },
+    'zh-CN': { interpretation: zh, suggestion: action },
+  };
+}
+
+export const guidance: Record<string, Record<Theme, ReturnType<typeof entry>>> = {
+  'major-00': { // 愚者
+    open: entry(
+      "A little curiosity can be enough to set out.",
+      "有一点好奇，就有了出发的理由。",
+      "You could take a familiar walk in the opposite direction.",
+      "不妨把熟悉的散步路线倒过来走一遍。",
+    ),
+    general: entry(
+      "A first attempt can tell you what a plan leaves out.",
+      "迈出第一步，有时才知道计划里漏了什么。",
+      "You could try the easiest part before planning the rest.",
+      "可以先试最容易的部分，再安排余下的路。",
+    ),
+    love: entry(
+      "Even a familiar person may have a story you have never heard.",
+      "很熟悉的人，也可能藏着你从没听过的故事。",
+      "You might ask what they have been curious about lately.",
+      "不妨问问对方，最近对什么好奇。",
+    ),
+    career: entry(
+      "Being new gives you room to ask a basic question.",
+      "初学时问出的简单问题，往往正是学习的起点。",
+      "You could try a rough first draft that nobody else needs to see.",
+      "可以先做一版只给自己看的草稿。",
+    ),
+    inner: entry(
+      "Excitement and uncertainty can travel together.",
+      "向往和忐忑可以一路同行。",
+      "You might name one thing you look forward to alongside one worry.",
+      "可以在一件担忧旁边，写下一件期待的事。",
+    ),
+  },
+  'major-01': { // 魔术师
+    open: entry(
+      "A familiar skill can find a surprising use in a new setting.",
+      "一项熟悉的本领，换个地方就有了新用处。",
+      "You could make something small with what is already on your desk.",
+      "不妨用桌上现有的东西做件小作品。",
+    ),
+    general: entry(
+      "A scattered morning may need a single point of focus.",
+      "忙乱的早晨，或许只缺一个落点。",
+      "You could keep just the tools for your next task within reach.",
+      "可以只把下一件事要用的工具留在手边。",
+    ),
+    love: entry(
+      "The way you say something can help a wish become a clear request.",
+      "换一种说法，心愿就能变成对方听得懂的请求。",
+      "You might start with “It would help me if…” and name one small thing.",
+      "可以用「如果你愿意帮我……」说出一件小事。",
+    ),
+    career: entry(
+      "One example can make an abstract idea easier to share.",
+      "一个具体的例子，能让想法更容易被理解。",
+      "You could sketch the part of your idea that is hardest to explain.",
+      "可以把最难解释的部分画出来。",
+    ),
+    inner: entry(
+      "Something that feels effortless to you may be a skill you earned.",
+      "如今做起来毫不费力的事，也许是你练了很久的本领。",
+      "You could recall the first time you tried something you now do well.",
+      "不妨回想一件拿手的事，第一次做时是什么样子。",
+    ),
+  },
+  'major-02': { // 女祭司
+    open: entry(
+      "A quiet detail may hold your attention longer than a vivid one.",
+      "最让你惦记的，可能是画面里很轻的一笔。",
+      "You might take another look and see where your eyes come to rest.",
+      "可以再看一眼，留意目光最后停在哪里。",
+    ),
+    general: entry(
+      "A pause can help you hear your own preference before others weigh in.",
+      "在听大家的意见前，片刻安静能让你听清自己的偏好。",
+      "You could jot down your first choice and revisit it after a break.",
+      "可以先记下第一选择，休息后再看看。",
+    ),
+    love: entry(
+      "Silence leaves space for several explanations.",
+      "一次沉默，可能有好几种解释。",
+      "You could ask whether now is a good time to talk before guessing why someone went quiet.",
+      "猜测沉默的原因前，可以先问一句「现在方便聊聊吗」。",
+    ),
+    career: entry(
+      "A hunch can point to a question worth investigating.",
+      "隐约的不对劲，或许指向一个值得查证的问题。",
+      "You could write down what would confirm or challenge your hunch.",
+      "可以写下哪些证据会支持或推翻你的直觉。",
+    ),
+    inner: entry(
+      "Some feelings take time to find words.",
+      "有些感受要过一阵子，才找得到合适的词。",
+      "You might give the feeling a colour or a texture for now.",
+      "不妨先给这份感受选一种颜色或质地。",
+    ),
+  },
+  'major-03': { // 皇后
+    open: entry(
+      "Small acts of care can change the shape of a day.",
+      "一点点照料，就能改变一天的样子。",
+      "You could tend to one living thing nearby, yourself included.",
+      "可以照料身边的一个生命，也包括自己。",
+    ),
+    general: entry(
+      "What you use every day may deserve a little upkeep.",
+      "每天用到的东西，也值得偶尔被照料。",
+      "You could mend or clean one favourite object.",
+      "不妨把一件心爱的旧物擦净或修好。",
+    ),
+    love: entry(
+      "Care can feel different to the person receiving it.",
+      "同一种关心，落在不同人身上，感受也会不同。",
+      "You might ask whether company or a little space would feel better.",
+      "可以问问对方，此刻想有人陪，还是想独处一会儿。",
+    ),
+    career: entry(
+      "A young idea often needs regular attention to take root.",
+      "刚萌芽的想法，需要一点持续的照料才能扎根。",
+      "You could reserve a short, recurring slot for a project you care about.",
+      "可以给喜欢的项目留一小段固定时间。",
+    ),
+    inner: entry(
+      "Comfort can be as simple as a place to settle.",
+      "一处能安顿下来的角落，也能带来安慰。",
+      "You could make a seat by the window a little more inviting.",
+      "不妨把窗边的座位收拾得舒服一点。",
+    ),
+  },
+  'major-04': { // 皇帝
+    open: entry(
+      "A clear edge can make the space inside feel safer.",
+      "边界清楚了，里面的空间才容易让人安心。",
+      "You could choose a time when the day’s work will end.",
+      "可以给今天的忙碌定一个收尾时间。",
+    ),
+    general: entry(
+      "One dependable routine can spare you a decision each morning.",
+      "一个可靠的习惯，能让早晨少一道选择题。",
+      "You might give your keys and bag a regular home.",
+      "可以给钥匙和包各留一个固定位置。",
+    ),
+    love: entry(
+      "A boundary can tell someone how to stay close to you.",
+      "说清界限，也是在告诉对方怎样与你靠近。",
+      "You could say when you are available and when you need time alone.",
+      "可以说说何时方便相处，何时需要独处。",
+    ),
+    career: entry(
+      "Clear responsibilities make it easier to ask for support.",
+      "分工清楚，开口求助就容易一些。",
+      "You could agree on who makes the next decision and by when.",
+      "不妨约定下一步由谁、在什么时候做决定。",
+    ),
+    inner: entry(
+      "A rule you set for yourself can be adjusted when it stops helping.",
+      "自己定下的规矩，也可以随需要调整。",
+      "You might soften one “always” into “when I have the energy”.",
+      "可以把一句「我总得……」改成「有余力时，我愿意……」。",
+    ),
+  },
+  'major-05': { // 教皇
+    open: entry(
+      "An old lesson may sound different in your own words.",
+      "把旧日的教诲换成自己的话，也许会听出新意。",
+      "You could retell one piece of advice as you understand it today.",
+      "可以按今天的理解，重述一句曾听过的忠告。",
+    ),
+    general: entry(
+      "A small ritual can mark a transition in your day.",
+      "一个小仪式，能帮你从一天的一个阶段走进下一个。",
+      "You might borrow a familiar ritual for the end of your day.",
+      "不妨借用一个熟悉的仪式，给今天收尾。",
+    ),
+    love: entry(
+      "Two people may have learned very different ways of showing care.",
+      "两个人从小习得的关心方式，可能很不一样。",
+      "You could trade stories about how people in your childhood showed affection.",
+      "可以聊聊小时候身边的人怎样表达喜欢。",
+    ),
+    career: entry(
+      "Learning why a method works can help you decide when to adapt it.",
+      "明白方法为何有效，才更容易判断何时该变通。",
+      "You could ask a mentor when they would make an exception.",
+      "可以问问前辈，遇到什么情况会破例。",
+    ),
+    inner: entry(
+      "A belief can feel like your own after years of hearing it.",
+      "听得久了，一种观念可能听起来就像自己的声音。",
+      "You might trace one familiar saying back to the person who taught it to you.",
+      "不妨回想一句口头禅，最早是谁说给你听的。",
+    ),
+  },
+  'major-06': { // 恋人
+    open: entry(
+      "The choices that draw you in can reveal what you value.",
+      "让你动心的选择，常常藏着你珍视的东西。",
+      "You might finish the sentence “I care enough about this to…”",
+      "可以试着补完这句话「因为在乎，我愿意……」。",
+    ),
+    general: entry(
+      "Two good options may protect different parts of your life.",
+      "两个都不错的选项，可能各自照顾到了生活的一部分。",
+      "You could name what you would miss about each option if you let it go.",
+      "不妨想想，放弃其中任何一个时，最舍不得什么。",
+    ),
+    love: entry(
+      "Closeness leaves room for two different answers.",
+      "亲近的两个人，也可以有不同的答案。",
+      "You might each share one wish before looking for common ground.",
+      "可以各说一个心愿，再找找交集。",
+    ),
+    career: entry(
+      "A good partnership starts with an honest sense of the goal.",
+      "合作时，彼此心里的终点可能并不相同。",
+      "You could compare what a good outcome looks like to each teammate.",
+      "可以请伙伴各自描述一次理想的成果。",
+    ),
+    inner: entry(
+      "A difficult choice may reveal two needs that both matter.",
+      "让人两难的选择背后，也许有两个同样重要的需要。",
+      "You could give each side a minute to speak without arguing back.",
+      "可以给两边各一分钟，先听完，不急着反驳。",
+    ),
+  },
+  'major-07': { // 战车
+    open: entry(
+      "Energy has somewhere to go when a direction comes into view.",
+      "方向渐渐清晰，力气也就有了去处。",
+      "You might choose a landmark for the next stretch of your journey.",
+      "可以为接下来的一小段路找个路标。",
+    ),
+    general: entry(
+      "Two urgent tasks can pull a day in opposite directions.",
+      "两件急事，容易把一天拉向不同方向。",
+      "You could decide which one gets the next fifteen minutes.",
+      "可以只决定接下来的十五分钟留给哪一件。",
+    ),
+    love: entry(
+      "Different rhythms can still carry two people towards a shared goal.",
+      "步调不同，依然可以朝同一个目标前进。",
+      "You might agree on a meeting point and let each person choose their pace.",
+      "不妨约好会合点，各自按舒服的速度走。",
+    ),
+    career: entry(
+      "Momentum is easier to see when the next milestone is clear.",
+      "下一站越具体，越容易看见自己的进展。",
+      "You could define one result you can show at the end of a work session.",
+      "可以先说清楚，这一轮结束时想拿出什么成果。",
+    ),
+    inner: entry(
+      "Part of you may want to hurry while another part wants to slow down.",
+      "心里或许有个声音在催促，另一个却想慢下来。",
+      "You could ask what each impulse is trying to protect.",
+      "可以分别问问这两股冲动，各自想守护什么。",
+    ),
+  },
+  'major-08': { // 力量
+    open: entry(
+      "There is strength in knowing how gently to tread.",
+      "知道脚下该放多轻，也是一种力量。",
+      "You might notice one moment when you chose a softer touch.",
+      "不妨留意一次你主动放轻力道的时刻。",
+    ),
+    general: entry(
+      "Courage can be as small as asking for a hand.",
+      "肯开口请人搭把手，也需要一点勇气。",
+      "You could name one part of a task you would welcome help with.",
+      "可以说清楚，一件事里哪一步你希望有人帮忙。",
+    ),
+    love: entry(
+      "A gentle voice can hold a firm boundary.",
+      "声音很轻，也可以把界限说得很清楚。",
+      "You could practise saying “I care about you, and I need some time alone.”",
+      "可以试着说一句「我很在乎你，也需要一点独处的时间」。",
+    ),
+    career: entry(
+      "A difficult skill takes a little nerve each time you practise it.",
+      "每次练习最不熟练的那一段，都要鼓起一点勇气。",
+      "You could rehearse the hardest minute of a presentation in private.",
+      "不妨先独自练习分享中最难讲的那一分钟。",
+    ),
+    inner: entry(
+      "Anger sometimes stands guard over something tender.",
+      "有时，愤怒在守着心里很柔软的地方。",
+      "You might finish the sentence “What hurt me was…” just for yourself.",
+      "可以只写给自己看，补完「让我难过的是……」。",
+    ),
+  },
+  'major-09': { // 隐者
+    open: entry(
+      "A quiet corner can make a faint thought easier to hear.",
+      "找一处安静的角落，微弱的念头也有机会被听见。",
+      "You might spend the length of a cup of tea without any background sound.",
+      "不妨关掉背景音，安静地喝完一杯茶。",
+    ),
+    general: entry(
+      "A single clear question can light the next stretch of a busy day.",
+      "忙乱时，一个清楚的问题就能照亮眼前的一小段路。",
+      "You could ask what needs your attention before lunch.",
+      "可以问问自己，午饭前最值得留心的是哪件事。",
+    ),
+    love: entry(
+      "Time apart can help you find the words you want to bring back.",
+      "独处一会儿，有时才想得清楚下次见面想说什么。",
+      "You could jot down one thing you would like to share when you reconnect.",
+      "可以记下一件想等重逢时分享的小事。",
+    ),
+    career: entry(
+      "Working alone for a while can reveal the exact point where you need guidance.",
+      "独自试一阵，往往更容易看清自己卡在哪一步。",
+      "You could mark the first line in your notes where you lose the thread.",
+      "不妨在笔记里标出最先跟不上思路的那一行。",
+    ),
+    inner: entry(
+      "Your own preferences may sound different when nobody is asking.",
+      "没有人等着你回答时，心里的答案也许会变。",
+      "You might imagine a free afternoon that nobody else will hear about.",
+      "不妨想想，如果不用告诉任何人，你想怎样度过一个空闲的下午。",
+    ),
+  },
+  'major-10': { // 命运之轮
+    open: entry(
+      "The same familiar scene can feel different on each return.",
+      "再回到熟悉的场景，心境可能已经换了一季。",
+      "You might revisit a favourite spot and notice one detail that has changed.",
+      "可以去一处喜欢的老地方，看看哪个细节变了。",
+    ),
+    general: entry(
+      "A change of plans can reveal what you still have a say in.",
+      "计划有变时，仍有一些事由你做主。",
+      "You could circle one part of today’s plan that you can still move around.",
+      "不妨圈出今天行程中还可以调整的一项。",
+    ),
+    love: entry(
+      "A familiar disagreement may have a rhythm you can recognise.",
+      "反复出现的争执，也许有一段熟悉的开场。",
+      "You might recall what usually happens just before the conversation turns.",
+      "可以回想一下，谈话转向之前通常发生了什么。",
+    ),
+    career: entry(
+      "Energy often comes in waves over the course of a project.",
+      "做一件长久的事，精力也会有起伏。",
+      "You could save one demanding task for a time you usually feel alert.",
+      "可以把一件费神的工作留到自己通常最清醒的时段。",
+    ),
+    inner: entry(
+      "A feeling that returns may be different in one small way.",
+      "又一次涌上心头的感受，或许和上次有一点不同。",
+      "You might compare how long it lingered this time and last time.",
+      "不妨比较一下，这次和上次它各停留了多久。",
+    ),
+  },
+  'major-11': { // 正义
+    open: entry(
+      "Something easy to overlook can carry surprising weight.",
+      "看似轻微的事，放上天平也可能很有分量。",
+      "You could give a small concern a full sentence of its own.",
+      "可以用完整的一句话，认真说说那件小小的顾虑。",
+    ),
+    general: entry(
+      "A fair choice takes account of who will carry the work.",
+      "做决定时，谁来出力也值得一并考虑。",
+      "You could list the people each option would ask something of.",
+      "不妨列出每个选项分别需要谁出力。",
+    ),
+    love: entry(
+      "Some of the work of caring goes unseen, like remembering to ask.",
+      "关系里有些付出很难看见，比如一直记得要问候。",
+      "You might thank someone for a small effort you usually take for granted.",
+      "可以为一件平日习以为常的小事，认真向对方道谢。",
+    ),
+    career: entry(
+      "An honest comparison starts with the same measure on both sides.",
+      "用同一把尺子，才更容易看清两个机会各自的分量。",
+      "You could compare two paths by the time each would leave you to learn.",
+      "不妨比一比，两条路各能给你留下多少学习时间。",
+    ),
+    inner: entry(
+      "You deserve the same careful hearing you give a friend.",
+      "你愿意耐心听朋友解释，也值得这样听自己说一次。",
+      "You might add one missing circumstance to a harsh judgement of yourself.",
+      "不妨在对自己的苛评旁，补上当时被忽略的一点处境。",
+    ),
+  },
+  'major-12': { // 倒吊人
+    open: entry(
+      "A shift in viewpoint can turn a familiar scene inside out.",
+      "换一个角度，熟悉的日常也会露出陌生的一面。",
+      "You could sit in a different chair and see what comes into view.",
+      "不妨换把椅子坐坐，看看视野里多了什么。",
+    ),
+    general: entry(
+      "A pause can reveal which part of a decision feels urgent.",
+      "停一停，或许能看清一个决定里究竟哪里让你着急。",
+      "You could check the actual deadline before answering a request.",
+      "可以先确认对方最晚何时需要答复，再决定怎么回。",
+    ),
+    love: entry(
+      "An old disagreement can look different from the other side of the table.",
+      "换个位置看，一场旧争执也许会有不同的样子。",
+      "You might try describing the moment in words the other person would recognise.",
+      "不妨试着用对方也会认同的说法，描述当时的情景。",
+    ),
+    career: entry(
+      "A stalled idea can look different from the other end of the task.",
+      "从终点回看，卡住的思路也许会松动。",
+      "You could sketch the finished result and work back one step.",
+      "可以画出完成时的样子，再往回推一步。",
+    ),
+    inner: entry(
+      "An unanswered question can have a place in your day.",
+      "暂时答不出来的问题，也可以在心里留个位置。",
+      "You might write the question down and choose when to revisit it.",
+      "不妨把问题记下来，给自己约一个再看的时间。",
+    ),
+  },
+  'major-13': { // 死神
+    open: entry(
+      "A familiar ritual can fade while something it gave you lives on.",
+      "熟悉的仪式渐渐淡去，它留给你的东西仍可以陪着你。",
+      "You might name one gift from a chapter that has ended.",
+      "可以说说，已经翻过的那一页给你留下了什么。",
+    ),
+    general: entry(
+      "Finishing something can leave a little space before the next beginning.",
+      "一件事结束后，和下一次启程之间可以留一点空白。",
+      "You might leave a newly free hour unplanned for now.",
+      "刚空出来的那一小时，不妨先留白。",
+    ),
+    love: entry(
+      "A bond can change shape while the time you shared still matters.",
+      "关系的模样会变，一起走过的时光依然有分量。",
+      "You could write a private thank-you for one memory you want to keep.",
+      "可以为一段想留住的回忆写一句谢意，留给自己。",
+    ),
+    career: entry(
+      "A project can end and still give you a method worth keeping.",
+      "项目有终点，好用的方法却可以带到下一程。",
+      "You could save one useful example from a finished piece of work.",
+      "不妨从已经完成的作品里留下一份好用的范例。",
+    ),
+    inner: entry(
+      "It can take time to let go of an old idea of who you are.",
+      "和从前认定的那个自己告别，有时需要一点时间。",
+      "You might give a past version of yourself a few words of farewell.",
+      "可以给过去的自己写几句道别的话。",
+    ),
+  },
+  'major-14': { // 节制
+    open: entry(
+      "Two different rhythms can find a pace that suits them both.",
+      "两种不同的节奏，也能慢慢合拍。",
+      "You could listen for two sounds that weave together around you.",
+      "不妨听一听，周围有哪两种声音正交织在一起。",
+    ),
+    general: entry(
+      "A small adjustment can make an ordinary routine feel more comfortable.",
+      "日常习惯里的一点微调，就可能让人自在些。",
+      "You might leave a few minutes between two errands to catch your breath.",
+      "可以在两件差事之间留几分钟喘口气。",
+    ),
+    love: entry(
+      "People who care for each other can need different amounts of closeness.",
+      "彼此在乎的两个人，对亲近的需要也会不同。",
+      "You could ask what rhythm of keeping in touch feels comfortable for you both.",
+      "不妨聊聊，多久联系一次让彼此都舒服。",
+    ),
+    career: entry(
+      "An example can help a new idea settle into a skill you already have.",
+      "把新想法用在熟悉的技能里，也许更容易学会。",
+      "You could try one new technique on a familiar exercise.",
+      "可以挑一道做过的练习，试一种新方法。",
+    ),
+    inner: entry(
+      "Two feelings can be true at the same time.",
+      "心里可以同时住着两种看似矛盾的感受。",
+      "You might join two honest feelings with the word “and”.",
+      "不妨用「也」把两种真实的感受连成一句话。",
+    ),
+  },
+  'major-15': { // 恶魔
+    open: entry(
+      "A familiar temptation often has a very ordinary appeal.",
+      "让人放不下的诱惑，背后常有一个很平常的理由。",
+      "You might notice what you enjoy about a habit before deciding how you feel about it.",
+      "不妨先留意一个习惯带来的乐趣，再想想你怎么看它。",
+    ),
+    general: entry(
+      "The easiest thing to reach for can become the automatic choice.",
+      "最顺手的东西，也最容易在不经意间被选中。",
+      "You could put a second option within easy reach and see which you choose.",
+      "可以把另一个选项也放到手边，看看这次想选哪个。",
+    ),
+    love: entry(
+      "A quick yes can sometimes hide a fear of disappointing someone.",
+      "答应得太快，有时是因为怕让人失望。",
+      "You might practise asking for time to think before making a promise.",
+      "不妨练习一下，在承诺前先为自己争取一点考虑的时间。",
+    ),
+    career: entry(
+      "A visible reward can quietly steer what you spend time on.",
+      "看得见的奖励，可能悄悄左右着你把时间花在哪里。",
+      "You could name a skill you would still enjoy learning without a score.",
+      "可以想想，哪项本领即使没人打分，你也愿意学。",
+    ),
+    inner: entry(
+      "A habit can offer comfort and still take more than you want to give.",
+      "一个习惯能带来安慰，也可能占去太多心力。",
+      "You might write down what the habit gives you and what it costs.",
+      "可以把这个习惯带来的好处和付出的代价并排写下。",
+    ),
+  },
+  'major-16': { // 高塔
+    open: entry(
+      "A sudden glimpse can change the way you see something familiar.",
+      "偶然瞥见的一个细节，可能改变你看待熟悉事物的方式。",
+      "You could linger over the first detail in the picture that surprised you.",
+      "不妨多看一会儿画里最先让你意外的地方。",
+    ),
+    general: entry(
+      "When a plan falls apart, it helps to know which parts still hold.",
+      "计划被打乱时，先看清哪些部分依然可靠，心里会稳一些。",
+      "You could pick one ordinary routine to keep today.",
+      "可以选一件照常去做的日常小事。",
+    ),
+    love: entry(
+      "An unexpected remark can expose an assumption you both took for granted.",
+      "一句意外的话，有时会让彼此默认的前提浮出水面。",
+      "You could ask “When we made that plan, what did you have in mind?”",
+      "不妨问一句「当时定下这个计划时，你心里想的是什么？」",
+    ),
+    career: entry(
+      "A failed attempt can show exactly where an idea needs support.",
+      "一次没做成的尝试，也能照出想法里最薄弱的一环。",
+      "You could find the first point where the result differed from your expectation.",
+      "可以找找看，结果是从哪一步开始偏离预期的。",
+    ),
+    inner: entry(
+      "It takes time to find your footing when a certainty gives way.",
+      "原本笃定的事动摇了，重新站稳需要时间。",
+      "You might name one thing you still know to be true about yourself.",
+      "可以说出一件关于自己、你依然确信的事。",
+    ),
+  },
+  'major-17': { // 星星
+    open: entry(
+      "A small source of comfort can be easy to miss in a long day.",
+      "漫长的一天里，一点安慰很容易被错过。",
+      "You might look for a glimmer of light on an ordinary surface.",
+      "不妨找找，身边哪样平常的东西正映着微光。",
+    ),
+    general: entry(
+      "Something pleasant on the horizon can soften a demanding afternoon.",
+      "下午再忙，有一件小事可以期待，心里也会松快些。",
+      "You could set aside a favourite song for the end of the day.",
+      "可以把一首喜欢的歌留给今天的尾声。",
+    ),
+    love: entry(
+      "A small, reliable gesture can keep a connection warm across a distance.",
+      "相隔很远时，一个如约而至的小举动也能留住暖意。",
+      "You could send a friend a detail from your day that reminded you of them.",
+      "可以把今天让你想起朋友的一个小细节分享给对方。",
+    ),
+    career: entry(
+      "A faint interest can be enough to return to an unfinished idea.",
+      "还有一点惦记，就有理由再看看搁置的想法。",
+      "You might reopen an old draft and mark the line you still like.",
+      "不妨打开一份旧稿，标出那句你依然喜欢的话。",
+    ),
+    inner: entry(
+      "Hope can begin with the smallest sign that something feels easier.",
+      "希望有时始于一个很小的发现，有件事做起来比从前轻松了。",
+      "You could keep a note of one such change, however slight.",
+      "可以记下这样一点变化，哪怕很细微。",
+    ),
+  },
+  'major-18': { // 月亮
+    open: entry(
+      "In half-light, imagination fills in the missing edges.",
+      "光线朦胧时，想象会补齐看不清的轮廓。",
+      "You might give the same dream or image two different titles.",
+      "不妨给同一个梦或同一幅画起两个不同的名字。",
+    ),
+    general: entry(
+      "An uncertain detail can colour your view of a whole situation.",
+      "一个没弄清的细节，可能影响你对整件事的看法。",
+      "You could separate what you saw from what you guessed in two short lines.",
+      "可以分两行写，第一行写亲眼所见，第二行写自己的猜测。",
+    ),
+    love: entry(
+      "A short message can take on the tone of the mood you read it in.",
+      "读一条简短的消息时，自己的心情也会给它添上语气。",
+      "You could read the words aloud in a neutral voice before replying.",
+      "回复前，不妨先用平常的语气把原话念一遍。",
+    ),
+    career: entry(
+      "A vague worry may point to a gap in the instructions.",
+      "模糊的担心，有时来自要求里没说清的地方。",
+      "You might ask for an example of what a finished piece should include.",
+      "可以请对方举个例子，说明成品要包含哪些内容。",
+    ),
+    inner: entry(
+      "Feelings can rise and recede like the tide beneath the moon.",
+      "心绪也像月下的潮水，有涨有落。",
+      "You might give your current mood a tide mark and check it again tonight.",
+      "不妨给此刻的心情画一道水位线，晚上再看一眼。",
+    ),
+  },
+  'major-19': { // 太阳
+    open: entry(
+      "A moment of play can bring you fully into the day.",
+      "片刻玩心，就能让人全心投入当下。",
+      "You could follow the rhythm of a favourite tune for a few steps.",
+      "不妨跟着喜欢的旋律，踩几步节拍。",
+    ),
+    general: entry(
+      "Energy can be a useful clue when choosing how to spend a break.",
+      "怎么度过休息时间，可以听听身体里那股活力的提示。",
+      "You might try a stretch you enjoyed as a child.",
+      "可以试试小时候喜欢做的一个伸展动作。",
+    ),
+    love: entry(
+      "Joy can grow when someone else gets to share the details.",
+      "把开心的细节说给另一个人听，快乐也会多一点。",
+      "You could ask someone about the funniest part of their day.",
+      "不妨问问身边的人，今天哪一刻最让人发笑。",
+    ),
+    career: entry(
+      "The part of a task you enjoy can tell you something about your strengths.",
+      "一件事里最让你乐在其中的部分，可能藏着你的长处。",
+      "You could show a friend the part you had the most fun making.",
+      "可以给朋友看看，你做得最开心的那一部分。",
+    ),
+    inner: entry(
+      "An uncomplicated pleasure deserves a place in your life.",
+      "单纯让你开心的事，也值得在生活里占个位置。",
+      "You might make a little time for something you enjoy just for its own sake.",
+      "不妨留点时间，只为喜欢去做一件事。",
+    ),
+  },
+  'major-20': { // 审判
+    open: entry(
+      "An old memory can speak differently to the person you are today.",
+      "同一段往事，今天的你也许能听出另一层意思。",
+      "You could give an old photograph a new caption.",
+      "可以给一张旧照片重新写一句注解。",
+    ),
+    general: entry(
+      "Looking back can reveal a promise you still want to keep.",
+      "回望走过的路，也许会想起一个仍想兑现的承诺。",
+      "You might revisit a note to yourself and mark what still matters.",
+      "不妨翻出一张写给自己的便条，圈出今天仍在意的事。",
+    ),
+    love: entry(
+      "Owning your part in a misunderstanding can make room for another account.",
+      "看清自己在误会中扮演的角色，也给对方的讲述留出了空间。",
+      "You could write down what you would like to acknowledge before a conversation.",
+      "谈话前，可以先写下自己愿意坦诚承认的那一部分。",
+    ),
+    career: entry(
+      "An old piece of feedback can read differently after some practice.",
+      "练习一段时间后，再看旧评语可能会有新的理解。",
+      "You could compare one comment with a recent sample of your work.",
+      "不妨选一条旧评语，对照一份最近的作品看看。",
+    ),
+    inner: entry(
+      "Your past choices belong to a time when you knew different things.",
+      "当年的选择，有当年所知所见的来由。",
+      "You might finish the sentence “Back then, I didn’t yet know…”",
+      "可以接着写下去，「那时候，我还不知道……」",
+    ),
+  },
+  'major-21': { // 世界
+    open: entry(
+      "Small moments can form a whole when you see them together.",
+      "几段零散的小事放在一起，也能拼出完整的图景。",
+      "You might pick three images that tell the story of your day.",
+      "不妨挑三个画面，串起今天的故事。",
+    ),
+    general: entry(
+      "A clear ending can make a satisfying day easier to recognise.",
+      "收好一个尾，也就更容易看见今天做成了什么。",
+      "You could give one finished task a final check and cross it off.",
+      "可以最后看一眼已经完成的事，安心把它划掉。",
+    ),
+    love: entry(
+      "A shared milestone holds the work of more than one person.",
+      "共同走到的这一站，藏着每个人的付出。",
+      "You might tell someone which part of the journey you were glad to share with them.",
+      "可以告诉对方，一路上哪一段有他们同行让你特别开心。",
+    ),
+    career: entry(
+      "Seeing the whole project can reveal how far your skills have come.",
+      "把整个项目铺开看，才容易发现自己走了多远。",
+      "You could place your first attempt beside the finished work and name one improvement.",
+      "不妨把初稿和成品放在一起，指出一个进步的地方。",
+    ),
+    inner: entry(
+      "The different roles you play can all belong to the same life.",
+      "你在不同地方展现的样子，都属于同一个你。",
+      "You might find a quality you bring to two very different parts of your life.",
+      "可以找一找，在两个很不同的生活场景里，你都带着哪一种特质。",
+    ),
+  },
+};

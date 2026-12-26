@@ -1,5 +1,5 @@
 import { profiles, currentVersion } from './emotion';
-import { deck, themes, type Card, type Day, type Theme } from './daily';
+import { compose, deck, themes, type Card, type Day, type Theme } from './daily';
 import type { Locale } from './experience';
 
 export type ThreefoldCard = Pick<Day, 'cardId' | 'profile' | 'reading'>;
@@ -17,78 +17,77 @@ export type Threefold = {
 };
 
 const positions = ['past', 'present', 'future'] as const;
-type Prompt = { interpretation: string; suggestion: string };
-type SpreadPrompts = Record<Theme, Record<(typeof positions)[number], Record<Locale, Prompt>>>;
+type SpreadSuggestions = Record<Theme, Record<(typeof positions)[number], Record<Locale, string>>>;
 
-const prompts: SpreadPrompts = {
+const suggestions: SpreadSuggestions = {
   open: {
     past: {
-      en: { interpretation: 'A detail from an ordinary day might show you what has quietly stayed with you.', suggestion: 'You might write down a small memory this image brings up, keeping the details as you remember them.' },
-      'zh-CN': { interpretation: '平常日子里的一个细节，也许能让你看见什么默默留了下来。', suggestion: '若这幅画让你想起某个小片段，可以把它按记忆中的样子写下来。' },
+      en: 'You might write down a small memory this image brings up, keeping the details as you remember them.',
+      'zh-CN': '若这幅画让你想起某个小片段，可以把它按记忆中的样子写下来。',
     },
     present: {
-      en: { interpretation: 'Notice what in your day comes to mind and what made you think of it.', suggestion: 'You might choose a detail in the image and give it a moment of your attention.' },
-      'zh-CN': { interpretation: '留意今天的哪件事最先浮上心头，又是什么让你想起了它。', suggestion: '可以挑一个画里的细节，静静看一会儿。' },
+      en: 'You might choose a detail in the image and give it a moment of your attention.',
+      'zh-CN': '可以挑一个画里的细节，静静看一会儿。',
     },
     future: {
-      en: { interpretation: 'You can leave some of what comes next undecided and see which possibility still draws you later.', suggestion: 'Consider keeping one word from the card close and seeing when it comes back to you.' },
-      'zh-CN': { interpretation: '接下来的事可以留一点空白，过些时候再看看哪种可能仍让你好奇。', suggestion: '不妨记住牌里的一个词，看看它会在什么时候再次浮现。' },
+      en: 'Consider keeping one word from the card close and seeing when it comes back to you.',
+      'zh-CN': '不妨记住牌里的一个词，看看它会在什么时候再次浮现。',
     },
   },
   general: {
     past: {
-      en: { interpretation: 'An ordinary choice you made before may show what you were trying to protect or make room for.', suggestion: 'If a recent decision comes to mind, you could note what made sense about it at the time.' },
-      'zh-CN': { interpretation: '一次寻常的旧选择，或许能让你看见当时想守住什么，又想给什么留出空间。', suggestion: '如果想起最近做过的一个决定，可以记下它在当时为什么说得通。' },
+      en: 'If a recent decision comes to mind, you could note what made sense about it at the time.',
+      'zh-CN': '如果想起最近做过的一个决定，可以记下它在当时为什么说得通。',
     },
     present: {
-      en: { interpretation: 'A small decision today may come into focus when you consider what it could make easier for you.', suggestion: 'Before finalizing a plan, you might ask yourself what you most want to make time for today.' },
-      'zh-CN': { interpretation: '想想今天的一个小决定能让什么变得更容易，犹豫的地方也许就清楚了。', suggestion: '敲定安排前，可以问问自己今天最想给哪件事留出时间。' },
+      en: 'Before finalizing a plan, you might ask yourself what you most want to make time for today.',
+      'zh-CN': '敲定安排前，可以问问自己今天最想给哪件事留出时间。',
     },
     future: {
-      en: { interpretation: 'There may be a way to try out one option before settling on a larger decision.', suggestion: 'You could try one small change tomorrow and note what it does for your day.' },
-      'zh-CN': { interpretation: '在做更大的决定之前，也许能先试一试其中一个选项。', suggestion: '明天可以试着改动一件小事，看看它给你的一天带来什么变化。' },
+      en: 'You could try one small change tomorrow and note what it does for your day.',
+      'zh-CN': '明天可以试着改动一件小事，看看它给你的一天带来什么变化。',
     },
   },
   love: {
     past: {
-      en: { interpretation: 'An earlier relationship may have shaped how you ask for closeness or space.', suggestion: 'You might recall a time you felt heard and put into words what helped.' },
-      'zh-CN': { interpretation: '过去的一段关系，可能影响了你如今如何表达想要靠近或独处的愿望。', suggestion: '不妨回想一次被认真倾听的经历，试着说清当时什么给了你帮助。' },
+      en: 'You might recall a time you felt heard and put into words what helped.',
+      'zh-CN': '不妨回想一次被认真倾听的经历，试着说清当时什么给了你帮助。',
     },
     present: {
-      en: { interpretation: 'There may be a need of your own worth hearing while you listen to someone else.', suggestion: 'If you feel comfortable, you could ask how they see the situation and share one thing that matters to you.' },
-      'zh-CN': { interpretation: '倾听对方时，也可以留心自己的某个需求，它同样值得被听见。', suggestion: '如果你觉得自在，可以问问对方怎么看这件事，也说一件自己在意的事。' },
+      en: 'If you feel comfortable, you could ask how they see the situation and share one thing that matters to you.',
+      'zh-CN': '如果你觉得自在，可以问问对方怎么看这件事，也说一件自己在意的事。',
     },
     future: {
-      en: { interpretation: 'A relationship may find a different rhythm through repeated, ordinary gestures.', suggestion: 'You might offer one small gesture of care and leave room for the other person to respond in their own time.' },
-      'zh-CN': { interpretation: '一次次寻常的关照，也许会让一段关系慢慢找到新的节奏。', suggestion: '可以试着表达一点关心，再给对方留出按自己节奏回应的时间。' },
+      en: 'You might offer one small gesture of care and leave room for the other person to respond in their own time.',
+      'zh-CN': '可以试着表达一点关心，再给对方留出按自己节奏回应的时间。',
     },
   },
   career: {
     past: {
-      en: { interpretation: 'A project you finished or set aside can tell you something about how you learn and work.', suggestion: 'You might revisit an old piece of work and name one skill you gained in making it.' },
-      'zh-CN': { interpretation: '做完或搁置的一件事，或许能让你更了解自己的学习和工作方式。', suggestion: '不妨翻看一件旧作品，写下完成它的过程中习得的一项本领。' },
+      en: 'You might revisit an old piece of work and name one skill you gained in making it.',
+      'zh-CN': '不妨翻看一件旧作品，写下完成它的过程中习得的一项本领。',
     },
     present: {
-      en: { interpretation: 'What feels unfinished may be easier to approach once you name the part that needs attention right now.', suggestion: 'You might set aside ten minutes for one concrete part of a project or assignment.' },
-      'zh-CN': { interpretation: '把尚未完成的事拆开，找出此刻需要照顾的那一部分，也许就容易下手了。', suggestion: '可以留出十分钟，只处理一个项目或一项作业里具体的一小部分。' },
+      en: 'You might set aside ten minutes for one concrete part of a project or assignment.',
+      'zh-CN': '可以留出十分钟，只处理一个项目或一项作业里具体的一小部分。',
     },
     future: {
-      en: { interpretation: 'One low-stakes experiment could show you whether a skill or direction is worth pursuing further.', suggestion: 'Consider sketching a first attempt or asking someone for feedback on a single decision.' },
-      'zh-CN': { interpretation: '一个代价很小的尝试，也许能帮你看清某项技能或某个方向是否还值得深入。', suggestion: '可以先画一份草图，或找人只就一个决定给些反馈。' },
+      en: 'Consider sketching a first attempt or asking someone for feedback on a single decision.',
+      'zh-CN': '可以先画一份草图，或找人只就一个决定给些反馈。',
     },
   },
   inner: {
     past: {
-      en: { interpretation: 'A familiar response may have helped you through something earlier, even if you understand it differently today.', suggestion: 'You might write a sentence about when that response first felt useful to you.' },
-      'zh-CN': { interpretation: '一个熟悉的反应也许曾帮你度过一段日子，而今天的你可以对它有新的理解。', suggestion: '可以写一句话，回想这个反应最早是在什么时候帮到了你。' },
+      en: 'You might write a sentence about when that response first felt useful to you.',
+      'zh-CN': '可以写一句话，回想这个反应最早是在什么时候帮到了你。',
     },
     present: {
-      en: { interpretation: 'A feeling may become clearer if you let yourself notice when and where it shows up.', suggestion: 'You could take a quiet breath and name what you feel in a few words, leaving them unedited.' },
-      'zh-CN': { interpretation: '留意一种感受在何时、何地出现，也许会让它的轮廓清楚一点。', suggestion: '可以安静地呼吸一次，用几个词写下此刻的感受，先不必修改。' },
+      en: 'You could take a quiet breath and name what you feel in a few words, leaving them unedited.',
+      'zh-CN': '可以安静地呼吸一次，用几个词写下此刻的感受，先不必修改。',
     },
     future: {
-      en: { interpretation: 'You may find more room to choose how you respond as you learn what helps you pause.', suggestion: 'If that feeling returns, consider taking a moment to ask what you need before answering it.' },
-      'zh-CN': { interpretation: '当你逐渐知道什么能让自己停一下，回应感受时或许就多了一点选择。', suggestion: '如果那种感受再次出现，可以先停一会儿，问问自己此刻需要什么。' },
+      en: 'If that feeling returns, consider taking a moment to ask what you need before answering it.',
+      'zh-CN': '如果那种感受再次出现，可以先停一会儿，问问自己此刻需要什么。',
     },
   },
 };
@@ -141,7 +140,8 @@ function shuffledDeck(uint: () => number) {
 }
 
 function composeReading(card: Card, theme: Theme, position: (typeof positions)[number]): Day['reading'] {
-  const prompt = prompts[theme][position];
+  const insight = compose(card, theme);
+  const suggestion = suggestions[theme][position];
   const en = card.en.keywords.toLowerCase().replace(' · ', ' and ');
   const zh = card['zh-CN'].keywords.replace(' · ', '与');
   const introductions = {
@@ -150,8 +150,8 @@ function composeReading(card: Card, theme: Theme, position: (typeof positions)[n
     future: { en: `${card.en.name} invites you to take ${en} into whatever you try next.`, 'zh-CN': `展望未来，「${card['zh-CN'].name}」邀请你带着${zh}尝试下一步。` },
   }[position];
   return {
-    en: { ...card.en, interpretation: `${introductions.en} ${prompt.en.interpretation}`, suggestion: prompt.en.suggestion },
-    'zh-CN': { ...card['zh-CN'], interpretation: introductions['zh-CN'] + prompt['zh-CN'].interpretation, suggestion: prompt['zh-CN'].suggestion },
+    en: { ...card.en, interpretation: `${introductions.en} ${insight.en.interpretation}`, suggestion: suggestion.en },
+    'zh-CN': { ...card['zh-CN'], interpretation: introductions['zh-CN'] + insight['zh-CN'].interpretation, suggestion: suggestion['zh-CN'] },
   };
 }
 

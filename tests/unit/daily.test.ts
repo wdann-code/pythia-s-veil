@@ -114,3 +114,17 @@ it('uses all seven profiles and preserves earlier daily snapshots verbatim', asy
   data.set(key(day),JSON.stringify({...old,profile:'hope'}));
   expect(repo.list().invalid).toEqual([day]);
 });
+
+it('keeps draft-2 text and never redraws after a copy revision', async () => {
+  const {data,repo,port}=fixture();
+  const {record}=await repo.resolve(day,'open');
+  expect(record?.contentVersion).toBe('draft-3');
+  const old={...record!,contentVersion:'draft-2'};
+  old.reading['zh-CN'].interpretation='旧版每日解读。';
+  old.reading.en.suggestion='An earlier suggestion.';
+  const raw=JSON.stringify(old);
+  data.set(key(day),raw);
+  expect(await repo.resolve(day,'inner')).toEqual({status:'existing',record:old});
+  expect(data.get(key(day))).toBe(raw);
+  expect(port.uint).toHaveBeenCalledTimes(1);
+});
