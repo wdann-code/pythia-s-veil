@@ -110,6 +110,11 @@ test('ordered picks, cancellation, a single confirmation, bilingual reveal and l
   await expect(page.locator('article')).toHaveCount(3);
   await expect(page.locator('.experience')).toHaveAttribute('data-profile',first.profile);
   expect(await session(page)).toEqual({...first,revealed:3});
+  const art = page.locator('.oracle-cards img');
+  await expect(art).toHaveCount(3);
+  for (const [i,entry] of first.cards.entries()) {
+    await expect(art.nth(i)).toHaveAttribute('src',new RegExp('/arcana/'+entry.cardId+'-720[.]webp$'));
+  }
   await button(page,'我的收藏').click();
   await button(page,'总览').click();
   await expect(page.locator('.archive-grid button[data-unlocked=false]')).toHaveCount(22);

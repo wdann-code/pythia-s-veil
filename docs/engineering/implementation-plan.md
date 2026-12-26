@@ -1,6 +1,6 @@
 # Implementation Plan
 
-版本 0.11 · 2026-12-19。M1-A、M1-B 与 [M2 三重神谕](../verification/m2/verification.md)已通过用户体验验收。M3 第二版测试音乐与 [M4 收藏浏览](../verification/m4/verification.md)已通过用户验收。M1–M4 已完成相应代码复核与 Chromium 模拟验证。逐牌情绪映射审核、真机听审与低性能设备、Safari 验证待完成。M5 首张试制牌 [The Star 03](../design/references/star-pilot-03/original.png) 已通过用户艺术验收，另两张不同情绪的代表样张待试制。
+版本 0.11 · 2026-12-19。M1-A、M1-B 与 [M2 三重神谕](../verification/m2/verification.md)已通过用户体验验收。M3 第二版测试音乐与 [M4 收藏浏览](../verification/m4/verification.md)已通过用户验收。M1–M4 已完成相应代码复核与 Chromium 模拟验证。逐牌情绪映射审核、真机听审与低性能设备、Safari 验证待完成。M5 [全套 22 张](../verification/m5/deck-22.jpg)与[网页接入体验](../verification/m5/verification.md)已通过用户验收，生产交付 0/22。
 
 ### M1-A — Foundation & Enter the Veil
 

@@ -57,7 +57,7 @@ Skill 根目录：`C:/Users/temp/.codex/skills/app-ui-ux-best-practices/`。
 
 | ID | 数量 / 状态 | 规格与验收 | 优先级 |
 |---|---|---|---|
-| ART01 | 22 张独立牌面，艺术样张已验收 1/22，生产交付 0/22 | 3:5 建议，母版 1440×2400、sRGB、文字分离、主题独立、权属可追溯；见 design-system | 发布阻断；The Star 03 已通过艺术验收，另两张不同情绪的代表样张待试制 |
+| ART01 | 22 张独立牌面，艺术验收与网页原型接入 22/22，生产交付 0/22 | 建议 3∶5、1440×2400、sRGB、图文分离 | [验收总览](../verification/m5/deck-22.jpg) · [原图选版及 SHA-256](references/m5-review.json) · [接入验证](../verification/m5/verification.md)。发布授权和独立审查待完成 |
 | ART02 | 统一牌背 1 套，未交付 | 珠母、细框、原创圆形纹章；不透出卡面信息 | 原型视觉关键 |
 | ART03 | 花朵/花瓣、珍珠、丝线组合的透明源资产，未交付 | 建议 2–3 个植物主体、透明边缘干净、无白底矩形；有一致光向 | 视觉保真所需，可先少量 |
 | ART04 | 环境背景/球体静态 fallback，未交付 | 桌面/移动独立构图、安全文字区、无烘焙 UI | 低性能与失败降级所需 |
@@ -230,3 +230,118 @@ reference 状态永远不能自动升级为 approved。未取得资产时路径�
 
 - 用户希望两角统一为对称的十字绣花藤。右上和左下各五朵铃兰，卷须、叶片和花朵使用浅色 X 针。主星、星链、雾林和水中绣线倒影保留。150px 宽时对角关系可辨。右上花序略紧凑，枝叶与针脚近似旋转对称，未做到逐针重合。
 - PNG，971×1620，2,168,780 字节，RGB，无 alpha，无嵌入 ICC，Sharp 识别为 sRGB。SHA-256 为 `8DDA797246292F4BAE61E62DB5FA08B036891D9F43AC4720E62EBCE08D77C832`。低于建议母版尺寸，边角进入拱窗前需核对遮挡。
+
+## 2026-12-19 · ART01 力量与高塔试制 01
+
+第一版留档。用户认为两张的构图过于接近星星，见下方第二版。以 `92220ad` 中的[星星 03](references/star-pilot-03/original.png)原图作为每次唯一的图片参考，沿用柔焦摄影、珠母贴绣与右上、左下的十字绣铃兰。本轮使用内置 ImageGen 各一次，未传入旧版云端样稿或 Pinterest 图片，未调用付费 API。无字 PNG 均为 971 × 1619，低于建议的 1440 × 2400 母版。未放大、未接入网页，发布授权与独立审查待完成。
+
+| 样张 | 构图与情绪 | 文件字节数 | SHA-256 |
+|---|---|---:|---|
+| major-08 · [力量 01](references/strength-pilot-01/original.png) · [提示词](references/strength-pilot-01/prompt.txt) | 勇气与力量。暖光林地、闭眼雄狮与指尖，细链打成横向双环。 | 2470288 | `1cf12b7a81b5407deda477f57af3c107ece1e6b65f14a092ca25e87d299f0932` |
+| major-16 · [高塔 01](references/tower-pilot-01/original.png) · [提示词](references/tower-pilot-01/prompt.txt) | 改变与重生。灰紫海雾、银线闪电和珠母塔，光从裂隙透出，双燕飞离塔顶。 | 2176946 | `2d9ef0b1b5c2aa5833b2a76ce9ea99af3886d760f9792d74eb8f658212786324` |
+
+以 Chromium 单独排版原图，按[每张 300 CSS 像素](../verification/m5/pilots-300.png)和[每张 110 CSS 像素](../verification/m5/pilots-110.png)并排对照。牌名与编号仅在图外。窄屏下狮子、塔和星星的轮廓可辨，高塔的双燕、力量的指尖和角花针脚需放大查看。力量左侧少量鬃毛触边，后续需检查拱窗裁切。三张角花位置呼应，图案非逐针重合。
+
+## 2026-12-19 · ART01 力量与高塔试制 02
+
+两张均未获用户采纳，仅作留档。用户希望下一轮以 Pinterest Board 的视觉氛围为依据。内置 ImageGen 各一次，唯一图像输入为[星星 03](references/star-pilot-03/original.png)。保留底片颗粒、手工针脚与局部珠母光泽，按每张牌的含义另定视角、光线与刺绣位置。原始 PNG 均为 971 × 1619，低于建议的 1440 × 2400 母版。未接入网页，发布授权待核。
+
+| 样张 | 画面 | 文件字节数 | SHA-256 |
+|---|---|---:|---|
+| [major-08 · 力量 02](references/strength-pilot-02/original.png) · [提示词](references/strength-pilot-02/prompt.txt) | 草丛视角。睡狮的鼻尖轻碰绣花，花茎的红线绕成双环。 | 2659007 | `6ec1586d6d64e5a1777f7a0bc444b92a581077ab53052d2678dc48fa20d5654d` |
+| [major-16 · 高塔 02](references/tower-pilot-02/original.png) · [提示词](references/tower-pilot-02/prompt.txt) | 仰视石塔。底片斜向撕开，密针变成长线，线头散入天际。 | 2331841 | `f599467c442203ec30d4b23be7b025c4726355d50695eb564a483ac329127864` |
+
+Chromium 独立排版自查：[每张 300 CSS 像素](../verification/m5/pilots-02-300.png)与[每张 110 CSS 像素](../verification/m5/pilots-02-110.png)。缩小后红花与狮脸相触、塔身斜裂清晰，细线和珍珠需放大。未来排版注意避开力量底部红线，复核「伸向狮子的手」与「闪电」两处旧文案。未变更历史记录。
+
+## 2026-12-19 · ART01 力量与高塔试制 03
+
+两张均为 prototype。用户于 2026-12-19 确认下表中的高塔 03 通过艺术验收。力量 03 的侧身步态力度不足，留档。使用内置 ImageGen 各一次，每次按表中顺序传入[公开 Board 的三张预览](references/reference-notes.md#8-力量与高塔的参考复核)。未输入星星或前两版样稿。参考图未加入仓库。两张原始无字 RGB PNG 均为 971 × 1619，低于建议的 1440 × 2400 母版，未放大。未接入网页，独立审查和发布授权核查待完成。
+
+| 样张 | 输入与画面 | 文件字节数 | SHA-256 |
+|---|---|---:|---|
+| [major-08 · 力量 03](references/strength-pilot-03/original.png) · [提示词](references/strength-pilot-03/prompt.txt) | B26、B12、B23。失焦的蓝紫树林前，双手悬起珠链，银狮抬爪。 | 2403692 | `96948902a593c29725062091bbb4864d7012cb826aa44922d57deb62c1fdcdbf` |
+| [major-16 · 高塔 03](references/tower-pilot-03/original.png) · [提示词](references/tower-pilot-03/prompt.txt) | B16、B09、B11。仰望云涡，星芒延至断口，三块虹彩台阶浮起。 | 2565488 | `5e69484f474cf08072201f4c3a3a231b17a76f954b3272968b4ff3ebb29da311` |
+
+Chromium 独立排版自查，见[每张 300 CSS 像素](../verification/m5/pilots-03-300.png)与[每张 110 CSS 像素](../verification/m5/pilots-03-110.png)。小图仍能辨出银狮和下弯的链条，鬃毛珠饰需放大。高塔的断阶和云涡清晰，塔壁较暗，仰视构图可能先让人看到通天阶梯。牌名和编号仅在图外。
+
+## 2026-12-19 · ART01 力量试制 04
+
+[major-08 · 力量 04 原图](references/strength-pilot-04/original.png) · [提示词](references/strength-pilot-04/prompt.txt)。内置 ImageGen 编辑一次，唯一图像输入为[力量 03](references/strength-pilot-03/original.png)。保留雾林、珠母银狮与双手悬起的珠链。狮子迎面迈步，画面左侧前爪跨过链条，另一爪下压。用户认为玻璃感过强，希望去掉贝壳虹彩。第四版仅作留档，未接入网页。
+
+原始 RGB PNG 为 971 × 1619，2,406,650 字节，低于建议母版尺寸。SHA-256 为 `e7169af2066cacf72120f49284a0ef5131c7526e39e58ddb57ec7a1cc827b37e`。Chromium 排版自查见[每张 300 CSS 像素](../verification/m5/pilots-04-300.png)和[每张 110 CSS 像素](../verification/m5/pilots-04-110.png)。缩小后仍能看出双爪前后错落，近爪透视较夸张，珠链细节减弱。
+
+## 2026-12-19 · ART01 力量试制 05
+
+[major-08 · 力量 05 原图](references/strength-pilot-05/original.png) · [提示词](references/strength-pilot-05/prompt.txt)。内置 ImageGen 编辑一次，依次输入[力量 04](references/strength-pilot-04/original.png)、[Board 的 B24 雾林绣样与 B26 林间剪影](references/reference-notes.md)。沿用迎面迈步的构图，改用哑光绣线，鬃毛中绣有小玫瑰，珠链换为系着褪粉蝴蝶结的细线。用户于 2026-12-19 确认力量 05、高塔 03、星星 03 三张样稿通过艺术验收。三张仍为 prototype，独立审查和发布授权核查待完成，未接入网页。
+
+原始 RGB PNG 为 971 × 1619，2,528,520 字节，低于建议母版尺寸。SHA-256 为 `7eeaee7bf5e8f8a4c9739ff6b9cd6d0d55c8446d11d09c5d2ff902459e351ee8`。Chromium 排版自查见[每张 300 CSS 像素](../verification/m5/pilots-05-300.png)和[每张 110 CSS 像素](../verification/m5/pilots-05-110.png)。小图中迎面迈步仍清楚，细线较淡，鬃毛花朵和悬空针脚需放大查看。
+
+## 2026-12-19 · ART01 第二批四张试制
+
+[第二版四张](../verification/m5/batch-02-glints-300.png)已随全套通过艺术验收。第一版仅供对照。内置 ImageGen 每张生成一次、编辑一次。第一版按表中顺序输入[用户 Board 预览](references/reference-notes.md)，第二版依次输入同名第一版原图、B23 银燕和星链、B26 林间剪影。未将 Pinterest 图片加入仓库。闪光绘在第二版静态图中，未添加网页动效。
+
+| 牌面 | 第一版参考及画面 | 第二版局部星光 |
+|---|---|---|
+| major-00 · 愚者 | B09、B21、B23。好奇与启程。旅人背着红包袱踏上蕾丝，白犬跟随，燕子领路。 | 鞋尖前的八芒星，沿蕾丝和燕尾延伸的碎光。 |
+| major-06 · 恋人 | B05、B26、B23。联结与温暖。两张侧影保留间隙，湖面红线连着天鹅。 | 两道星弧各自在侧影里，红线圈和水纹上有微光。 |
+| major-09 · 隐者 | B10、B18、B24。平静与沉思。花瓣提灯内的独坐者，烛光只照亮一块石头。 | 花瓣左侧垂星，暖色光点顺着花蕊落向踏石。 |
+| major-18 · 月亮 | B15、B17、B04。未知与直觉。纱帘掠过月牙，犬与狼看潮水漫过地板。 | 银星悬在月牙之下，帘边与浪花有零星亮点。 |
+
+两版均为无字 RGB PNG，未放大。01 为 971 × 1619，02 为 971 × 1620，均低于 1440 × 2400 建议母版。状态为 prototype，未接入网页，独立审查和发布授权核查待完成。
+
+| 样稿与输入提示词 | 字节数 | SHA-256 |
+|---|---:|---|
+| [愚者 01](references/fool-pilot-01/original.png) · [提示词](references/fool-pilot-01/prompt.txt) | 2495442 | `1ba3431d88a762c36ab9ef3ff8b31fc9988dbe0edb066c43d9ce02086117dc76` |
+| [愚者 02](references/fool-pilot-02/original.png) · [提示词](references/fool-pilot-02/prompt.txt) | 2466898 | `0ee794817153bc40adc4426f77e22af0488189123a6930562fd643567749839d` |
+| [恋人 01](references/lovers-pilot-01/original.png) · [提示词](references/lovers-pilot-01/prompt.txt) | 2900039 | `fe9a9ab36a0976fb9ffa3104ee9f9d230989f514e740c607e159430a2518a8ee` |
+| [恋人 02](references/lovers-pilot-02/original.png) · [提示词](references/lovers-pilot-02/prompt.txt) | 2811041 | `7fbf1380117c39ee389c61c8641e0900c0b185d074246481b4367cdb0c23a941` |
+| [隐者 01](references/hermit-pilot-01/original.png) · [提示词](references/hermit-pilot-01/prompt.txt) | 2127769 | `3eb43e8dbaa1d81e3eaee38eb6149553190b32ceaa46a1b1442a5b11bfe7f7fc` |
+| [隐者 02](references/hermit-pilot-02/original.png) · [提示词](references/hermit-pilot-02/prompt.txt) | 2098170 | `475c9a528abd1abf0af08e509bad0f63d81143c7f50fb381a58d839c5535b875` |
+| [月亮 01](references/moon-pilot-01/original.png) · [提示词](references/moon-pilot-01/prompt.txt) | 2956517 | `07b619ea59ee2da8abe1cf44e6e37bce572bc3fe90d9a5441ac87532fbfd8bd6` |
+| [月亮 02](references/moon-pilot-02/original.png) · [提示词](references/moon-pilot-02/prompt.txt) | 2786155 | `e19320279d0e4b20d76789cc4b7f614779cefa97ab9bc61f7f09fb287b6566dd` |
+
+Chromium 独立排版，编号和牌名均在原图外。[上下两版](../verification/m5/batch-02-compare.png)可见第二版部分纸纹、色调与边缘细节也有变化。[第一版大图](../verification/m5/batch-02-300.png)和[第一版小图](../verification/m5/batch-02-110.png)留档。[第二版小图](../verification/m5/batch-02-glints-110.png)中四张主要轮廓可辨，燕翼亮点和红线较难看清。愚者的白犬及蕾丝、隐者右侧花瓣靠近边缘，接入时需检查拱窗遮挡。[七张初稿并排](../verification/m5/seven-180.png)与[加入闪光后的七张](../verification/m5/seven-glints-180.png)仅供比对。
+
+## 2026-12-19 · ART01 第三批四张试制
+
+[四张初稿](../verification/m5/batch-03-300.png)已随全套通过艺术验收。内置 ImageGen 每张生成一次，输入下表所列的[用户 Board 参考图](references/reference-notes.md)，顺序与提示词一致。沿用已保存的预览，未将 Pinterest 图片加入仓库。
+
+| 牌面 | 参考顺序 | 画面与星芒 |
+|---|---|---|
+| major-01 · 魔术师 | B08、B12、B23 | 手指牵起银线，八芒星点亮无限符号的交叉处，绣燕从绣绷飞起。 |
+| major-02 · 女祭司 | B15、B17、B26 | 闭眼肖像藏在紫纱后，星光落在前景月蛾的翅尖与尾端。 |
+| major-03 · 皇后 | B06、B21、B10、B23 | 裙褶展开为微缩花园，水壶倾下三颗星，落向杏色玫瑰。 |
+| major-04 · 皇帝 | B16、B09、B23 | 空石座的靠背上留有戴冠侧影。银线与星芒勾勒云上石台的边界。 |
+
+四张均为无字 RGB PNG，971 × 1619，未放大，低于 1440 × 2400 建议母版。状态为 prototype，未接入网页，独立审查和发布授权核查待完成。
+
+| 样稿与输入提示词 | 字节数 | SHA-256 |
+|---|---:|---|
+| [魔术师 01](references/magician-pilot-01/original.png) · [提示词](references/magician-pilot-01/prompt.txt) | 2823960 | `63378113c3b76850e365c8f63000687383c5a5c19c5bb8145d37a2022f1dc154` |
+| [女祭司 01](references/high-priestess-pilot-01/original.png) · [提示词](references/high-priestess-pilot-01/prompt.txt) | 3206510 | `81471eb481b2659bbb2de83b45822400335a0b4ed43bab46b23f4c25a65f90e0` |
+| [皇后 01](references/empress-pilot-01/original.png) · [提示词](references/empress-pilot-01/prompt.txt) | 2813810 | `7cfdc2c5c94a05eea120fce2714a4d323854fae361394bc362d253c2ab7d4cab` |
+| [皇帝 01](references/emperor-pilot-01/original.png) · [提示词](references/emperor-pilot-01/prompt.txt) | 2739290 | `76904d11d53dc722cb7ee52e3ffe45222c141e14b22f0fa1bb5abfcace6e4d39` |
+
+Chromium 离线排版，编号与牌名在原图外。对照[两批八张](../verification/m5/pending-eight.png)及[每张宽 110 像素的缩略图](../verification/m5/batch-03-110.png)，四张主轮廓可辨，皇后的星滴在浅底上较淡。女祭司的蛾翼、皇后的麦穗和皇帝石台的两侧星芒靠近边缘，接入时需核对拱窗裁切。
+
+## 2026-12-19 · ART01 第四批与整套接入
+
+用户查看[全套](../verification/m5/deck-22.jpg)后确认剩余 19 张通过，授权接入网页。前三张保留原验收版本，第二批选 02，第三、四批选 01。各版本原图与提示词独立留档。前文未接入的描述记录当时状态。
+
+[第四批十一张](../verification/m5/batch-04.jpg)使用内置 ImageGen 各生成一次。按下表顺序使用[用户 Board 参考](references/reference-notes.md)此前保留的预览。未加入第三方原图。无字 RGB PNG 均为 971 × 1619，未放大。
+
+| 牌面及输入 | 参考顺序 | 画面 | 原图字节 |
+|---|---|---|---:|
+| [major-05 · 教皇 01](references/hierophant-pilot-01/original.png) · [提示词](references/hierophant-pilot-01/prompt.txt) | B08、B16、B23 | 交叠的两把钥匙悬在师生头顶。 | 2832299 |
+| [major-07 · 战车 01](references/chariot-pilot-01/original.png) · [提示词](references/chariot-pilot-01/prompt.txt) | B09、B26、B23 | 黑白双马拉车穿过浅滩。 | 2695945 |
+| [major-10 · 命运之轮 01](references/wheel-of-fortune-pilot-01/original.png) · [提示词](references/wheel-of-fortune-pilot-01/prompt.txt) | B13、B09、B23 | 八个座舱载着不同花期的玫瑰。 | 2807528 |
+| [major-11 · 正义 01](references/justice-pilot-01/original.png) · [提示词](references/justice-pilot-01/prompt.txt) | B17、B06、B23 | 剑形天平两侧分别是羽毛与心形石。 | 2747695 |
+| [major-12 · 倒吊人 01](references/hanged-man-pilot-01/original.png) · [提示词](references/hanged-man-pilot-01/prompt.txt) | B24、B15、B23 | 脚踝悬于绸带，倒影在水面正立。 | 2627695 |
+| [major-13 · 死神 01](references/death-pilot-01/original.png) · [提示词](references/death-pilot-01/prompt.txt) | B10、B18、B23 | 白百合从马头骨中长出，旁有蝶与枯花。 | 2494182 |
+| [major-14 · 节制 01](references/temperance-pilot-01/original.png) · [提示词](references/temperance-pilot-01/prompt.txt) | B12、B04、B23 | 杯间水流与下方河道呼应。 | 2701366 |
+| [major-15 · 恶魔 01](references/devil-pilot-01/original.png) · [提示词](references/devil-pilot-01/prompt.txt) | B08、B21、B23 | 长角小黑猫身边的心形锁已经敞开。 | 2579112 |
+| [major-19 · 太阳 01](references/sun-pilot-01/original.png) · [提示词](references/sun-pilot-01/prompt.txt) | B06、B09、B23 | 红丝带随秋千飘过向日葵田。 | 2480506 |
+| [major-20 · 审判 01](references/judgement-pilot-01/original.png) · [提示词](references/judgement-pilot-01/prompt.txt) | B26、B16、B23 | 白鸽从相册飞向云端号角。 | 3050033 |
+| [major-21 · 世界 01](references/world-pilot-01/original.png) · [提示词](references/world-pilot-01/prompt.txt) | B05、B21、B23 | 舞者在地球上方的花环中飘浮。 | 2801777 |
+
+脚本 [review-art.mjs](../../scripts/review-art.mjs) 对照业务牌组与[选版清单](references/m5-review.json)的 ID、目录、SHA-256 和验收状态，用 Sharp 导出 240 和 720 像素宽的 WebP，质量分别为 82 和 88。派生文件置于 [prototype/arcana](../../public/assets/prototype/arcana)，按牌 ID 和宽度命名。入口球内展示牌、统一牌背不变。原图宽度低于建议母版。艺术验收不包含最终发布授权。

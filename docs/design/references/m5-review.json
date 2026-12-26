@@ -1,0 +1,134 @@
+[
+  {
+    "id": "major-00",
+    "file": "fool-pilot-02/original.png",
+    "sha256": "0ee794817153bc40adc4426f77e22af0488189123a6930562fd643567749839d",
+    "approval": "approved"
+  },
+  {
+    "id": "major-01",
+    "file": "magician-pilot-01/original.png",
+    "sha256": "63378113c3b76850e365c8f63000687383c5a5c19c5bb8145d37a2022f1dc154",
+    "approval": "approved"
+  },
+  {
+    "id": "major-02",
+    "file": "high-priestess-pilot-01/original.png",
+    "sha256": "81471eb481b2659bbb2de83b45822400335a0b4ed43bab46b23f4c25a65f90e0",
+    "approval": "approved"
+  },
+  {
+    "id": "major-03",
+    "file": "empress-pilot-01/original.png",
+    "sha256": "7cfdc2c5c94a05eea120fce2714a4d323854fae361394bc362d253c2ab7d4cab",
+    "approval": "approved"
+  },
+  {
+    "id": "major-04",
+    "file": "emperor-pilot-01/original.png",
+    "sha256": "76904d11d53dc722cb7ee52e3ffe45222c141e14b22f0fa1bb5abfcace6e4d39",
+    "approval": "approved"
+  },
+  {
+    "id": "major-05",
+    "file": "hierophant-pilot-01/original.png",
+    "sha256": "f5e47eb2da827b17fed0f8065855549615681f3549758bab87b315bb2009fa9b",
+    "approval": "approved"
+  },
+  {
+    "id": "major-06",
+    "file": "lovers-pilot-02/original.png",
+    "sha256": "7fbf1380117c39ee389c61c8641e0900c0b185d074246481b4367cdb0c23a941",
+    "approval": "approved"
+  },
+  {
+    "id": "major-07",
+    "file": "chariot-pilot-01/original.png",
+    "sha256": "1137888d1c552af2705555a1020aa05c3c99ea99d0733bab18417942802b7130",
+    "approval": "approved"
+  },
+  {
+    "id": "major-08",
+    "file": "strength-pilot-05/original.png",
+    "sha256": "7eeaee7bf5e8f8a4c9739ff6b9cd6d0d55c8446d11d09c5d2ff902459e351ee8",
+    "approval": "approved"
+  },
+  {
+    "id": "major-09",
+    "file": "hermit-pilot-02/original.png",
+    "sha256": "475c9a528abd1abf0af08e509bad0f63d81143c7f50fb381a58d839c5535b875",
+    "approval": "approved"
+  },
+  {
+    "id": "major-10",
+    "file": "wheel-of-fortune-pilot-01/original.png",
+    "sha256": "e3e1d50d0370875bb4c2f70c9f7f7ba83c7318a8e67afbaf4b63bf77e42747b9",
+    "approval": "approved"
+  },
+  {
+    "id": "major-11",
+    "file": "justice-pilot-01/original.png",
+    "sha256": "e54a58e4b1a5031bed52225554b6278bdb0ab5d2e7aa8a3a038a6510dab0cdc1",
+    "approval": "approved"
+  },
+  {
+    "id": "major-12",
+    "file": "hanged-man-pilot-01/original.png",
+    "sha256": "a973c4e71b34ca55a31e55f8ea264fbead18fd6609bade5eca9e68514e36e39a",
+    "approval": "approved"
+  },
+  {
+    "id": "major-13",
+    "file": "death-pilot-01/original.png",
+    "sha256": "15c4211d689f75ecdcee9fe1d26d768e1af5f5d58375f12ed980785ab6f3e519",
+    "approval": "approved"
+  },
+  {
+    "id": "major-14",
+    "file": "temperance-pilot-01/original.png",
+    "sha256": "9faf5aaf6e6334cd7cbcdaae1637bc50017bc19ef81862ca5b64f754a2f0f009",
+    "approval": "approved"
+  },
+  {
+    "id": "major-15",
+    "file": "devil-pilot-01/original.png",
+    "sha256": "7b611be9242104e6d3db9c318fe9743c4ba3b57c593c1e7c1da3810f38517099",
+    "approval": "approved"
+  },
+  {
+    "id": "major-16",
+    "file": "tower-pilot-03/original.png",
+    "sha256": "5e69484f474cf08072201f4c3a3a231b17a76f954b3272968b4ff3ebb29da311",
+    "approval": "approved"
+  },
+  {
+    "id": "major-17",
+    "file": "star-pilot-03/original.png",
+    "sha256": "8dda797246292f4bae61e62db5fa08b036891d9f43ac4720e62ebce08d77c832",
+    "approval": "approved"
+  },
+  {
+    "id": "major-18",
+    "file": "moon-pilot-02/original.png",
+    "sha256": "e19320279d0e4b20d76789cc4b7f614779cefa97ab9bc61f7f09fb287b6566dd",
+    "approval": "approved"
+  },
+  {
+    "id": "major-19",
+    "file": "sun-pilot-01/original.png",
+    "sha256": "a6b856a5ce6ab79e88fc5bca69fb4426a341da90e292474041abf9e2a494e942",
+    "approval": "approved"
+  },
+  {
+    "id": "major-20",
+    "file": "judgement-pilot-01/original.png",
+    "sha256": "cc7aab110be2c34ff20b01214867b513fec84334448665f49c72db3c770bb248",
+    "approval": "approved"
+  },
+  {
+    "id": "major-21",
+    "file": "world-pilot-01/original.png",
+    "sha256": "1c3d6dd0e3aafacdd2cb573e904af7ca741bc6f06720f775c3ac6ea327da5234",
+    "approval": "approved"
+  }
+]

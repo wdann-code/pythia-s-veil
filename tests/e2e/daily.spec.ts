@@ -24,6 +24,7 @@ test('two tabs, one daily result, bilingual snapshot and archive after reload',a
   for(const p of [page,other]) {
 
     await expect(p.getByRole('heading',{name:day.reading.en.name,exact:true})).toBeVisible();
+    await expect(p.locator('.daily-face img')).toHaveAttribute('src',new RegExp('/arcana/'+day.cardId+'-720[.]webp$'));
   }
   await page.reload();
   await expect(page.getByText(day.reading.en.reflection,{exact:true})).toBeVisible();
@@ -173,13 +174,13 @@ test('mobile swipe moves the fan without drawing, one tap reveals even if artwor
   await expect.poll(async()=> (await card.boundingBox())!.x).toBeLessThan(box.x-30);
   expect(await days(page)).toHaveLength(0);
   await expect.poll(async()=> (await button(page,'Card 15 of 22').boundingBox())!.x).toBeCloseTo(box.x,0);
-  await page.route('**/face.webp',r=>r.abort());
+  await page.route('**/arcana/*.webp',r=>r.abort());
   await button(page,'Card 15 of 22').evaluate(b=>{(b as HTMLButtonElement).click(); (b as HTMLButtonElement).click();});
   await expect(fan.locator('button.chosen')).toHaveCount(1);
   await expect(fan.locator('button:disabled')).toHaveCount(22);
   await expect(page.locator('article h1')).toBeFocused({timeout:8000});
   await expect(page.locator('.daily-face img')).toHaveCount(0);
-  await page.unroute('**/face.webp');
+  await page.unroute('**/arcana/*.webp');
   await button(page,'Retry artwork').click();
   await expect(page.locator('.daily-face img')).toBeVisible();
   expect(await days(page)).toHaveLength(1);

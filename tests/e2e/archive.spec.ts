@@ -23,6 +23,8 @@ async function overview(page:Page,days:Day[]=[]){
   await expect(page.locator('.archive-grid button')).toHaveCount(22);
 }
 test('uncollected slots can be explored without unlocking artwork, music or readings',async({page})=>{
+  const requests:string[]=[];
+  page.on('request', r=>{ if(r.url().includes('/arcana/')) requests.push(r.url()); });
   await overview(page);
   const slot=page.locator('.archive-grid button').nth(3);
   await expect(slot).toBeEnabled();
@@ -32,6 +34,7 @@ test('uncollected slots can be explored without unlocking artwork, music or read
   await expect(page.locator('.daily-face, .history, .emotion-label')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(slot).toBeFocused();
+  expect(requests).toEqual([]);
 });
 test('keyboard and browser back preserve the most recent card and historical reading',async({page})=>{
   const old={...entry(9,24),theme:'love' as const,reading:compose(deck[9],'love')};
@@ -56,6 +59,10 @@ test('keyboard and browser back preserve the most recent card and historical rea
 
 test('all 22 saved readings use their own profile and remain in place across language changes',async({page})=>{
   await overview(page,deck.map((_,i)=>entry(i)));
+  const thumbs=page.locator('.archive-grid img');
+  await expect(thumbs).toHaveCount(deck.length);
+  expect(await thumbs.evaluateAll(images=>images.map(img=>new URL((img as HTMLImageElement).src).pathname)))
+    .toEqual(deck.map(card=>'/assets/prototype/arcana/'+card.id+'-240.webp'));
   await page.locator('.archive-grid button').first().click();
   const region=page.locator('.experience');
   const heading=page.locator('.reading h1');
@@ -63,6 +70,10 @@ test('all 22 saved readings use their own profile and remain in place across lan
   for(const [i,card] of deck.entries()){
     if(i) await page.keyboard.press('ArrowRight');
     await expect(heading).toHaveText(card.en.name);
+    const image=page.locator('.album-stage img');
+    await expect(image).toHaveAttribute('src',new RegExp('/arcana/'+card.id+'-720[.]webp$'));
+    await expect(image).toHaveAccessibleName(/.+/);
+    await image.evaluate(img=>(img as HTMLImageElement).decode());
     await expect(region).toHaveAttribute('data-profile',card.profile);
   }
   await expect(button(page,'Next card')).toBeDisabled();

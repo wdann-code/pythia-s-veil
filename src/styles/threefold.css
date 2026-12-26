@@ -66,13 +66,7 @@
 }
 .oracle-cards li { min-width:0; position:relative; }
 .oracle-cards li > p { color:var(--violet); margin-bottom:14px; font:italic clamp(17px,2vw,28px)/1.25 var(--font-display); }
-.oracle-cards .daily-face { width:100%; padding:0; }
-.oracle-cards .daily-face img { position:absolute; inset:5%; width:90%; height:72%; }
-.oracle-cards .daily-face strong {
-  font-size:clamp(11px,1.7vw,21px); line-height:1.05; height:20%; bottom:1%;
-  display:grid; align-items:center; text-wrap:balance;
-}
-.oracle-cards .daily-face span { font-size:clamp(14px,2.3vw,28px); }
+.oracle-cards .daily-face { width:100%; }
 .oracle-cards li { perspective:1100px; }
 .oracle-back:disabled { cursor:default; opacity:.68; }
 .oracle-back:enabled .study-card {

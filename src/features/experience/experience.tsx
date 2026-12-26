@@ -168,7 +168,7 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
             </Scene>}
         </AnimatePresence>
       </main>
-      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M4</span></footer>
+      <footer className="page-footer"><span>{t.footer}</span><span>{t.prototype}<span aria-hidden="true"> · </span>M5</span></footer>
     </div>
   </DispatchContext></StateContext>;
 }

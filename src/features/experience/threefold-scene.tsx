@@ -145,7 +145,7 @@ function Spread({oracle,daily,locale,view,cue,animate}:Props) {
               if (e.target===e.currentTarget) setTurning(previous=>previous.filter(index=>index!==i));
             }}>
             {turning.includes(i) && <StudyCard back/>}
-            <Face card={deck.find(card=>card.id===entry.cardId)!} name={name} retry={d.artRetry}/>
+            <Face locale={locale} card={deck.find(card=>card.id===entry.cardId)!} name={name} retry={d.artRetry}/>
             <span className="sr-only">{name}</span>
           </div> : <button className="oracle-back" disabled={i!==revealed} aria-label={t.reveal+t.positions[i]}
             onKeyDown={e=>{if(e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();}}

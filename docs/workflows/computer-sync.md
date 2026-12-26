@@ -26,7 +26,7 @@ npm.cmd run dev
 
 保留终端，浏览器打开 [首页](http://127.0.0.1:3000) 或 [仪式选择](http://127.0.0.1:3000/#ritual)。按 **Ctrl+C** 停止。用 Codex 和 VS Code 打开同一个项目根目录，复制[交接文件末尾的接管提示词](../../PROJECT_HANDOFF.md#复制给新电脑上的-codex)。
 
-**快速验收**　首页显示紫罗兰刺绣和抽象帷幕海浪牌面。进入后选择 Daily Arcana，切换中文，选中状态应保留。开始仪式后应能进入牌扇。开启减少动态效果时，标题直接显示完成态。M5 样张尚未接入网页。
+**快速验收**　首页显示紫罗兰刺绣和抽象帷幕海浪牌面。进入后选择 Daily Arcana，切换中文，选中状态应保留。开始仪式后应能进入牌扇。开启减少动态效果时，标题直接显示完成态。M5 的[22 张插画](../verification/m5/deck-22.jpg)已接入揭晓和收藏，未收藏格保持封印。
 
 **macOS / Linux**：在终端用 `cd ~` 和 `cd ~/pythia-s-veil` 对应上面的两条 Set-Location 命令，使用 `npm`、`npx`，去掉 `.cmd`。Git 命令相同。
 
@@ -95,7 +95,7 @@ npm.cmd run test:e2e
 
 只做样张时，完成克隆或拉取，用 Codex 打开项目根目录即可先检查素材。无需为看图、读提示词或使用内置图片生成而启动网页。Git 同步项目文件，本机工具和凭据需另行检查。
 
-1. 打开已通过艺术验收的[星星 03 原图](../design/references/star-pilot-03/original.png)。[第二版提示词](../design/references/star-pilot-02/prompt.txt)记录完整构图，[第三版提示词](../design/references/star-pilot-03/prompt.txt)只描述角花调整。对照[资产台账](../design/asset-inventory.md)和[参考笔记 B23–B26](../design/references/reference-notes.md)。Pinterest 原图未随仓库分发。
+1. 优先核对[全套选版](../design/references/m5-review.json)和[实装证据](../verification/m5/verification.md)。回顾艺术方向时查看[三张验收样稿](../verification/m5/pilots-05-300.png)，核对[力量 05](../design/references/strength-pilot-05/original.png)、[高塔 03](../design/references/tower-pilot-03/original.png)与[星星 03](../design/references/star-pilot-03/original.png)原图。星星的[第二版提示词](../design/references/star-pilot-02/prompt.txt)记录完整构图，[第三版提示词](../design/references/star-pilot-03/prompt.txt)只描述角花调整。对照[资产台账](../design/asset-inventory.md)和[参考笔记 B23–B26](../design/references/reference-notes.md)。Pinterest 原图未随仓库分发。
 2. 检查新机是否有 `imagegen` 技能和内置图片生成工具。原机的技能由系统提供，两者可用即可继续。缺少工具时先检查客户端和当前工作区的工具权限，复制技能文件无法提供生成能力。不要改用付费 API。
 3. 仅在需要直接浏览或更新 Board 时检查 Pinterest MCP。可在对话框输入 `/mcp`。若已连接，先尝试读取[公开 Board](https://www.pinterest.com/wdannpythia/pythias-veil-borad/) 并预览图片。已有本地参考或用户直接上传图片时可跳过。
 4. 如缺少连接并希望沿用原机设置，先确认 Node.js 和 `npx` 可用。核对[第三方 Pinterest MCP 项目](https://github.com/sunkimk/pinterest-mcp)后，在 ChatGPT Desktop 的 Settings → MCP servers → Add server 中选择 STDIO。名称填 `pinterest`，命令填 `npx`，参数依次填 `-y` 和 `@sunkimkk/pinterest-mcp`。保存后选择 Restart。首次启动可能联网下载并执行该包，无需把它加入网页依赖。详见 [MCP 设置](https://developers.openai.com/codex/mcp/)。
@@ -103,4 +103,4 @@ npm.cmd run test:e2e
 
 可将下面这段话发给新机 Codex。
 
-> 只读核对当前仓库、分支和最新提交，读取 AGENTS.md、PROJECT_HANDOFF.md、资产台账、B23–B26 参考笔记，实际查看星星 03 原图并读取 02 和 03 的提示词。检查 imagegen、内置图片生成、Pinterest MCP 与 app-ui-ux-best-practices 是否可用，说明下一张牌需要哪些工具。先不要生成、安装、提交、推送或部署。
+> 只读核对当前仓库、分支和最新提交，读取 AGENTS.md、PROJECT_HANDOFF.md、资产台账、B23–B26 参考笔记，实际查看已通过艺术验收的力量 05、高塔 03、星星 03 原图及各自的提示词，另读星星 02 的构图提示词。检查 imagegen、内置图片生成、Pinterest MCP 与 app-ui-ux-best-practices 是否可用，如需修订个别牌面，先指出受影响的选版、派生图与回归用例。仓库内的 .agents/skills 可随项目同步，个人 Skill 仍需另行检查。先不要生成、安装、提交、推送或部署。

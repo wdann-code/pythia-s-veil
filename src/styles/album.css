@@ -18,10 +18,7 @@
 }
 .album-frame .seal svg { inset:3%; width:94%; stroke-width:1.15; opacity:.61; }
 .album-frame .seal span { font:12cqw/1.2 Georgia,serif; }
-.album-frame .daily-face { width:100%; height:100%; padding:4% 4% 19%; border-radius:inherit; }
-.album-frame .daily-face strong { font-size:9cqw; bottom:2.6%; }
-.album-frame .daily-face span { font-size:11cqw; }
-.album-frame .daily-face img { display:block; }
+.album-frame .daily-face { width:100%; height:100%; border-radius:inherit; }
 .album-frame > .text-control { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--surface); }
 .archive-grid button:nth-child(3n) .seal { background-position:bottom; background-size:140% 130%; }
 .archive-grid button:nth-child(3n+1) .seal { background-size:175%; }

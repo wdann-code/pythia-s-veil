@@ -63,11 +63,11 @@ function name(slot:Slots[number],locale:Locale){
   return slot.history[0]?.reading[locale].name ?? slot.card[locale].name;
 }
 
-function Frame({slot,locale,animate,retry}:{slot:Slots[number];locale:Locale;animate:boolean;retry?:string}){
+function Frame({slot,locale,animate,retry,thumbnail}:{slot:Slots[number];locale:Locale;animate:boolean;retry?:string;thumbnail?:boolean}){
   const {card,history}=slot;
   return <motion.div key={card.id} className="album-frame" layoutId={animate ? card.id : undefined}
     transition={{layout:{duration:.48,ease:[.22,1,.36,1]}}}>
-    {history.length ? <Face card={card} name={name(slot,locale)} retry={retry}/> :
+    {history.length ? <Face locale={locale} card={card} name={name(slot,locale)} thumbnail={thumbnail} retry={retry}/> :
       <Seal number={card.number} numeral={card.numeral}/>}
   </motion.div>;
 }
@@ -109,7 +109,7 @@ export function AlbumGrid({slots,index,t,open,locale,animate,present,overviewScr
       return <button key={slot.card.id} tabIndex={index===i?0:-1} data-unlocked={!!saved}
         aria-label={slot.card.numeral+' '+name(slot,locale)+' · '+(saved ? t.collectedCard : t.locked)}
         onClick={()=>open(i)}>
-        <Frame slot={slot} locale={locale} animate={animate}/>
+        <Frame slot={slot} locale={locale} animate={animate} thumbnail/>
         <small>{saved ? saved.date : name(slot,locale)}</small>
       </button>;
     })}

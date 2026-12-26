@@ -4,9 +4,23 @@
 
 ## 当前断点 · 2026-12-19
 
-**M5 首张样张「星星 03」已于 2026-12-19 通过用户艺术验收。** M3、M4 已完成独立代码审查与修复，复核基线为 `9ac27ff`。接管时先核对 Git 状态和本地未提交文件。
+**M5 全部 22 张牌面及网页接入体验已通过用户验收。** [全套](docs/verification/m5/deck-22.jpg) · [版本清单](docs/design/references/m5-review.json) · [浏览器验证](docs/verification/m5/verification.md) · [面试复盘](docs/retrospective/ai-native.md)。 M3、M4 已完成独立代码审查与修复，复核基线为 `9ac27ff`。接管时先核对 Git 状态和本地未提交文件。
 
-[星星 03](docs/design/references/star-pilot-03/original.png)沿用[第二版](docs/design/references/star-pilot-02/original.png)的雾林、珠母八芒星与星链，右上和左下改为相互呼应的十字绣铃兰藤蔓。见[四张参考 B23–B26](docs/design/references/reference-notes.md)与[资产台账](docs/design/asset-inventory.md)。仅本张样稿通过艺术验收，尚未接入网页。下一步选定另外两种情绪的代表牌并分别试制、验收，再考虑整套制作。
+[星星 03](docs/design/references/star-pilot-03/original.png)沿用[第二版](docs/design/references/star-pilot-02/original.png)的雾林、珠母八芒星与星链，右上和左下改为相互呼应的十字绣铃兰藤蔓。见[四张参考 B23–B26](docs/design/references/reference-notes.md)与[资产台账](docs/design/asset-inventory.md)。
+
+[力量 02](docs/design/references/strength-pilot-02/original.png)与[高塔 02](docs/design/references/tower-pilot-02/original.png)均未获用户采纳，第二版只作留档。见[三张并排](docs/verification/m5/pilots-02-300.png)和[缩略图](docs/verification/m5/pilots-02-110.png)。初版已留档。用户希望每张牌有自己的构图，铃兰角花与星光倒影只属于星星。力量改用熟睡的狮子和丝纱红花，高塔采用撕开的照片与断线。已查看公开 Board 的 26 张图，未发现新增图像。见[两组构图提案](docs/design/references/reference-notes.md#8-力量与高塔的参考复核)。
+
+按用户要求，用上面两组参考各试制了一张。[力量 03](docs/design/references/strength-pilot-03/original.png)让银狮踏上双手悬起的细珠链，[高塔 03](docs/design/references/tower-pilot-03/original.png)从塔内仰望断裂的旋梯。见[三张并排](docs/verification/m5/pilots-03-300.png)与[缩略图](docs/verification/m5/pilots-03-110.png)。用户已验收高塔 03，认为力量 03 的侧身步态力度不足。
+
+[力量 04](docs/design/references/strength-pilot-04/original.png)以第三版为底稿，银狮正面走来，一只前爪越过珠链，另一只压住链条。见[三张并排](docs/verification/m5/pilots-04-300.png)与[小图](docs/verification/m5/pilots-04-110.png)。用户指出第四版玻璃感过强，希望去掉贝壳般的折射光彩。
+
+[力量 05](docs/design/references/strength-pilot-05/original.png)保留正面步态，改用哑光绣线和褪色织物。鬃毛藏有小玫瑰，双手悬起细线，前爪下方散落十字针。见[三张并排](docs/verification/m5/pilots-05-300.png)与[小图](docs/verification/m5/pilots-05-110.png)。本次艺术验收涵盖这三张原图。后续可参考三张的复古梦境氛围，构图与材质按牌意变化。
+
+**第二批已验收** · [愚者 02、恋人 02、隐者 02、月亮 02](docs/verification/m5/batch-02-glints-300.png)分别覆盖好奇与启程、联结与温暖、平静与沉思、未知与直觉。按用户截图参考 B23、B26 增加局部星芒，保留无闪光的第一版。见[上下对照](docs/verification/m5/batch-02-compare.png)、[小图](docs/verification/m5/batch-02-glints-110.png)和[七张并排](docs/verification/m5/seven-glints-180.png)。
+
+**第三批已验收** · [魔术师 01、女祭司 01、皇后 01、皇帝 01](docs/verification/m5/batch-03-300.png)将星光分别放在银线、月蛾、浇花的水滴与石台边角。见[缩略图](docs/verification/m5/batch-03-110.png)与[两批八张对照](docs/verification/m5/pending-eight.png)。
+
+**第四批已验收** · [余下十一张](docs/verification/m5/batch-04.jpg)。用户明确确认其余 19 张通过并授权接入。回廊与总览使用小图，揭晓与详情使用大图。新旧记录都按原牌 ID 对应图片。
 
 **M4 星月回廊、收藏详情与首次交互启动音乐已于 2026-12-18 通过用户验收。** [有声验收录屏](docs/verification/m4/hall-audio.mp4)保留网页默认的 35% 背景音乐音量。用户确认沿用深紫色星月回廊作为收藏主场景，取消独立横向画廊。靠近已收藏的牌后查看解读，也可从总览直接打开详情。连续换牌、返回时定位当前牌、键盘与触摸的验证路径见[验收说明](docs/verification/m4/verification.md)。真机手势与低性能设备待验证。
 
@@ -36,7 +50,7 @@ M1 修复覆盖收藏身份校验、读取失败及跨标签页恢复、回廊�
 1. [M3 七类情绪与音频](docs/engineering/implementation-plan.md)已修复静音后串曲、同牌切页跳曲、快速返回及挂起超时。逐牌映射仍需人工确认。
 2. 手机真机与 Safari 兼容性待复核，重点检查滑动、短屏、横屏和后台音频恢复。
 3. M4 已修复跨标签记录失效、暂时拒读后的日期恢复、回廊链接焦点和短横屏按钮可达性。见[横屏回廊](docs/verification/m4/review-1219/landscape-568.jpg)。
-4. 当前已解锁牌共用临时插画。正式 22 张插画、双语文案终审、最终配乐及发布授权仍需单独确认。
+4. 下一步核对逐牌情绪和双语文案，再处理母版规格、配乐、授权与独立审查。M5 尚未关闭。
 
 ## 工具与权限
 

@@ -61,7 +61,7 @@ function Reading({daily,locale,record,art}: Props & {record:Day;art?:ReactNode})
   const history = daily.library.records.filter(r=>r.cardId===record.cardId);
   return <section className="reading">
     <div className="reading-layout">
-      {art ?? <div className={daily.turned ? 'aura turned' : 'aura'}><Face card={card} name={reading.name} retry={t.artRetry}/></div>}
+      {art ?? <div className={daily.turned ? 'aura turned' : 'aura'}><Face locale={locale} card={card} name={reading.name} retry={t.artRetry}/></div>}
       <article>
         <p className="folio">{record.date}　✦　{themes[record.theme][locale]}</p>
         <Heading key={record.date}>{reading.name}</Heading>
@@ -135,7 +135,7 @@ function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boo
     {!grid ? <Passage key={daily.archive?.layer==='hall' ? album.index : 'walk'}
       onGallery={onGallery} slots={slots} locale={locale} animate={animate} start={album.index}
       closeUp={daily.archive?.layer==='hall'} open={album.open}
-      face={({card,history})=><Face card={card} name={history[0].reading[locale].name}/>}/>
+      face={({card,history})=><Face locale={locale} card={card} name={history[0].reading[locale].name} thumbnail/>}/>
       : <AlbumGrid {...album}/>}
   </section>;
 }
