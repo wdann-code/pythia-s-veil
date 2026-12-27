@@ -98,7 +98,8 @@ test('a gesture starts test audio, the reveal crossfades once, and preferences s
   await expect.poll(async ()=>(await probe()).active).toHaveLength(1);
   expect((await probe()).active).not.toContain(0);
   await expect(page.locator('.emotion-label')).toHaveText('Transformation');
-  await button('简体中文').click();
+  await button('中 · 简体中文').click();
+  await page.getByRole('button',{name:/^加入收藏/}).click();
   await button('查看收藏').click();
   await expect(page.getByRole('heading',{name:'指引记录'})).toBeVisible();
   expect(await probe()).toMatchObject({loops:2,stereo:2,bells:1});

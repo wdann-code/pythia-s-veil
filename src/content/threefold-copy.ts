@@ -1,6 +1,6 @@
 export const threefoldCopy = {
   en: {
-    hint:'Three cards for this session. Your Daily Archive stays the same.',
+    hint:'Star a revealed card to keep it in your archive.',
     draw:'Choose three cards', positions:['Past','Present','Future'],
     pick:'Swipe to browse. Tap the center card to lift it.',
     full:'Tap a floating card to return it to the fan.',
@@ -12,7 +12,7 @@ export const threefoldCopy = {
     retry:'Retry saving', error:'Unable to draw. Please try again.',
   },
   'zh-CN': {
-    hint:'三张牌仅保留在本次会话中，不计入每日收藏。',
+    hint:'点亮星星，收藏你喜欢的牌。不会影响每日指引。',
     draw:'选取三张牌', positions:['过去','现在','未来'],
     pick:'左右滑动浏览，轻点中央牌，让它升起。',
     full:'已选满，轻点悬浮的牌可放回牌扇。',

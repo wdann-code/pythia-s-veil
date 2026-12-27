@@ -45,6 +45,8 @@ export function sample(uint: () => number, slot = 0): Card {
 
 type Reading = Card['en'] & { interpretation: string; suggestion: string };
 export type Day = {
+  // Pre-star daily entries were already collected at the time of the draw.
+  manualCollection?: true;
   schemaVersion: 1; contentVersion: ContentVersion; id: string; date: string; instant: string; zone: string;
   theme: Theme; cardId: string; profile: Card['profile']; reading: Record<Locale, Reading>;
 };

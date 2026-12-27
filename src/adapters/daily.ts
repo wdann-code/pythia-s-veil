@@ -22,12 +22,14 @@ export function validDate(value: string) {
 function text(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= 2048;
 }
-function parse(raw: string, date: string): Day | null {
-  if (raw.length > 131072 || new TextEncoder().encode(raw).byteLength > 131072 || !validDate(date)) return null;
+export function parseDay(raw: string, date?: string): Day | null {
+  if (raw.length > 131072 || new TextEncoder().encode(raw).byteLength > 131072) return null;
   try {
     const d = JSON.parse(raw);
     const card = deck.find(c => c.id === d.cardId);
-    if (d.schemaVersion !== 1 || !supportedVersion(d.contentVersion) || d.date !== date ||
+    if (d.schemaVersion !== 1 || !supportedVersion(d.contentVersion) ||
+        !text(d.date) || !validDate(d.date) || (date !== undefined && d.date !== date) ||
+        d.fromSpread !== undefined || (d.manualCollection !== undefined && d.manualCollection !== true) ||
         !text(d.id) || !text(d.zone) || !text(d.instant) || new Date(d.instant).toISOString() !== d.instant ||
         !text(d.theme) || !Object.hasOwn(themes,d.theme) || !card || d.profile !== storedProfile(card,d.contentVersion)) return null;
     for (const locale of ['en','zh-CN'] as const) {
@@ -47,7 +49,7 @@ export function createRepository(port: DailyPort) {
         const raw = port.get(k);
         if (raw === null) continue;
         const date = k.slice(prefix.length);
-        const record = parse(raw,date);
+        const record = parseDay(raw,date);
         if (record) records.push(record);
         else invalid.push(date);
       }
@@ -65,14 +67,14 @@ export function createRepository(port: DailyPort) {
         const k = key(date);
         const raw = port.get(k);
         if (raw !== null) {
-          const record = parse(raw,date);
+          const record = parseDay(raw,date);
           return record ? {status:'existing',record} : {status:'corrupt'};
         }
         if (now.date !== date) return {status:'dateChanged'};
         let record = retry;
         if (!record) {
           const card = sample(port.uint, slot);
-          record = {...now, id: port.uuid(), schemaVersion: 1, contentVersion: currentVersion,
+          record = {...now, manualCollection: true, id: port.uuid(), schemaVersion: 1, contentVersion: currentVersion,
             theme, cardId: card.id, profile: card.profile, reading: compose(card,theme)};
         }
         try {
@@ -89,7 +91,7 @@ export function createRepository(port: DailyPort) {
     const entries = new Map<string,string>();
     for (const date of list().invalid) {
       const raw = port.get(key(date));
-      if (raw !== null && !parse(raw,date)) entries.set(key(date),raw);
+      if (raw !== null && !parseDay(raw,date)) entries.set(key(date),raw);
     }
     return entries.size ? JSON.stringify(Object.fromEntries(entries)) : null;
   }

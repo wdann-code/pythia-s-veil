@@ -1,3 +1,4 @@
+import { CardStar } from './card-star';
 import { LayoutGroup, useIsPresent } from 'motion/react';
 import { AlbumGrid, DetailArt, useAlbum } from './album';
 import { archiveView } from '@/domain/archive';
@@ -58,10 +59,12 @@ function Reading({daily,locale,record,art}: Props & {record:Day;art?:ReactNode})
   const card = deck.find(c=>c.id===record.cardId)!;
   const reading = record.reading[locale];
   const other = record.reading[locale==='en'?'zh-CN':'en'];
-  const history = daily.library.records.filter(r=>r.cardId===record.cardId);
+  const collected = daily.starred(card.id);
+  const history = daily.album.records.filter(r=>r.cardId===record.cardId);
   return <section className="reading">
     <div className="reading-layout">
-      {art ?? <div className={daily.turned ? 'aura turned' : 'aura'}><Face locale={locale} card={card} name={reading.name} retry={t.artRetry}/></div>}
+      {art ?? <div className={daily.turned ? 'aura turned' : 'aura'}><Face locale={locale} card={card} name={reading.name} retry={t.artRetry}
+        star={<CardStar daily={daily} locale={locale} id={card.id} name={reading.name}/>}/></div>}
       <article>
         <p className="folio">{record.date}　✦　{themes[record.theme][locale]}</p>
         <Heading key={record.date}>{reading.name}</Heading>
@@ -72,7 +75,8 @@ function Reading({daily,locale,record,art}: Props & {record:Day;art?:ReactNode})
         <h2>{t.reflection}</h2><p>{reading.reflection}</p>
         <h2>{t.action}</h2><p>{reading.suggestion}</p>
         <p className="reading-state" role="status">{t.draft} · {daily.unsaved ? t.unsaved :
-          daily.library.unavailable ? t.unavailable : t.saved}</p>
+          daily.library.unavailable ? t.unavailable : collected ? t.saved : t.recorded}</p>
+        {daily.starFailed && <p role="alert" className="daily-notice">{t.starError}</p>}
         {daily.library.unavailable && <Button onClick={daily.refresh}>{t.retryRead}</Button>}
         <Notice daily={daily} locale={locale} />
         {daily.unsaved && <Button disabled={daily.busy} onClick={()=>daily.commit(record)}>{t.retry}</Button>}
@@ -80,12 +84,12 @@ function Reading({daily,locale,record,art}: Props & {record:Day;art?:ReactNode})
     </div>
     {detail && <section className="history">
       <h2>{t.history}</h2>
-      {history.map(day=><button className="text-control" key={day.date} aria-current={day===record ? 'date' : undefined}
-        onClick={()=>daily.go(archiveView(daily.archive?.layer ?? 'solo',card.number,day.date),true)}>{day.date} · {themes[day.theme][locale]} · {day.contentVersion}</button>)}
+      {history.map(day=><button className="text-control" key={day.fromSpread ? 'spread' : day.date} aria-current={day===record ? 'date' : undefined}
+        onClick={()=>daily.go(archiveView(daily.archive?.layer ?? 'solo',card.number,day.fromSpread ? undefined : day.date),true)}>{day.date} · {day.fromSpread && t.spread+' · '}{themes[day.theme][locale]} · {day.contentVersion}</button>)}
     </section>}
     <div className="reading-actions">
-      {!detail && !daily.unsaved && !daily.library.unavailable && <Button onClick={()=>daily.go(`archive/${record.date}`)}>{t.see}</Button>}
-      {!detail && daily.unsaved && <Button onClick={()=>daily.go('archive')}>{t.archive}</Button>}
+      {!detail && collected && !daily.unsaved && !daily.library.unavailable && <Button onClick={()=>daily.go(`archive/${record.date}`)}>{t.see}</Button>}
+      {!detail && (!collected || daily.unsaved) && <Button onClick={()=>daily.go('archive')}>{t.archive}</Button>}
       {detail && <Button onClick={()=>daily.go('selection')}>{t.back}</Button>}
     </div>
   </section>;
@@ -94,10 +98,10 @@ function Reading({daily,locale,record,art}: Props & {record:Day;art?:ReactNode})
 function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boolean}) {
   const t = dailyCopy[locale];
   const [exportFailed, setExportFailed] = useState(false);
-  const slots = collection(daily.library.records);
+  const slots = collection(daily.album.records);
   const total = slots.filter(s=>s.history.length).length;
   const grid=daily.archive?.layer==='overview';
-  const newest=daily.library.records.find(d=>d.date===daily.lastViewed) ?? daily.library.records[0];
+  const newest=daily.album.records.find(d=>!d.fromSpread && d.date===daily.lastViewed) ?? daily.album.records[0];
   const start=Math.max(0,slots.findIndex(s=>s.card.id===newest?.cardId));
   const album=useAlbum(daily,slots,start,locale,animate,onGallery);
   const {slot}=album;
@@ -124,6 +128,7 @@ function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boo
       <button aria-pressed={grid} onClick={()=>{if(!grid) daily.go(archiveView('overview',0),true);}}>{t.overview}</button>
     </div>
     <div className="archive-status">
+    {daily.album.damaged && <p role="alert">{t.starDamaged}</p>}
     {daily.library.unavailable ? <><p role="alert">{t.unavailable}</p><Button onClick={daily.refresh}>{t.retryRead}</Button></>
       : daily.library.invalid.length ? <>
           <p role="alert">{t.invalid}</p>
@@ -142,6 +147,14 @@ function Archive({daily,locale,animate,onGallery}:Props & Gallery & {animate:boo
 
 export function DailyScene({daily,locale,view,animate,cue,onGallery}: Props & Gallery & {view:View;animate:boolean;cue:(id:string)=>void}) {
   const props = {daily,locale};
+  const datedLink = view.startsWith('reading/') || (view.startsWith('archive/') && !daily.archive);
+  if (datedLink && !daily.record && daily.library.unavailable) {
+    const t = dailyCopy[locale];
+    return <div className="daily-scene">
+      <Heading>{t.unavailable}</Heading>
+      <Button onClick={daily.refresh}>{t.retryRead}</Button>
+    </div>;
+  }
   return <div className="daily-scene">
     {view.startsWith('archive') ? <LayoutGroup id="archive"><Archive onGallery={onGallery} {...props} animate={animate}/></LayoutGroup> :
       (view==='draw' || daily.covered) && daily.draft ?

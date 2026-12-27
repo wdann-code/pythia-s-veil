@@ -30,4 +30,13 @@ it('keeps the other tab’s verified result over a rejected candidate when reads
   expect(result.current.record).toBe(winner);
   expect(result.current.unsaved).toBe(false);
   expect(result.current.library.records).toHaveLength(0);
+  expect(result.current.issue).toBe('restored');
+
+  // A later deletion must not revive the losing tab's old save action.
+  list.mockReturnValue({records:[],invalid:[],unavailable:false});
+  act(()=>{ result.current.refresh(); });
+  expect(result.current.record).toBeUndefined();
+  expect(result.current.current).toBeUndefined();
+  expect(result.current.unsaved).toBe(false);
+  expect(result.current.issue).toBeNull();
 });

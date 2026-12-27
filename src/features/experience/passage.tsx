@@ -243,11 +243,14 @@ export function Passage({slots,locale,animate,start,closeUp,open,face,onGallery}
       {slots.map((slot,i)=>{
         const last=slot.history[0];
         return <button key={slot.card.id} className="portrait" data-unlocked={!!last}
-          aria-label={last ? last.reading[locale].name : slot.card.numeral+' '+t.locked}
+          aria-label={last ? undefined : slot.card.numeral+' '+t.locked}
           aria-pressed={focus===i} tabIndex={focus===null || focus===i ? 0 : -1}
           onClick={e=>{if(!moved.current || e.detail===0) approach(i);}}>
           {last ? face(slot) : <Seal number={i} numeral={slot.card.numeral}/>}
-          <small>{last ? last.date : '✧'}</small>
+          <small>{last ? <>
+            <span className="sr-only">{slot.card.numeral} {last.reading[locale].name} </span>
+            {last.date}
+          </> : '✧'}</small>
         </button>;
       })}
     </div>

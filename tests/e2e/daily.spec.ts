@@ -28,8 +28,9 @@ test('two tabs, one daily result, bilingual snapshot and archive after reload',a
   }
   await page.reload();
   await expect(page.getByText(day.reading.en.reflection,{exact:true})).toBeVisible();
-  await button(page,'简体中文').click();
+  await button(page,'中 · 简体中文').click();
   await expect(page.getByText(day.reading['zh-CN'].interpretation,{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:/^加入收藏/}).click();
   await button(page,'查看收藏').click();
   await expect(page.getByRole('heading',{name:'指引记录'})).toBeVisible();
   await button(page,'返回收藏').click();
@@ -91,6 +92,7 @@ test('a verified day survives failed indexing and focus until storage can be che
   await expect(button(page,'View in Archive')).toHaveCount(0);
   await page.evaluate(()=>Reflect.get(window,'restoreRead')());
   await button(page,'Check again').click();
+  await page.locator('.card-star').click();
   await expect(button(page,'View in Archive')).toBeVisible();
   expect(await days(page)).toEqual(records);
 });
@@ -190,6 +192,7 @@ test('mobile swipe moves the fan without drawing, one tap reveals even if artwor
 test('gallery walks, focuses and returns to the same card',async ({page})=>{
   await draw(page);
   await button(page,'Card 11 of 22').click();
+  await page.locator('.card-star').click();
   await button(page,'View in Archive').click();
   await button(page,'Back to archive').click();
   const hall=page.locator('.passage');
@@ -233,6 +236,7 @@ test('a touch swipe only moves the fan, skip cuts to the saved result, then touc
     await button(page,'Show result').tap();
     await expect(page.getByRole('article')).toBeVisible();
     await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('.card-star').tap();
     await button(page,'View in Archive').tap();
     await button(page,'Back to archive').tap();
     const hall=page.locator('.passage');
@@ -296,3 +300,73 @@ for (const [width,height] of [[1280,840],[1366,768],[390,844],[320,568],[844,390
     expect(settled.every(b=>b.visible>.65 && b.left>=0 && b.right<=width && b.bottom<=height)).toBe(true);
   });
 }
+
+test('a rejected save cannot be retried after the winning tab removes its record',async ({page,context})=>{
+  const other=await context.newPage();
+  await draw(page);
+  await draw(other);
+  await page.evaluate(()=>{
+    const put=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key.startsWith('pv:daily:')) throw new DOMException('Full','QuotaExceededError');
+      put.call(this,key,value);
+    };
+  });
+  await button(page,'Card 11 of 22').click();
+  await expect(button(page,'Retry saving')).toBeVisible();
+  await button(other,'Card 11 of 22').click();
+  await expect(page.getByText('Your existing reading for this day has been restored.')).toBeVisible();
+  const [winner]=await days(other);
+  await expect(page.locator('.reading h1')).toHaveText(winner.reading.en.name);
+  await other.evaluate(date=>localStorage.removeItem('pv:daily:v1:'+date),winner.date);
+  await expect(page.getByRole('heading',{name:'This reading is not available in this browser.'})).toBeVisible();
+  await expect(button(page,'Retry saving')).toHaveCount(0);
+  await expect(page.locator('.daily-face')).toHaveCount(0);
+  expect(await days(page)).toHaveLength(0);
+});
+
+test('a daily card joins the hall only after starring and keeps its reading after removal',async({page,context})=>{
+  await draw(page);
+  await button(page,'Card 11 of 22').click();
+  const star=page.getByRole('button',{name:/^Add to archive/});
+  await expect(star).toHaveAttribute('aria-pressed','false');
+  await expect(star.locator('path')).toHaveCSS('fill','none');
+  const [record]=await days(page);
+  const other=await context.newPage();
+  await other.goto('/#archive/overview/0');
+  const unlocked=other.locator('.archive-grid button[data-unlocked=true]');
+  await expect(other.locator('.archive-grid button')).toHaveCount(22);
+  await expect(unlocked).toHaveCount(0);
+  await star.press('Space');
+  const gold=page.getByRole('button',{name:/^Remove from archive/});
+  await expect(gold).toHaveAttribute('aria-pressed','true');
+  await expect(gold.locator('path')).toHaveCSS('fill','rgb(255, 206, 77)');
+  await expect(unlocked).toHaveCount(1);
+  await page.reload();
+  await expect(gold).toBeVisible();
+  await gold.click();
+  await expect(unlocked).toHaveCount(0);
+  await page.reload();
+  await expect(star).toBeVisible();
+  await expect(page.locator('.reading h1')).toHaveText(record.reading.en.name);
+  expect(await days(page)).toEqual([record]);
+  await other.goto('/#archive/'+record.date);
+  await expect(other).toHaveURL(/#ritual$/);
+});
+
+test('a failed star write never claims the card was collected',async({page})=>{
+  await draw(page);
+  await button(page,'Card 11 of 22').click();
+  await expect(page.locator('.reading h1')).toBeVisible();
+  await page.evaluate(()=>{
+    const put=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v) {
+      if(k.startsWith('pv:star:')) throw new DOMException('Full','QuotaExceededError');
+      put.call(this,k,v);
+    };
+  });
+  await page.locator('.card-star').click();
+  await expect(page.locator('.card-star')).toHaveAttribute('aria-pressed','false');
+  await expect(page.getByRole('alert').filter({hasText:'Could not update your archive'})).toBeVisible();
+  expect(await days(page)).toHaveLength(1);
+});

@@ -48,7 +48,7 @@ TDD 记录：先写行为测试再实现模块，初次 Red 为模块不存在�
 
 当前差异：花瓣和卡面偏矢量插画，花朵对称性较强；球体折射与珠母层理未达到设计稿写实复杂度；系统字体字形和比例不等同 OJO；下部深色区域和页脚较明确，移动布局为依据桌面稿适配而非已有移动定稿。透明脉络、不规则表面、局部清晰高光与冷暖反射均有近似实现，但不能据此宣布艺术保真已获批。
 
-三个原创 SVG 均为 prototype，来源与 SHA-256 见 [manifest](../../../public/assets/prototype/manifest.json)；无 Pinterest/OJO 原图进入网页。后续需要独立透明植物、光学球体/珠母素材、正式卡面与牌背、字体许可。详见 [资产台账](../../design/asset-inventory.md)。
+三个原创 SVG 均为 prototype，来源与 SHA-256 见 [manifest](../../design/references/m1-studies/manifest.json)；无 Pinterest/OJO 原图进入网页。后续需要独立透明植物、光学球体/珠母素材、正式卡面与牌背、字体许可。详见 [资产台账](../../design/asset-inventory.md)。
 
 ## 独立审查范围与处理
 

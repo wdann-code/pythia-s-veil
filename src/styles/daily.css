@@ -109,3 +109,28 @@
 @media(forced-colors:active) {
   .intentions input:checked + span, .fan button[aria-pressed=true] { outline: 2px solid Highlight; }
 }
+
+/* Align the star with the inset artwork while keeping a 44px touch target. */
+.daily-face .card-star {
+  --inset:clamp(14px, 10cqw, 25px);
+  position:absolute; z-index:1; pointer-events:auto;
+  right:max(0px, 7% + var(--inset) - 22px);
+  top:max(0px, 2.5% + var(--inset) - 22px);
+  display:grid; place-items:center; width:44px; height:44px; padding:0;
+  border-radius:50%; color:white; touch-action:manipulation;
+}
+.card-star svg {
+  width:clamp(19px, 12cqw, 29px); aspect-ratio:1;
+  filter:drop-shadow(0 0 1px #25162a99) drop-shadow(0 1px 2px #25162a55);
+}
+.card-star path { fill:none; stroke:currentColor; stroke-width:1.85; stroke-linejoin:round; }
+.card-star[aria-pressed=true] { color:#ffce4d; }
+.card-star[aria-pressed=true] path { fill:currentColor; }
+[data-motion=flow] .card-star[aria-pressed=true] svg { animation:star-light .32s ease-out; }
+@keyframes star-light {
+  0% { transform:scale(.8); }
+  50% { transform:scale(1.2); }
+}
+@media (forced-colors:active) {
+  .card-star svg { filter:none; color:ButtonText; background:Canvas; }
+}

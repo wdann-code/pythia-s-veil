@@ -72,8 +72,8 @@ test('holding Enter cannot confirm, and resuming motion cannot repeat a flip',as
   await expect(page.locator('.experience')).toHaveAttribute('data-motion','flow');
   await button(page,'Reveal Past').click();
   await page.locator('.oracle-turn').evaluate(el=>el.getAnimations()[0].pause());
-  await button(page,'Pause ambient motion').click();
-  await button(page,'Resume ambient motion').click();
+  await button(page,'Motion · Pause ambient motion').click();
+  await button(page,'Stillness · Resume ambient motion').click();
   expect(await page.locator('.oracle-turn').evaluate(el=>el.getAnimations().length)).toBe(0);
   expect((await session(page)).revealed).toBe(1);
 });
@@ -100,7 +100,7 @@ test('ordered picks, cancellation, a single confirmation, bilingual reveal and l
   await expect(page.locator('.experience')).toHaveAttribute('data-profile','serenity');
   await page.reload();
   await expect(button(page,'Reveal Present')).toBeVisible();
-  await button(page,'简体中文').click();
+  await button(page,'中 · 简体中文').click();
   await expect(page.getByText(first.cards[0].reading['zh-CN'].reflection,{exact:true})).toBeVisible();
   await button(page,'揭晓现在').click();
   await expect(page.locator('article')).toHaveCount(2);
@@ -214,4 +214,32 @@ test('show all plays one cue, a refresh never replays it and corruption cannot t
   await expect(button(page,'Draw again')).toBeVisible();
   await expect(page.locator('article')).toHaveCount(0);
   expect(await page.evaluate(k=>sessionStorage.getItem(k),key)).toBe('{broken');
+});
+
+test('only a starred revealed card enters the hall, even after the spread is gone',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await enter(page);
+  await choose(page);
+  await button(page,'Confirm three cards').click();
+  await expect(page.locator('.oracle-back')).toHaveCount(3);
+  await expect(page.locator('.card-star')).toHaveCount(0);
+  await page.locator('.oracle-back').first().click();
+  await expect(page.locator('.card-star')).toHaveCount(1);
+  await page.locator('.card-star').click();
+  const first=(await session(page)).cards[0];
+  await button(page,'Show all').click();
+  await expect(page.locator('.card-star')).toHaveCount(3);
+  await expect(page.locator('.card-star[aria-pressed=true]')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('.card-star').first()).toHaveAttribute('aria-pressed','true');
+  await button(page,'The Archive').click();
+  await button(page,'Overview').click();
+  const unlocked=page.locator('.archive-grid button[data-unlocked=true]');
+  await expect(unlocked).toHaveCount(1);
+  await page.evaluate(k=>sessionStorage.removeItem(k),key);
+  await page.reload();
+  await unlocked.click();
+  await expect(page.locator('.reading h1')).toHaveText(first.reading.en.name);
+  await expect(page.getByText(first.reading.en.suggestion,{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('pv:daily:')))).toEqual([]);
 });

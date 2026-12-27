@@ -2,7 +2,15 @@
 
 **换机先看[快速同步手册](docs/workflows/computer-sync.md)。** 打开包含本文件和 `package.json` 的仓库根目录。Codex 负责开发与验证，VS Code 用于人工编辑。无需旧对话即可接管。
 
-## 当前断点 · 2026-12-19
+## 当前断点 · M5 发布准备
+
+**用户已确认新版星标收藏。** 新的每日与三牌结果仅在点星后加入原星月回廊，旧收藏和每日记录保留。同一张牌在两种仪式中共用一颗星。见[存储规则](src/adapters/favorites.ts)与[验收截图](docs/verification/m5/stars/rounded/)。
+
+**M5 发布准备**　本轮基于配乐验收提交 `0acee59`，包含素材归档、静态导出检查及语言、动效、收藏的无障碍修正。另已修复日期链接在存储不可读时丢失目标、跨标签页恢复旧候选两项问题。新增 `npm run test:release` 检查。旧候选已从 `public` 移入 `docs/design/references`，避免随网页导出。接管时核对远端 `main` 和本地工作区状态。
+
+**恢复工作**　先核对[发布准备记录](docs/verification/m5/release.md)。若检查未完成，依次运行 `npm run test:assets`、`npm run build` 和受影响的浏览器测试。继续[实机与读屏验收](docs/verification/m5/device.md)及[素材授权核实](docs/verification/m5/clearance.md)。已验收的原画、文案、配乐保留，不自动重做。提交、推送与部署需要新的授权。
+
+## 既有验收
 
 **M5 全部 22 张牌面及网页接入体验已通过用户验收。** [全套](docs/verification/m5/deck-22.jpg) · [版本清单](docs/design/references/m5-review.json) · [浏览器验证](docs/verification/m5/verification.md) · [面试复盘](docs/retrospective/ai-native.md)。 M3、M4 已完成独立代码审查与修复，复核基线为 `9ac27ff`。接管时先核对 Git 状态和本地未提交文件。
 

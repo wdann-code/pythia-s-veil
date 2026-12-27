@@ -147,11 +147,12 @@ export function Experience({ navigation = browserNavigation }: { navigation?: Na
           {selection && <button className="text-control archive-link" onClick={() => daily.go('archive')}>{labels.archive}</button>}
         </div>
         <nav aria-label={state.locale === 'en' ? 'Experience settings' : '体验设置'}>
-          <button className="text-control language-control" aria-label="English" aria-pressed={state.locale === 'en'} onClick={() => changeLocale('en')}>EN</button>
+          <button className="text-control language-control" lang="en" aria-label="EN · English" aria-pressed={state.locale === 'en'} onClick={() => changeLocale('en')}>EN</button>
           <span className="control-divider" aria-hidden="true" />
-          <button className="text-control language-control" aria-label="简体中文" aria-pressed={state.locale === 'zh-CN'} onClick={() => changeLocale('zh-CN')}>中</button>
-          <button className="text-control motion-control" disabled={reduced} aria-label={reduced ? t.systemMotion : state.ambientPaused ? t.resume : t.pause} aria-pressed={reduced || state.ambientPaused} title={reduced ? t.systemMotion : undefined} onClick={() => send({ type: 'TOGGLE_MOTION' })}>
-            <span aria-hidden="true">{state.ambientPaused ? '▷' : 'Ⅱ'}</span><span>{config.animate ? t.movement : t.still}</span>
+          <button className="text-control language-control" lang="zh-CN" aria-label="中 · 简体中文" aria-pressed={state.locale === 'zh-CN'} onClick={() => changeLocale('zh-CN')}>中</button>
+          <button className="text-control motion-control" disabled={reduced} aria-pressed={reduced || state.ambientPaused} title={reduced ? t.systemMotion : undefined} onClick={() => send({ type: 'TOGGLE_MOTION' })}>
+            <span aria-hidden="true">{state.ambientPaused ? '▷' : 'Ⅱ'}</span><span>{config.animate ? t.movement : t.still}</span>{' '}
+            <span className="sr-only"> · {reduced ? t.systemMotion : state.ambientPaused ? t.resume : t.pause}</span>
           </button>
           <SoundControls sound={sound} locale={state.locale} />
         </nav>

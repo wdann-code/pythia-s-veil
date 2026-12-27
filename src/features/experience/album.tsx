@@ -1,5 +1,6 @@
+import { CardStar } from './card-star';
 import { motion, useIsPresent } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { archiveView, swipeStep } from '@/domain/archive';
 import type { collection } from '@/domain/daily';
 import type { Profile } from '@/domain/emotion';
@@ -56,18 +57,18 @@ export function useAlbum(daily:Daily,slots:Slots,start:number,locale:Locale,anim
     window.addEventListener('keydown',keys);
     return ()=>window.removeEventListener('keydown',keys);
   });
-  return {index,slots,slot,select,open,locale,animate,t:dailyCopy[locale],present,overviewScroll};
+  return {index,slots,slot,select,open,daily,locale,animate,t:dailyCopy[locale],present,overviewScroll};
 }
 
 function name(slot:Slots[number],locale:Locale){
   return slot.history[0]?.reading[locale].name ?? slot.card[locale].name;
 }
 
-function Frame({slot,locale,animate,retry,thumbnail}:{slot:Slots[number];locale:Locale;animate:boolean;retry?:string;thumbnail?:boolean}){
+function Frame({slot,locale,animate,retry,thumbnail,star}:{slot:Slots[number];locale:Locale;animate:boolean;retry?:string;thumbnail?:boolean;star?:ReactNode}){
   const {card,history}=slot;
   return <motion.div key={card.id} className="album-frame" layoutId={animate ? card.id : undefined}
     transition={{layout:{duration:.48,ease:[.22,1,.36,1]}}}>
-    {history.length ? <Face locale={locale} card={card} name={name(slot,locale)} thumbnail={thumbnail} retry={retry}/> :
+    {history.length ? <Face locale={locale} card={card} name={name(slot,locale)} thumbnail={thumbnail} retry={retry} star={star}/> :
       <Seal number={card.number} numeral={card.numeral}/>}
   </motion.div>;
 }
@@ -107,10 +108,13 @@ export function AlbumGrid({slots,index,t,open,locale,animate,present,overviewScr
     {slots.map((slot,i)=>{
       const saved=slot.history[0];
       return <button key={slot.card.id} tabIndex={index===i?0:-1} data-unlocked={!!saved}
-        aria-label={slot.card.numeral+' '+name(slot,locale)+' · '+(saved ? t.collectedCard : t.locked)}
         onClick={()=>open(i)}>
         <Frame slot={slot} locale={locale} animate={animate} thumbnail/>
-        <small>{saved ? saved.date : name(slot,locale)}</small>
+        <small>
+          <span className="sr-only">{slot.card.numeral} {saved && name(slot,locale)} </span>
+          {saved ? saved.date : name(slot,locale)}
+          <span className="sr-only"> · {saved ? t.collectedCard : t.locked}</span>
+        </small>
       </button>;
     })}
   </div>;
@@ -140,7 +144,7 @@ function useSwipe({select,index,animate,slots}:Album){
     onDragStart:(e:React.DragEvent)=>e.preventDefault(),
     onPointerDown(e:PointerEvent){
       if(!e.isPrimary){clear();suppress.current=true;return;}
-      if(e.button!==0 || (e.target as Element).closest('.text-control')) return;
+      if(e.button!==0 || (e.target as Element).closest('button')) return;
       suppress.current=false;
       drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:e.timeStamp,horizontal:false};
     },
@@ -187,7 +191,8 @@ export function DetailArt(album:Album){
   const swipe=useSwipe(album);
   return <div className="album-art aura">
     <div className="album-stage" {...swipe} tabIndex={0} role="group" aria-label={name(slot,locale)}>
-      <Frame slot={slot} locale={locale} animate={animate} retry={t.artRetry}/>
+      <Frame slot={slot} locale={locale} animate={animate} retry={t.artRetry}
+        star={<CardStar daily={album.daily} locale={locale} id={slot.card.id} name={name(slot,locale)}/>}/>
     </div>
     <Steps {...album}/>
   </div>;

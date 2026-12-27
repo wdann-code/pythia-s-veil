@@ -28,6 +28,7 @@ test('uncollected slots can be explored without unlocking artwork, music or read
   await overview(page);
   const slot=page.locator('.archive-grid button').nth(3);
   await expect(slot).toBeEnabled();
+  await expect(slot).toHaveAccessibleName('III The Empress · Not collected');
   await slot.click();
   await expect(page.getByRole('heading',{name:'The Empress'})).toBeFocused();
   await expect(page.locator('.experience')).toHaveAttribute('data-profile','serenity');
@@ -41,6 +42,7 @@ test('keyboard and browser back preserve the most recent card and historical rea
   await overview(page,[...deck.map((_,i)=>entry(i)),old]);
   await expect(page.getByText('22 / 22 arcana collected')).toBeVisible();
   const slots=page.locator('.archive-grid button');
+  await expect(slots.nth(9)).toHaveAccessibleName('IX The Hermit 2026-01-24 · Collected');
   await slots.first().focus();
   for(let i=0;i<3;i++)await page.keyboard.press('ArrowRight');
   await expect(slots.nth(3)).toBeFocused();
@@ -77,7 +79,7 @@ test('all 22 saved readings use their own profile and remain in place across lan
     await expect(region).toHaveAttribute('data-profile',card.profile);
   }
   await expect(button(page,'Next card')).toBeDisabled();
-  await button(page,'简体中文').click();
+  await button(page,'中 · 简体中文').click();
   await expect(heading).toHaveText("世界");
   await button(page,'声音设置').click();
   const volume=page.getByRole('slider',{name:'背景音乐'});
@@ -91,7 +93,7 @@ test('the original hall stays first, and collapse returns to the current portrai
   await hall(page,[entry(8),entry(9),entry(9,24)]);
   await expect(button(page,'Gallery')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.archive-grid')).toHaveCount(0);
-  const strength=button(page,'Strength');
+  const strength=button(page,'VIII Strength 2026-01-09');
   await strength.click();
   await button(page,'Open reading').click();
   await expect(page.getByRole('heading',{name:'Strength'})).toBeVisible();
@@ -99,7 +101,7 @@ test('the original hall stays first, and collapse returns to the current portrai
   await expect(page.locator('.history button')).toHaveCount(2);
   await page.locator('.history button').last().click();
   await button(page,'Back to archive').click();
-  const hermit=button(page,'The Hermit');
+  const hermit=button(page,'IX The Hermit 2026-01-24');
   await expect(hermit).toHaveAttribute('aria-pressed','true');
   await expect(hermit).toBeFocused();
   await page.keyboard.press('Enter');
@@ -169,7 +171,7 @@ test('rejects a date belonging to another card, even on a direct visit',async({p
 
 test('opening and closing the same portrait never switches its settled soundtrack',async({page})=>{
   await hall(page,[entry(8)]);
-  await button(page,'Strength').click();
+  await button(page,'VIII Strength 2026-01-09').click();
   const stage=page.locator('.experience');
   await expect(stage).toHaveAttribute('data-profile','power');
   await stage.evaluate(el=>{
@@ -182,7 +184,7 @@ test('opening and closing the same portrait never switches its settled soundtrac
   await expect(page.locator('.reading h1')).toHaveText('Strength');
   await expect(stage).toHaveAttribute('data-profile','power');
   await page.goBack();
-  await expect(button(page,'Strength')).toBeFocused();
+  await expect(button(page,'VIII Strength 2026-01-09')).toBeFocused();
   await expect(stage).toHaveAttribute('data-profile','power');
   expect(await page.evaluate(()=>Reflect.get(window,'profiles'))).not.toContain('serenity');
 });
@@ -204,35 +206,40 @@ test('a date removed in a second tab cannot leave a real face in a locked readin
   await expect(page.locator('.archive-grid button').nth(9)).toBeFocused();
 });
 
-test('retrying an unavailable dated link restores that date without leaking the face',async({page})=>{
-  await page.addInitScript(days=>{
-    for (const d of days) localStorage.setItem('pv:daily:v1:'+d.date,JSON.stringify(d));
-    const get=Storage.prototype.getItem;
-    Storage.prototype.getItem=function(key){
-      if(key.startsWith('pv:daily:')) throw new DOMException('Blocked','SecurityError');
-      return get.call(this,key);
-    };
-    Object.assign(window,{allowRead:()=>{Storage.prototype.getItem=get;}});
-  },[entry(9),entry(9,24)]);
-  const path='/#archive/detail/9/2026-01-10';
-  await page.goto(path);
-  await expect(button(page,'Check again')).toBeVisible();
-  await expect(page.locator('.daily-face, .history, .emotion-label')).toHaveCount(0);
-  await expect(page).toHaveURL(path);
-  await page.evaluate(()=>Reflect.get(window,'allowRead')());
-  await button(page,'Check again').click();
-  await expect(page.locator('.history [aria-current]')).toContainText('2026-01-10');
-  await expect(page).toHaveURL(path);
-});
+for (const route of ['archive/detail/9','archive','reading']) {
+  test('retrying an unavailable dated link restores that date without leaking the face in '+route,async({page})=>{
+    await page.addInitScript(days=>{
+      for (const d of days) localStorage.setItem('pv:daily:v1:'+d.date,JSON.stringify(d));
+      const get=Storage.prototype.getItem;
+      Storage.prototype.getItem=function(key){
+        if(key.startsWith('pv:daily:')) throw new DOMException('Blocked','SecurityError');
+        return get.call(this,key);
+      };
+      Object.assign(window,{allowRead:()=>{Storage.prototype.getItem=get;}});
+    },[entry(9),entry(9,24),entry(19,25)]);
+    const path='/#'+route+'/2026-01-10';
+    await page.goto(path);
+    await expect(button(page,'Check again')).toBeVisible();
+    await expect(page.locator('.daily-face, .history, .emotion-label')).toHaveCount(0);
+    await expect(page).toHaveURL(path);
+    await page.evaluate(()=>Reflect.get(window,'allowRead')());
+    await button(page,'Check again').click();
+    await expect(page.locator('.reading .folio')).toContainText('2026-01-10');
+    await expect(page.locator('.reading h1')).toHaveText('The Hermit');
+    await expect(page.locator('.daily-face img')).toHaveAttribute('src',/major-09-720\.webp$/);
+    if(route!=='reading') await expect(page.locator('.history [aria-current]')).toContainText('2026-01-10');
+    await expect(page).toHaveURL(path);
+  });
+}
 
 test('changing a hall link restores the matching portrait and focus',async({page})=>{
   await hall(page,[entry(8),entry(9)]);
   await page.goto('/#archive/hall/8');
-  await expect(button(page,'Strength')).toBeFocused();
+  await expect(button(page,'VIII Strength 2026-01-09')).toBeFocused();
   await page.goto('/#archive/hall/9');
-  await expect(button(page,'The Hermit')).toBeFocused();
+  await expect(button(page,'IX The Hermit 2026-01-10')).toBeFocused();
   await page.goBack();
-  await expect(button(page,'Strength')).toBeFocused();
+  await expect(button(page,'VIII Strength 2026-01-09')).toBeFocused();
 });
 
 test('landscape hall controls stay reachable after rotating a short phone',async({page})=>{
@@ -240,7 +247,7 @@ test('landscape hall controls stay reachable after rotating a short phone',async
   await hall(page,[entry(8)]);
   await page.setViewportSize({width:844,height:390});
   await expect(button(page,'Overview')).toBeInViewport({ratio:1});
-  await button(page,'Strength').click();
+  await button(page,'VIII Strength 2026-01-09').click();
   await expect(button(page,'Open reading')).toBeInViewport({ratio:1});
   await page.setViewportSize({width:568,height:320});
   await expect(button(page,'Overview')).toBeInViewport({ratio:1});

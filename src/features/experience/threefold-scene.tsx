@@ -1,3 +1,4 @@
+import { CardStar } from './card-star';
 import { profiles } from '@/domain/emotion';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useIsPresent } from 'motion/react';
@@ -145,7 +146,8 @@ function Spread({oracle,daily,locale,view,cue,animate}:Props) {
               if (e.target===e.currentTarget) setTurning(previous=>previous.filter(index=>index!==i));
             }}>
             {turning.includes(i) && <StudyCard back/>}
-            <Face locale={locale} card={deck.find(card=>card.id===entry.cardId)!} name={name} retry={d.artRetry}/>
+            <Face locale={locale} card={deck.find(card=>card.id===entry.cardId)!} name={name} retry={d.artRetry}
+              star={<CardStar daily={daily} locale={locale} id={entry.cardId} name={name} spread={result}/>}/>
             <span className="sr-only">{name}</span>
           </div> : <button className="oracle-back" disabled={i!==revealed} aria-label={t.reveal+t.positions[i]}
             onKeyDown={e=>{if(e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();}}
@@ -155,6 +157,7 @@ function Spread({oracle,daily,locale,view,cue,animate}:Props) {
         </li>;
       })}
     </ol>
+    {daily.starFailed && <p role="alert" className="daily-notice">{d.starError}</p>}
     <p role="status" className="sr-only">{revealed ? cards[revealed-1].reading[locale].name : t.ready}</p>
     {!complete ? <div className="oracle-actions">
       <p>{t.tap}</p>

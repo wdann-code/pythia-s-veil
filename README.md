@@ -6,13 +6,17 @@
 
 ## 当前状态
 
+**M5 发布准备中。** [核查记录与待办](docs/verification/m5/release.md) · `npm run test:assets` 检查素材校验逻辑，`npm run build` 自动核对原型导出清单。
+
 2026-12-19 · M1-A、M1-B 与 M2 三重神谕均已通过用户体验验收。M3 第二版测试音乐与 M4 收藏浏览已通过用户验收，已完成[代码复核与 Chromium 验证](docs/verification/m4/verification.md)。手机真机及 Safari 仍待验证。M5 [22 张牌面](docs/verification/m5/deck-22.jpg)与[网页接入体验](docs/verification/m5/verification.md)已通过用户验收。[双语解读 draft-3](docs/verification/m5/content.md)覆盖 22 张牌与 5 个主题。22 张牌的解读已通过用户验收。[逐牌配乐](docs/verification/m5/music.md)已通过听审，发布授权待核。详见[项目交接](PROJECT_HANDOFF.md)。
+
+**星星收藏** · 每日指引和三重神谕翻牌后，点牌面右上角的空心星星即可加入星月回廊。再点一次金色实心星即可取消。两种仪式共享同一张牌的收藏状态。已有收藏保留，未收藏或取消收藏都不会删除每日记录。收藏仅保存在当前浏览器。
 
 **M4 收藏浏览已通过用户验收** · 打开「我的收藏」先进入深紫色星月回廊。滚动或滑动漫步，轻点已收藏的牌靠近，再点「查看解读」。也可以点「总览」从 22 个牌位中直接打开详情。滑动牌面、点前后按钮或用左右方向键换牌。详情文字可纵向滚动。Esc 或浏览器返回回到回廊或总览中最后查看的那张牌。已收藏的牌可按日期查看历史，未收藏的牌只显示封印、编号、牌名和解锁提示。M5 已接入每张牌对应的独立插画。见[验收说明](docs/verification/m4/verification.md)。
 
 **情绪与声音** · 直接打开收藏或刷新后，首次点击牌面或扬声器即可按已保存的偏好启动声音，无需拖动音量滑杆。主动静音和零音量会保留。22 张牌使用七类情绪。新记录中太阳配好奇与启程，倒吊人和恶魔配未知与直觉。每日指引翻面后，解读页会显示情绪名称，配以局部光晕和对应音乐。三重神谕在全部揭晓后切换到组合情绪。收藏回廊中点近已解锁的牌，停留 300 毫秒后切换。音频仍为本地合成的测试编曲。旧结果保留原有的情绪与文字。
 
-**三重神谕** · 在仪式页选择右侧三牌球体和主题，开始后横滑或用方向键浏览，轻点中央牌或按 Enter 选取。选中的牌依次升至过去、现在、未来三个位置。确认前轻点悬浮牌可放回中央，后面的牌依次前移。确认后轻点发光的牌背逐张翻开，也可查看全部。当前标签页只保存最近一组成功写入的牌阵及进度，刷新原结果链接可恢复。拒绝存储时请先阅读或重试保存。三牌不会解锁每日收藏。[选牌实拍](docs/verification/m2/ritual/float-1280.png) · [手机尺寸解读](docs/verification/m2/spread-390.png)
+**三重神谕** · 在仪式页选择右侧三牌球体和主题，开始后横滑或用方向键浏览，轻点中央牌或按 Enter 选取。选中的牌依次升至过去、现在、未来三个位置。确认前轻点悬浮牌可放回中央，后面的牌依次前移。确认后轻点发光的牌背逐张翻开，也可查看全部。当前标签页只保存最近一组成功写入的牌阵及进度，刷新原结果链接可恢复。拒绝存储时请先阅读或重试保存。单独点星的牌会保留本次双语解读，不会占用当天的每日指引。[选牌实拍](docs/verification/m2/ritual/float-1280.png) · [手机尺寸解读](docs/verification/m2/spread-390.png)
 
 **每日指引** · 22 张牌组成一把牌扇。横滑、拖动、滚轮、方向键或点两侧都能换牌。轻点中央的牌或按回车确定今日牌。牌群被风吹开，选中牌掠近镜头，沿弧光旋转升起，其余 21 张落在下方，随后自动进入解读。收藏页可沿回廊滑动或滚动，点牌靠近，再次点已收藏的牌打开详情，也可切换到总览。
 
@@ -54,10 +58,14 @@ npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd test
 npx.cmd playwright install chromium
+npm.cmd run test:assets
 npm.cmd run test:e2e
+npm.cmd run test:release
 ```
 
-E2E 使用生产静态文件，先 build；无现有本地服务时会自动启动静态预览。实现使用 Next App Router 静态导出、TypeScript strict、Tailwind/CSS Variables、Motion、纯 reducer 与拆分 Context、Vitest/RTL、Playwright。
+浏览器测试先运行 `npm run build`，关闭占用 3000 端口的开发服务。默认使用 Playwright 的 Chromium，已有系统浏览器时可通过 `CHROMIUM_PATH` 指定其可执行文件。发布检查使用新的浏览器上下文与合成记录，将截图和入口加载数据写到 `test-results/release/`。请在下次运行全量浏览器测试前另存所需证据。详见[实机验收单](docs/verification/m5/device.md)和[素材来源核对](docs/verification/m5/clearance.md)。
+
+测试会自动启动静态预览。实现使用 Next App Router 静态导出、TypeScript strict、Tailwind/CSS Variables、Motion、纯 reducer 与拆分 Context、Vitest/RTL、Playwright。
 
 ## 仓库与授权
 

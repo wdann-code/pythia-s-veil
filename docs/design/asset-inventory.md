@@ -119,18 +119,18 @@ reference 状态永远不能自动升级为 approved。未取得资产时路径�
 
 | 文件 / assetId | 来源、状态及用途 | 最终替换要求 |
 |---|---|---|
-| `public/assets/prototype/lily-study.svg` / prototype-lily-study | 本地原创 SVG，prototype；入口透明花瓣、细脉络 | 非对称真实植物形态、自然透光、明确光向与高光 |
+| `docs/design/references/m1-studies/lily-study.svg` / prototype-lily-study | 本地原创 SVG，prototype；入口透明花瓣、细脉络 | 非对称真实植物形态、自然透光、明确光向与高光 |
 | `public/assets/prototype/nacre-study.svg` / prototype-nacre-study | 本地原创 SVG filter，prototype；珠母表面 | 更真实的不规则层理、尺度与局部清晰反射 |
-| `public/assets/prototype/veil-study.svg` / prototype-veil-study | 本地原创月亮/河流插画，prototype；装饰卡 | 经批准的独立塔罗艺术，不能把 The Veil 当作正式 cardId |
+| `docs/design/references/m1-studies/veil-study.svg` / prototype-veil-study | 本地原创月亮/河流插画，prototype；装饰卡 | 经批准的独立塔罗艺术，不能把 The Veil 当作正式 cardId |
 
-机器可读来源、尺寸和 SHA-256 见 [prototype manifest](../../public/assets/prototype/manifest.json)。reviewer/license 凭证空值意味着未完成正式艺术批准；没有宣称商业发布许可已关闭。三项均为可丢弃的开发替身，页面页脚明确标记 Prototype artwork / 临时艺术。
+机器可读来源、尺寸和 SHA-256 见 [prototype manifest](references/m1-studies/manifest.json)。reviewer/license 凭证空值意味着未完成正式艺术批准；没有宣称商业发布许可已关闭。三项均为可丢弃的开发替身，页面页脚明确标记 Prototype artwork / 临时艺术。
 
 球体、珍珠、高光、冷暖环境层、牌框及丝线另由 CSS/内联 SVG 构成；不是整张截图背景。吸收研究的四点：花瓣细脉络、纹理非均匀层理、局部高光、暖窗光与冷色反射；目前仅为可运行的近似。独立艺术仍需 ART01–05，尤其透明花朵和真实球体折射不能由当前矢量与渐变达到设计稿精度。系统衬线字体为临时替身，最终字体及中文搭配待审。生产 approved 数量仍为 0。
 
 
 ## 11. ImageGen 花朵 Pilot 01（2026-12-11）
 
-一次内置 ImageGen 参考引导生成完成，B10/B18/B20 三张 MCP 实际预览通过会话图片引用传入；未下载参考原图。候选保存在 [flower-pilot-01](../../public/assets/candidates/flower-pilot-01/README.md)，状态 prototype/candidate，未获批、未接入网页，原 SVG 保留。原始 PNG 1020×1542，有有效 alpha，但约 15px 留白不足、弱 alpha 杂点触边、花瓣主体多近不透明；人工艺术验收 pending。完整 Prompt、来源、校验与深浅底诊断均在候选目录；approved 生产资产数仍为 0。
+一次内置 ImageGen 参考引导生成完成，B10/B18/B20 三张 MCP 实际预览通过会话图片引用传入；未下载参考原图。候选保存在 [flower-pilot-01](references/candidates/flower-pilot-01/README.md)，状态 prototype/candidate，未获批、未接入网页，原 SVG 保留。原始 PNG 1020×1542，有有效 alpha，但约 15px 留白不足、弱 alpha 杂点触边、花瓣主体多近不透明；人工艺术验收 pending。完整 Prompt、来源、校验与深浅底诊断均在候选目录；approved 生产资产数仍为 0。
 ## 2026-12-12 · M1-A Art 01 网页候选
 
 以下记录更新此前 SVG 和 Pilot 的使用状态。花朵已通过初步人工艺术验收，获准网页测试。四类均为 prototype，最终人工批准、来源许可核查与独立审查 pending，生产 approved 仍为 0。保留旧 SVG；页面仍用 veil-study 和 nacre-study，未制作新牌面或牌背。
@@ -139,14 +139,14 @@ reference 状态永远不能自动升级为 approved。未取得资产时路径�
 
 | 物件 | 参考输入顺序 | 原始 PNG 与完整 Prompt | 网页 WebP |
 |---|---|---|---|
-| 花朵 | B10、B18、B20 | [1020×1542 与 Pilot 记录](../../public/assets/candidates/flower-pilot-01/README.md) · [Prompt](../../public/assets/candidates/flower-pilot-01/prompt.txt) | 840×1157 |
-| 球体 | B14、B03 | [1254×1254](../../public/assets/candidates/m1-a-art-01/sphere-original.png) · [Prompt](../../public/assets/candidates/m1-a-art-01/sphere-prompt.txt) | 960×960 |
-| 珍珠 | B03、B08 | [1254×1254](../../public/assets/candidates/m1-a-art-01/pearl-original.png) · [Prompt](../../public/assets/candidates/m1-a-art-01/pearl-prompt.txt) | 270×320 |
-| 环境 | B14、B04 | [1536×1024](../../public/assets/candidates/m1-a-art-01/environment-original.png) · [Prompt](../../public/assets/candidates/m1-a-art-01/environment-prompt.txt) | 768×512、1536×1024 |
+| 花朵 | B10、B18、B20 | [1020×1542 与 Pilot 记录](references/candidates/flower-pilot-01/README.md) · [Prompt](references/candidates/flower-pilot-01/prompt.txt) | 840×1157 |
+| 球体 | B14、B03 | [1254×1254](references/candidates/m1-a-art-01/sphere-original.png) · [Prompt](references/candidates/m1-a-art-01/sphere-prompt.txt) | 960×960 |
+| 珍珠 | B03、B08 | [1254×1254](references/candidates/m1-a-art-01/pearl-original.png) · [Prompt](references/candidates/m1-a-art-01/pearl-prompt.txt) | 270×320 |
+| 环境 | B14、B04 | [1536×1024](references/candidates/m1-a-art-01/environment-original.png) · [Prompt](references/candidates/m1-a-art-01/environment-prompt.txt) | 768×512、1536×1024 |
 
-[网页目录](../../public/assets/prototype/art-01/) · [尺寸、字节、透明度及 SHA-256](../../public/assets/candidates/m1-a-art-01/validation.json) · [离线脚本](../../scripts/prepare-art.mjs)。已核对全部文件哈希。花朵原件边界有 74 个非零像素，派生时仅移除周围 3px 内无 alpha ≥32 的弱像素 38,490 个，四周各加 110px 透明留白。三种物件 WebP 边界非零像素均为 0，分别保留 183,035、204,306、29,255 个部分透明像素。环境无 alpha。脚本由 Sharp 先缩放后扩边，参数 620 和 180 并非最终宽度，以实测为准。
+[网页目录](../../public/assets/prototype/art-01/) · [尺寸、字节、透明度及 SHA-256](references/candidates/m1-a-art-01/validation.json) · [离线脚本](../../scripts/prepare-art.mjs)。已核对全部文件哈希。花朵原件边界有 74 个非零像素，派生时仅移除周围 3px 内无 alpha ≥32 的弱像素 38,490 个，四周各加 110px 透明留白。三种物件 WebP 边界非零像素均为 0，分别保留 183,035、204,306、29,255 个部分透明像素。环境无 alpha。脚本由 Sharp 先缩放后扩边，参数 620 和 180 并非最终宽度，以实测为准。
 
-发布前须从静态导出排除 public/assets/candidates 内的原图、诊断与 Prompt，并完成 prototype 替换与授权核查。当前浏览器未请求这些文件。
+M5 已将原图、诊断与 Prompt 移至 [设计档案](references/candidates/)，并从静态导出中排除。原型资源的发布授权仍待核实。
 
 ## 2026-12-12 · M1-A 首页刺绣字标 01
 
@@ -167,7 +167,7 @@ reference 状态永远不能自动升级为 approved。未取得资产时路径�
 |---|---|---:|---|
 | [英文](../../public/assets/prototype/ritual-title-01/ritual-en.webp) | 1300×339 | 115050 | BD8412F039D97A70018E1E7EE569809D2EB602DB91CBE48F5F0371C18CB92792 |
 | [中文](../../public/assets/prototype/ritual-title-01/ritual-zh.webp) | 1080×236 | 93532 | FBE79ACAD129CABA54844C92E48193654FEC694F3C40F1F8AEAC06754FB56D6E |
-| [正面](../../public/assets/prototype/veil-card-01/face.webp) | 510×852 | 194480 | 7195DE5C67F3D15361563A6B55A878F27138FB69F3967C61F06B09B8EAF4FD9B |
+| [正面](references/veil-card-01/face.webp) | 510×852 | 194480 | 7195DE5C67F3D15361563A6B55A878F27138FB69F3967C61F06B09B8EAF4FD9B |
 | [背面](../../public/assets/prototype/veil-card-01/back.webp) | 384×642 | 97562 | 851318AB6786E5F06836519B71BE6F9E3D8CE9DECDE52012555338BC00D40D71 |
 
 ## 2026-12-12 · The Veil 正面 02
@@ -345,3 +345,7 @@ Chromium 离线排版，编号与牌名在原图外。对照[两批八张](../ve
 | [major-21 · 世界 01](references/world-pilot-01/original.png) · [提示词](references/world-pilot-01/prompt.txt) | B05、B21、B23 | 舞者在地球上方的花环中飘浮。 | 2801777 |
 
 脚本 [review-art.mjs](../../scripts/review-art.mjs) 对照业务牌组与[选版清单](references/m5-review.json)的 ID、目录、SHA-256 和验收状态，用 Sharp 导出 240 和 720 像素宽的 WebP，质量分别为 82 和 88。派生文件置于 [prototype/arcana](../../public/assets/prototype/arcana)，按牌 ID 和宽度命名。入口球内展示牌、统一牌背不变。原图宽度低于建议母版。艺术验收不包含最终发布授权。
+
+## M5 · 导出边界
+
+[原型网页清单](references/m5-web.json)固定当前 55 个文件。制作记录保存在 [candidates](references/candidates/)，旧纹理与旧清单保存在 [m1-studies](references/m1-studies/)，[第一版正面](references/veil-card-01/face.webp)仅供追溯。详见[导出核查和授权待办](../verification/m5/release.md)。

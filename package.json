@@ -10,11 +10,15 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
+    "postbuild": "npm run check:assets",
+    "check:assets": "node scripts/check-assets.mjs",
+    "test:assets": "node --test tests/asset-export.test.mjs .agents/skills/art-batch-review/scripts/check.test.mjs",
     "start": "node scripts/serve.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:release": "playwright test --config=playwright.release.config.ts"
   },
   "dependencies": {
     "motion": "15.0.2",

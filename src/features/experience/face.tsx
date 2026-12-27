@@ -1,12 +1,12 @@
 import { describeArt } from '@/content/artwork';
 import type { Locale } from '@/domain/experience';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Card } from '@/domain/daily';
 
-type FaceProps = {locale:Locale; card:Card; name:string; retry?:string; thumbnail?:boolean};
+type FaceProps = {locale:Locale; card:Card; name:string; retry?:string; thumbnail?:boolean; star?:ReactNode};
 
-export function Face({locale, card, name, retry, thumbnail = false}: FaceProps) {
+export function Face({locale, card, name, retry, star, thumbnail = false}: FaceProps) {
   const width = thumbnail ? 240 : 720;
   const src = `/assets/prototype/arcana/${card.id}-${width}.webp`;
   const [failedSource, setFailedSource] = useState<string>();
@@ -16,6 +16,7 @@ export function Face({locale, card, name, retry, thumbnail = false}: FaceProps) 
       unoptimized draggable={false} onError={()=>setFailedSource(src)} />}
     {failed && <em className="art-fallback">{locale === 'en' ? 'Artwork unavailable' : '插画暂时无法加载'}</em>}
     <strong><span>{card.numeral}</span>{name}</strong>
+    {!thumbnail && star}
   </div>
   {failed && retry && <button className="text-control" onClick={()=>setFailedSource(undefined)}>{retry}</button>}
   </>;

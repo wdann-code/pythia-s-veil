@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
-const source = 'public/assets/candidates/m1-a-art-01';
+const source = 'docs/design/references/candidates/m1-a-art-01';
 const output = 'public/assets/prototype/art-01';
 await mkdir(output, { recursive: true });
 const records = [];
@@ -43,7 +43,7 @@ async function object(name, path, width, padding, crop = false) {
   records.push({ assetId: name, status: 'prototype', original: await inspect(path), web: await inspect(`${output}/${name}.webp`),
     processing: { weakAlphaRemoved: removed, threshold: 32, preserveRadius: 3, transparentPaddingBeforeResize: padding, crop } });
 }
-await object('flower', 'public/assets/candidates/flower-pilot-01/flower-original.png', 620, 110);
+await object('flower', 'docs/design/references/candidates/flower-pilot-01/flower-original.png', 620, 110);
 await object('sphere', `${source}/sphere-original.png`, 960, 0);
 await object('pearl', `${source}/pearl-original.png`, 180, 45, true);
 for (const width of [768, 1536]) {
